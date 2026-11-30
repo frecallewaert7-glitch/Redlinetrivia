@@ -740,8 +740,6 @@
       <h3>Push your luck</h3>
       <ul><li>You get <b>three tries</b> per lap. After a safe answer, <b>bank</b> your points or try something <b>even closer</b>.</li>
         <li>Only your closest answer counts, but if any try goes over, <b>you lose the whole lap</b>.</li></ul>
-      <h3>Flipped laps</h3>
-      <p>Some laps are <b>flipped</b>: name something with <b>MORE</b> than the limit, but as little as possible. On those, going <b>under</b> the line blows the engine.</p>
       <h3>Type anything</h3>
       <p>There are no answer options. Just type it. Our database holds over 160,000 real places, people, works and things from around the world: mountains, volcanoes, rivers, lakes, islands, deserts, cities, buildings, bridges, castles, stadiums, clubs, athletes, albums, songs, bands, films, TV series, books, paintings, battles, moons, space missions, companies, games and more, sourced from Wikidata and checked against Wikipedia. Typos are fine; we'll ask if we're not sure. An answer we don't recognise never costs you a try.</p><h3>Answer book</h3><p>After a race, open the <b>Answer book</b> to search every valid answer for each lap.</p>
       <button class="btn red wide" id="helpGo" style="margin-top:12px">Let's race!</button>`);
