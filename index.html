@@ -103,6 +103,13 @@ main{width:100%;max-width:1080px;margin:0 auto;padding:0 max(4vw,14px) 48px}
 .homestats span{padding:8px 14px;border-radius:12px;background:var(--card);color:var(--soft);font-weight:600;font-size:14.5px}
 .homestats b{color:#fff;font:400 19px var(--head);margin-left:4px}
 .ad{display:none}
+.sndpop{position:absolute;right:0;top:calc(100% + 10px);z-index:30;display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--card);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.45),0 4px 0 #0d0a1c;min-width:250px}
+.sndpop[hidden]{display:none}
+.sndpop .iconbtn.sm{width:36px;height:36px;border-radius:10px;flex:none}
+.sndpop span{font:700 13px var(--body);color:var(--soft);min-width:38px;text-align:right}
+#sndVol{-webkit-appearance:none;appearance:none;flex:1;height:8px;border-radius:8px;background:linear-gradient(90deg,var(--red) var(--p,80%),rgba(255,255,255,.14) var(--p,80%));outline:none}
+#sndVol::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--red);cursor:pointer}
+#sndVol::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--red);cursor:pointer}
 .ads-on .ad{display:grid;place-items:center;min-height:100px;margin:24px auto 0;max-width:728px;border:2px dashed var(--line2);border-radius:14px;color:var(--dim);font-size:13px}
 
 /* race hud */
@@ -181,7 +188,7 @@ main{width:100%;max-width:1080px;margin:0 auto;padding:0 max(4vw,14px) 48px}
 .ans.bad input{border-color:var(--red);animation:nudge .3s}
 @keyframes nudge{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .msg{margin:0;min-height:1.5em;font-size:15.5px;color:var(--soft);font-weight:500}
-.msg.err{color:#ff9d9d}.msg.ok{color:var(--green)}
+.msg.err{color:#ff9d9d}.msg .nr{display:inline-block;background:#ff3b3b;color:#fff;font:800 12px/1 var(--body);letter-spacing:1.2px;padding:5px 8px;border-radius:6px;margin-right:6px;vertical-align:2px}.msg.ok{color:var(--green)}
 .ask{display:grid;gap:8px;padding:14px;border-radius:16px;background:#1a1533;border:2px solid var(--line2)}
 .ask[hidden]{display:none}
 .ask p{margin:0;font-weight:600}

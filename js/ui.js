@@ -19,9 +19,9 @@
 
   /* ================= sound (synthesised, no files) ================= */
   const Snd = (() => {
-    let ctx = null, on = store.get('sound', true), eng = null;
+    let ctx = null, on = store.get('sound', true), eng = null, vol = store.get('vol', 0.8), mg = null;
     const ac = () => {
-      try { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); }
+      try { if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); mg = ctx.createGain(); mg.gain.value = vol; mg.connect(ctx.destination); } if (ctx.state === 'suspended') ctx.resume(); }
       catch (e) { ctx = null; }
       return ctx;
     };
@@ -30,10 +30,12 @@
       o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0);
       if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d);
       a.gain.setValueAtTime(0.0001, t0); a.gain.exponentialRampToValueAtTime(g || 0.08, t0 + 0.012); a.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
-      o.connect(a).connect(ctx.destination); o.start(t0); o.stop(t0 + d + 0.03);
+      o.connect(a).connect(mg); o.start(t0); o.stop(t0 + d + 0.03);
     }
     return {
-      get on() { return on; },
+      get on() { return on && vol > 0; },
+      get vol() { return vol; },
+      setVol(v) { vol = Math.max(0, Math.min(1, v)); store.set('vol', vol); on = vol > 0; store.set('sound', on); if (mg) mg.gain.value = vol; if (!on) this.engineStop(true); else ac(); },
       toggle() { on = !on; store.set('sound', on); if (!on) this.engineStop(true); else ac(); return on; },
       unlock() { if (on) ac(); },
       engineStart() {
@@ -43,7 +45,7 @@
           const t = ctx.currentTime, o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), lp = ctx.createBiquadFilter(), g = ctx.createGain(), g2 = ctx.createGain();
           o1.type = 'sawtooth'; o2.type = 'square'; o1.frequency.value = 40; o2.frequency.value = 60; o2.detune.value = 9;
           lp.type = 'lowpass'; lp.frequency.value = 420; lp.Q.value = 5; g2.gain.value = 0.35;
-          o1.connect(lp); o2.connect(g2).connect(lp); lp.connect(g).connect(ctx.destination);
+          o1.connect(lp); o2.connect(g2).connect(lp); lp.connect(g).connect(mg);
           g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.075, t + 0.08);
           o1.start(); o2.start(); eng = { o1, o2, lp, g };
         } catch (e) { eng = null; }
@@ -66,7 +68,7 @@
           for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4);
           const src = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
           src.buffer = buf; lp.type = 'lowpass'; lp.frequency.setValueAtTime(3200, t); lp.frequency.exponentialRampToValueAtTime(180, t + 1.3); g.gain.value = 0.55;
-          src.connect(lp).connect(g).connect(ctx.destination); src.start(t);
+          src.connect(lp).connect(g).connect(mg); src.start(t);
           tone(95, t, 0.7, 'sine', 0.5, 28);
           [0.18, 0.36, 0.55, 0.7].forEach(dt => tone(200 + Math.random() * 260, t + dt, 0.05, 'square', 0.07, 70));
         } catch (e) { /* */ }
@@ -105,7 +107,7 @@
     const arc = (a0, a1, rad) => { const [x0, y0] = P(a0, rad), [x1, y1] = P(a1, rad); return `M${f1(x0)} ${f1(y0)}A${rad} ${rad} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${f1(x1)} ${f1(y1)}`; };
     const ang = v => A0 + (A1 - A0) * (v - st.r.F) / (st.r.M - st.r.F);
     const valAt = th => st.r.F + (th - A0) / (A1 - A0) * (st.r.M - st.r.F);
-    const UNIT = { pop: 'people', cpop: 'people', area: 'km²', km: 'km', len: 'km', m: 'metres', year: 'year', c: '°C', deg: 'degrees from equator', cap: 'people' };
+    const UNIT = { pop: 'people', cpop: 'people', area: 'km²', km: 'km', len: 'km', m: 'metres', year: 'year', c: '°C', deg: 'degrees from equator', cap: 'people', dens: 'people per km²', kmh: 'km/h', msold: 'units sold', perf: 'performances' };
     let needle = null, markG = null;
     const niceStep = (span, n) => { const raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; };
     function markSvg(m) {
@@ -138,7 +140,7 @@
         <path d="${arc(aR, A1 + 4, 158)}" fill="none" stroke="#ff3b3b" stroke-opacity=".25" stroke-width="28"/>
         <path d="${arc(aR, A1 + 4, 158)}" fill="none" stroke="#ff3b3b" stroke-width="12"/>
         ${ticks}${labels}
-        <text x="${CX}" y="146" class="unit">${hide ? 'limit hidden' : esc(UNIT[r.fmt] || '')}</text>
+        <text x="${CX}" y="146" class="unit">${hide ? 'limit hidden' : esc(UNIT[r.fmt] || UNIT[r.fmt.replace(/R$/, '')] || '')}</text>
         <line x1="${f1(mx0)}" y1="${f1(my0)}" x2="${f1(mx1)}" y2="${f1(my1)}" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
         <g class="marks">${st.marks.map(markSvg).join('')}</g>
         <text x="${f1(lx)}" y="${f1(ly)}" class="lim">${hide ? '?' : esc(RL.fmtTick(r.fmt, r.R))}</text>
@@ -482,7 +484,7 @@
     if (!text) { setMsg('Type an answer first.', 'err'); return; }
     const r = R(), res = RL.resolve(r.ds, text);
     if (res.kind === 'exact') return submit(res.e);
-    if (res.kind === 'none') { bad(`We don't recognise “${text}”. Check the spelling or try something else — no try used.`); return; }
+    if (res.kind === 'none') { bad(''); el.msg.innerHTML = `<b class="nr">NOT RECOGNISED</b> “${esc(text)}” isn't in our answer list, or the spelling is too far off. Check the spelling or try something else. <b>No try lost.</b>`; return; }
     setMsg('');
     if (res.kind === 'fuzzy') {
       el.ask.innerHTML = `<p>Did you mean <b>${esc(res.e.name)}</b>${noteOf(res.e) ? ` <span style="color:var(--mute)">(${esc(noteOf(res.e))})</span>` : ''}?</p><div class="opts"><button type="button" class="btn sm red" data-k="y">Yes, rev it</button><button type="button" class="btn sm ghost" data-k="n">No</button></div>`;
@@ -739,10 +741,11 @@
       <div class="scale">${sc.map(([l, k, c, d, p]) => `<div><span class="tag ${k}">${l}</span><span>${d}</span><b>${nf(p)}</b></div>`).join('')}</div>
       <h3>Push your luck</h3>
       <ul><li>You get <b>three tries</b> per lap. After a safe answer, <b>bank</b> your points or try something <b>even closer</b>.</li>
-        <li>Only your closest answer counts, but if any try goes over, <b>you lose the whole lap</b>.</li>
-        <li>The <b>final lap</b> of the Daily is worth double.</li></ul>
+        <li>Only your closest answer counts, but if any try goes over, <b>you lose the whole lap</b>.</li></ul>
+      <h3>Flipped laps</h3>
+      <p>Some laps are <b>flipped</b>: name something with <b>MORE</b> than the limit, but as little as possible. On those, going <b>under</b> the line blows the engine.</p>
       <h3>Type anything</h3>
-      <p>There are no answer options. Just type it. Our database holds over 150,000 real mountains, lakes, rivers, islands, cities, buildings, stadiums, football clubs, albums, bands, space missions, companies, video games, people and films from around the world, sourced from Wikidata and checked against Wikipedia. Typos are fine; we'll ask if we're not sure. An answer we don't recognise never costs you a try.</p><h3>Answer book</h3><p>After a race, open the <b>Answer book</b> to search every valid answer for each lap.</p>
+      <p>There are no answer options. Just type it. Our database holds over 160,000 real places, people, works and things from around the world: mountains, volcanoes, rivers, lakes, islands, deserts, cities, buildings, bridges, castles, stadiums, clubs, athletes, albums, songs, bands, films, TV series, books, paintings, battles, moons, space missions, companies, games and more, sourced from Wikidata and checked against Wikipedia. Typos are fine; we'll ask if we're not sure. An answer we don't recognise never costs you a try.</p><h3>Answer book</h3><p>After a race, open the <b>Answer book</b> to search every valid answer for each lap.</p>
       <button class="btn red wide" id="helpGo" style="margin-top:12px">Let's race!</button>`);
     $('#helpGo').addEventListener('click', closeModal);
   }
@@ -791,7 +794,18 @@
   $('#archBtn').addEventListener('click', openArchive);
   const sndBtn = $('#sndBtn');
   const paintSnd = () => { sndBtn.innerHTML = `<svg class="ic"><use href="#i-${Snd.on ? 'snd' : 'mute'}"/></svg>`; sndBtn.setAttribute('aria-label', Snd.on ? 'Sound on' : 'Sound off'); };
-  sndBtn.addEventListener('click', () => { Snd.toggle(); paintSnd(); toast(Snd.on ? 'Sound on' : 'Sound off'); });
+  // volume: the sound button opens a small slider
+  const sndPop = document.createElement('div'); sndPop.className = 'sndpop'; sndPop.hidden = true;
+  sndPop.innerHTML = `<button class="iconbtn sm" id="sndMute" aria-label="Mute"><svg class="ic"><use href="#i-mute"/></svg></button><input type="range" id="sndVol" min="0" max="100" step="5" aria-label="Volume"><span id="sndPct"></span>`;
+  sndBtn.parentNode.style.position = 'relative'; sndBtn.parentNode.appendChild(sndPop);
+  const vIn = sndPop.querySelector('#sndVol'), vPct = sndPop.querySelector('#sndPct');
+  const paintVol = () => { const v = Snd.on ? Math.round(Snd.vol * 100) : 0; vIn.value = v; vPct.textContent = v + '%'; vIn.style.setProperty('--p', v + '%'); paintSnd(); };
+  sndBtn.addEventListener('click', e => { e.stopPropagation(); sndPop.hidden = !sndPop.hidden; if (!sndPop.hidden) { Snd.unlock(); paintVol(); vIn.focus(); } });
+  vIn.addEventListener('input', () => { Snd.setVol(vIn.value / 100); paintVol(); });
+  vIn.addEventListener('change', () => { if (Snd.on) Snd.play('tick'); });
+  sndPop.querySelector('#sndMute').addEventListener('click', () => { Snd.setVol(Snd.on ? 0 : 0.8); paintVol(); });
+  document.addEventListener('click', e => { if (!sndPop.hidden && !sndPop.contains(e.target)) sndPop.hidden = true; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') sndPop.hidden = true; });
   paintSnd();
   $('#dailyBtn').addEventListener('click', () => { Snd.unlock(); startDaily(today()); });
   $('#endBtn').addEventListener('click', () => { Snd.unlock(); startEndurance(); });
