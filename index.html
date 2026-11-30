@@ -364,6 +364,8 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:2px}foote
   .scale div{grid-template-columns:92px minmax(0,1fr) 54px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* keep the host's small badge (bottom right) from covering the last content */
+body{padding-bottom:max(76px,env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
