@@ -42,11 +42,15 @@
       if (kind === 'lakes' || kind === 'rivers' || kind === 'islands') { const b = k.replace(/\b(lake|lakes|lago|lac|loch|lough|river|rio|riviere|fluss|island|islands|isle|isla|ile|the)\b/g, ' ').replace(/\s+/g, ' ').trim(); if (b.length >= 3) out.add(b); }
       if (kind === 'clubs') { const b = k.replace(/\b(f ?c|c ?f|a ?f ?c|s ?c|s ?v|f ?k|club|de|futbol|football|calcio|fussball|association|athletic|ac|as|cd|ss|sl|ca|cr|se|kv|rsc|vfl|vfb|tsg|bv|afc|cf|fc)\b/g, ' ').replace(/\s+/g, ' ').trim(); if (b.length >= 3) out.add(b); }
       if (kind === 'albums' || kind === 'games' || kind === 'bands' || kind === 'companies') { const b = k.replace(/^the /, '').replace(/\b(inc|ltd|plc|corporation|corp|company|co|group|ag|sa|gmbh|llc|holdings)\b/g, kind === 'companies' ? ' ' : '$&').replace(/\s+/g, ' ').trim(); if (b.length >= 2 && b !== k) out.add(b); }
-      if (kind === 'films') {
+      if (kind === 'volcanoes') { const b = k.replace(MTN_WORDS, ' ').replace(/\b(volcano|volcan|vulcano)\b/g, ' ').replace(/\s+/g, ' ').trim(); if (b.length >= 3) out.add(b); }
+      const STRIP = { waterfalls: /\b(falls|fall|waterfall|cascade|cascada|chutes|the)\b/g, deserts: /\b(desert|the)\b/g, bridges: /\b(bridge|viaduct|the)\b/g, castles: /\b(castle|chateau|schloss|burg|castillo|castello|the)\b/g,
+        battles: /\b(battle|siege|of|the)\b/g, broadway: /\b(the|musical)\b/g, food: /\b(the|restaurants?|inc|co|company)\b/g };
+      if (STRIP[kind]) { const b = k.replace(STRIP[kind], ' ').replace(/\s+/g, ' ').trim(); if (b.length >= 3) out.add(b); }
+      if (['films', 'songs', 'novels', 'tvseries', 'broadway', 'boardgames', 'gamesales', 'booksales', 'landmarks'].includes(kind)) {
         const b = k.replace(/^(the|a|an) /, ''); if (b.length >= 2) out.add(b);
         const c = norm(String(s).split(/[:–—]/)[0]); if (c.length >= 3 && c !== k) out.add(c);
       }
-      if (kind === 'people') {
+      if (kind === 'people' || kind === 'athletes') {
         const w = k.split(' '); if (w.length > 1) {
           const last = w[w.length - 1];
           if (last.length >= 3 && !/^(ii|iii|jr|sr)$/.test(last)) out.add(last);
@@ -62,7 +66,7 @@
   /* ---------- datasets ---------- */
   // big datasets load on demand; RL_CONFIG.DATA can point them elsewhere (e.g. artifact asset URLs)
   const FILES = Object.assign({ mountains: 'data/mountains.json', people: 'data/people.json', films: 'data/films.json', lakes: 'data/lakes.json', rivers: 'data/rivers.json', islands: 'data/islands.json', buildings: 'data/buildings.json', cities: 'data/cities.json', stadiums: 'data/stadiums.json', clubs: 'data/clubs.json', albums: 'data/albums.json', bands: 'data/bands.json', spacecraft: 'data/spacecraft.json', companies: 'data/companies.json', games: 'data/games.json',
-    athletes: 'data/athletes.json', songs: 'data/songs.json', moons: 'data/moons.json', discovery: 'data/discovery.json', proglangs: 'data/proglangs.json', consoles: 'data/consoles.json', volcanoes: 'data/volcanoes.json', waterfalls: 'data/waterfalls.json', deserts: 'data/deserts.json', bridges: 'data/bridges.json', novels: 'data/novels.json', tvseries: 'data/tvseries.json', animals: 'data/animals.json', broadway: 'data/broadway.json', castles: 'data/castles.json', battles: 'data/battles.json', hosts: 'data/hosts.json' }, (G.RL_CONFIG && G.RL_CONFIG.DATA) || {});
+    athletes: 'data/athletes.json', songs: 'data/songs.json', moons: 'data/moons.json', discovery: 'data/discovery.json', proglangs: 'data/proglangs.json', consoles: 'data/consoles.json', volcanoes: 'data/volcanoes.json', waterfalls: 'data/waterfalls.json', deserts: 'data/deserts.json', bridges: 'data/bridges.json', novels: 'data/novels.json', tvseries: 'data/tvseries.json', animals: 'data/animals.json', characters: 'data/characters.json', cars: 'data/cars.json', food: 'data/food.json', boardgames: 'data/boardgames.json', artists: 'data/artists.json', gamesales: 'data/gamesales.json', booksales: 'data/booksales.json', broadway: 'data/broadway.json', castles: 'data/castles.json', battles: 'data/battles.json', hosts: 'data/hosts.json' }, (G.RL_CONFIG && G.RL_CONFIG.DATA) || {});
   const REGION_OF_CONT = { Europe: 'EU', Asia: 'AS', Africa: 'AF', 'North America': 'NA', 'South America': 'SA', Oceania: 'OC', 'Australian continent': 'OC', Australia: 'OC', Antarctica: 'AN', 'Insular Oceania': 'OC', Zealandia: 'OC' };
   const BUILD = {
     countries: () => D.COUNTRIES.map(r => ({ name: r[0], reg: r[1].split(' '), pop: arr(r[2]), area: r[3], lat: r[4], lon: r[5], al: splitAl(r[6]), x: r[7] || {}, sl: 500 })),
@@ -79,7 +83,7 @@
     lakes: j => geo(j), rivers: j => geo(j), islands: j => geo(j), buildings: j => geo(j), cities: j => geo(j),
     // same row shape for the newer themes (value = capacity or year; note = country, artist, operator or developer)
     stadiums: j => geo(j), clubs: j => geo(j), albums: j => geo(j), bands: j => geo(j), spacecraft: j => geo(j), companies: j => geo(j), games: j => geo(j),
-    athletes: j => geo(j), songs: j => geo(j), moons: j => geo(j), discovery: j => geo(j), proglangs: j => geo(j), consoles: j => geo(j), volcanoes: j => geo(j), waterfalls: j => geo(j), deserts: j => geo(j), bridges: j => geo(j), novels: j => geo(j), tvseries: j => geo(j), animals: j => geo(j), broadway: j => geo(j), castles: j => geo(j), battles: j => geo(j), hosts: j => geo(j)
+    athletes: j => geo(j), songs: j => geo(j), moons: j => geo(j), discovery: j => geo(j), proglangs: j => geo(j), consoles: j => geo(j), volcanoes: j => geo(j), waterfalls: j => geo(j), deserts: j => geo(j), bridges: j => geo(j), novels: j => geo(j), tvseries: j => geo(j), animals: j => geo(j), characters: j => geo(j), cars: j => geo(j), food: j => geo(j), boardgames: j => geo(j), artists: j => geo(j), gamesales: j => geo(j), booksales: j => geo(j), broadway: j => geo(j), castles: j => geo(j), battles: j => geo(j), hosts: j => geo(j)
   };
   function geo(j) { return j.r.map(r => ({ name: r[0], al: splitAl(r[1]), v: arr(r[2]), sl: r[3], note: r[4] >= 0 ? j.c[r[4]] : '', reg: (r[5] || '').split(' ').filter(Boolean), lat: r[6] == null ? null : r[6], lon: r[7] == null ? null : r[7] })); }
   const DS = {};
@@ -545,6 +549,34 @@
       redlines: [900, 1000, 1100, 1200, 1300, 1400, 1500, 1600, 1800], anchors: () => yearAnchors(1490) }),
     yearQ({ id: 'battle', ds: 'battles', group: 'history', title: 'Battles', icon: 'swords', color: '#ef9a9a', noun: 'battle', verb: 'fought before', note: 'Year of the battle', scale: 80, w: 1,
       redlines: [1000, 1200, 1400, 1500, 1600, 1700, 1750, 1800, 1850, 1900, 1940], anchors: () => yearAnchors(1490) }),
+    yearQ({ id: 'character', ds: 'characters', group: 'fiction', title: 'Fictional Characters', icon: 'quill', color: '#ffcc80', noun: 'fictional character', verb: 'who first appeared before', note: 'Year of the first appearance (book, comic, film, cartoon or game)', scale: 25, min: 25, w: 1.4,
+      variants: [['fictional character', null, 4], ['Marvel character', 'Marvel', 1], ['DC character', 'DC Universe', 0.7], ['Star Wars character', 'Star Wars', 0.5], ['Harry Potter character', 'Harry Potter', 0.4]],
+      redlines: [1900, 1930, 1940, 1950, 1960, 1965, 1970, 1975, 1980, 1985, 1990, 1995, 2000],
+      anchors: () => yearAnchors(1880).concat(anchorsFrom('characters', ['Mickey Mouse', 'Superman', 'Spider-Man', 'Mario', 'Homer Simpson', 'Darth Vader'], geoV, n => `${n} first appeared`)) }),
+    yearQ({ id: 'car', ds: 'cars', group: 'cars', title: 'Cars', icon: 'flag', color: '#ef9a9a', noun: 'car model', verb: 'first launched before', note: 'Year the model was introduced (first production year)', scale: 20, min: 20, w: 1.1,
+      redlines: [1930, 1950, 1960, 1965, 1970, 1975, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015],
+      anchors: () => yearAnchors(1900).concat(anchorsFrom('cars', ['Ford Model T', 'Citroën 2CV', 'Mini', 'Jaguar E-Type', 'Ford Mustang', 'Volkswagen Golf'], geoV, n => `the ${n} came out`)) }),
+    yearQ({ id: 'foodchain', ds: 'food', group: 'food', title: 'Restaurant Chains', icon: 'star', color: '#ffb74d', noun: 'restaurant or fast-food chain', verb: 'founded before', note: 'Year the chain (or its first restaurant) was founded', scale: 25, min: 15, w: 1.2,
+      redlines: [1920, 1940, 1950, 1955, 1960, 1965, 1970, 1975, 1980, 1990, 2000],
+      anchors: () => yearAnchors(1900).concat(anchorsFrom('food', ["McDonald's", 'Starbucks', 'Subway', 'Pizza Hut', "Domino's Pizza", 'Taco Bell'], geoV)) }),
+    yearQ({ id: 'boardgame', ds: 'boardgames', group: 'play', title: 'Board Games', icon: 'game', color: '#a5d6a7', noun: 'board or card game', verb: 'first published before', note: 'Year it was first published (published games only: ancient games like chess or go are not on the list)', scale: 20, min: 10, w: 1,
+      redlines: [1940, 1950, 1960, 1970, 1980, 1990, 2000, 2005, 2010, 2015],
+      anchors: () => yearAnchors(1900).concat(anchorsFrom('boardgames', ['Monopoly', 'Scrabble', 'Risk', 'Trivial Pursuit', 'The Settlers of Catan'], geoV)) }),
+    numQ({ id: 'artist', ds: 'artists', group: 'music', title: 'Record Sales', icon: 'music', color: '#f48fb1', fmt: 'msold', noun: 'music artist or band', how: 'with claimed record sales under {R}', howA: 'that sold fewer records than {A} ({R})',
+      howMore: 'with claimed record sales of MORE than {R}, but as few as possible', redlinesF: [100, 150, 200, 250, 300], betterF: 'Fewer = closer',
+      note: 'Claimed record sales (Wikipedia list of best-selling music artists, 75 million+; either end of a range counts)', better: 'More = closer', min: 10, w: 1.2, letters: false,
+      redlines: [100, 120, 150, 180, 200, 250, 300, 400, 500, 600],
+      anchors: () => anchorsFrom('artists', ['Madonna', 'Elvis Presley', 'Queen', 'ABBA', 'Rihanna'], geoV) }),
+    numQ({ id: 'gamesale', ds: 'gamesales', group: 'play', title: 'Game Sales', icon: 'game', color: '#b39ddb', fmt: 'msold', noun: 'video game', how: 'that sold fewer than {R} copies', howA: 'that sold fewer copies than {A} ({R})',
+      howMore: 'that sold MORE than {R} copies, but as few as possible', redlinesF: [30, 40, 50, 75, 100], betterF: 'Fewer = closer',
+      note: 'Copies sold (Wikipedia list of best-selling video games, about 25 million+)', better: 'More = closer', min: 8, w: 0.9, letters: false,
+      redlines: [30, 35, 40, 50, 60, 80, 100, 150, 250, 450],
+      anchors: () => anchorsFrom('gamesales', ['Minecraft', 'Tetris', 'Grand Theft Auto V', 'Wii Sports'], geoV) }),
+    numQ({ id: 'booksale', ds: 'booksales', group: 'culture', title: 'Book Sales', icon: 'quill', color: '#ffab91', fmt: 'msold', noun: 'book', how: 'that sold fewer than {R} copies', howA: 'that sold fewer copies than {A} ({R})',
+      howMore: 'that sold MORE than {R} copies, but as few as possible', redlinesF: [15, 20, 30, 50, 80], betterF: 'Fewer = closer',
+      note: 'Copies sold of a single book (Wikipedia list of best-selling books, about 10 million+)', better: 'More = closer', min: 10, w: 1, letters: false,
+      redlines: [15, 20, 25, 30, 40, 50, 65, 80, 100, 150],
+      anchors: () => anchorsFrom('booksales', ['The Little Prince', "Harry Potter and the Philosopher's Stone", 'The Hobbit', 'The Da Vinci Code', 'The Alchemist'], geoV) }),
     numQ({ id: 'animal', ds: 'animals', group: 'animals', title: 'Animal Speed', icon: 'compass', color: '#c5e1a5', fmt: 'kmh', noun: 'animal', how: 'with a top speed under {R}', howA: 'slower than {A} ({R})',
       howMore: 'FASTER than {R}, but as slow as possible', redlinesF: [20, 30, 40, 50, 60, 70, 80, 100, 150], betterF: 'Slower = closer',
       note: 'Top recorded speed (Wikipedia list of fastest animals; ranges count either end)', better: 'Faster = closer', min: 10, w: 1.1, letters: false,
@@ -602,7 +634,7 @@
         return { elig: ok, vals: geoV, inelig: e => `${e.name} doesn't start with “${L}”.`, prompt: () => `Name a city starting with “${L}” whose city proper has fewer than {R} people.` }; } }
   ];
   // flipped twins ("AFTER 1990, but as soon after as possible", "HIGHER than 3,000 m, but as low as possible")
-  Object.entries({ song: 0.6, tvshow: 0.5, athlete: 0.5, novel: 0.4, volcano: 0.5, bridge: 0.4, waterfall: 0.3, animal: 0.5, broadway: 0.4, console: 0.4, proglang: 0.3 })
+  Object.entries({ character: 0.5, car: 0.4, foodchain: 0.4, artist: 0.4, booksale: 0.3, song: 0.6, tvshow: 0.5, athlete: 0.5, novel: 0.4, volcano: 0.5, bridge: 0.4, waterfall: 0.3, animal: 0.5, broadway: 0.4, console: 0.4, proglang: 0.3 })
     .forEach(([id, w]) => { const t = T.find(x => x.id === id); if (t) T.push(flipOf(t, w)); });
   // minimum number of valid answers per question type (big lists need plenty; country-sized lists are small by nature)
   const MIN_ANSWERS = { club: 75, company: 75, album: 75, band: 75, game: 75, launch: 60, stadium: 75, lake: 75, river: 75, island: 75, tower: 60,
@@ -722,7 +754,7 @@
   // days that were already published under the previous rules keep exactly the same laps
   const PINNED = { 1: ['launch', 'citypop', 'film', 'peak', 'album'], 2: ['band', 'stadium', 'dist', 'born', 'river'], 3: ['tower', 'launch', 'poff', 'company', 'peak'] };
   // close cousins share a rest period: a volcano day counts as a mountain day, an athlete day as a birth-year day
-  const FAMILY = { volcanoes: 'mountains', athletes: 'people', discovery: 'elements', hosts: 'cities' };
+  const FAMILY = { volcanoes: 'mountains', athletes: 'people', discovery: 'elements', hosts: 'cities', gamesales: 'games', booksales: 'novels', artists: 'bands', food: 'companies' };
   const famOf = t => FAMILY[t.ds] || t.ds;
   const shapeOf = t => (t.flip || /(More|After|Flip)$/.test(t.id) ? 'flip' : /Letter$|^(dist|citydist|citylat|dens|melt)$/.test(t.id) ? 'other' : t.fmt === 'year' ? 'year' : 'less');
   function pickDay(n) {

@@ -333,7 +333,7 @@
     let skipped = false; const skipP = new Promise(r => { splashSkip = () => { skipped = true; r(); }; });
     const wait = ms => Promise.race([sleep(ms), skipP]);
     splash.hidden = false;
-    const cat = `<div class="lapcat" style="--cc:${round.color}"><svg class="ic"><use href="#i-${round.icon}"/></svg>${esc(round.title)}</div>`;
+    const cat = ''; // no theme name before the question: the question itself is the surprise
     if (kind === 'lights') {
       splashIn.innerHTML = `<div class="lights">${'<i></i>'.repeat(5)}</div><div class="lapbig anim" style="font-size:clamp(34px,7vw,60px)">Lap ${lapNo}</div>${cat}`;
       const ls = splashIn.querySelectorAll('.lights i');
@@ -430,9 +430,7 @@
   async function renderLap(splashKind) {
     const r = await roundAt(A.cur), lap = A.laps[A.cur];
     renderHud();
-    el.cico.style.setProperty('--cc', r.color);
-    el.catUse.setAttribute('href', '#i-' + r.icon);
-    el.catT.textContent = r.title;
+    el.cico.hidden = true; el.catT.textContent = '';
     el.lapN.textContent = `Lap ${A.cur + 1}${A.mode === 'daily' ? ' of 5' : ''}`;
     el.tag.textContent = r.tag || ''; el.tag.className = 'chip';
     el.prompt.innerHTML = esc(r.prompt).replace('{R}', `<span class="rl">${esc(r.Rtext)}</span>`);
@@ -649,7 +647,7 @@
       versus = `<div class="versus"><div><div class="nm">You</div><div class="sc">${nf(tot)}</div></div><div class="vs">VS</div><div><div class="nm">${esc(A.rival.nm || 'Rival')}</div><div class="sc">${nf(A.rival.s)}</div></div>
         <div class="verdict" style="color:${d > 0 ? 'var(--green)' : d < 0 ? 'var(--red)' : '#fff'}">${d > 0 ? 'You win!' : d < 0 ? `${esc(A.rival.nm || 'They')} wins` : 'Dead heat!'}</div></div>`;
     }
-    const cards = daily ? `<div class="lapcards">${sums.map((s, i) => `<div class="lapcard ${s.t.k}"><span class="ln">Lap ${i + 1} · ${esc(s.r.title)}</span><span class="q">${esc(s.r.prompt.replace('{R}', s.r.Rtext))}</span><span class="a">${esc(s.name)}</span><span class="gap">${esc(s.gap)}</span><span class="tag ${s.t.k}">${s.t.label}</span><span class="p">${nf(A.laps[i].score)}</span><button class="linkbtn" data-book="${i}">All answers</button></div>`).join('')}</div>`
+    const cards = daily ? `<div class="lapcards">${sums.map((s, i) => `<div class="lapcard ${s.t.k}"><span class="ln">Lap ${i + 1}</span><span class="q">${esc(s.r.prompt.replace('{R}', s.r.Rtext))}</span><span class="a">${esc(s.name)}</span><span class="gap">${esc(s.gap)}</span><span class="tag ${s.t.k}">${s.t.label}</span><span class="p">${nf(A.laps[i].score)}</span><button class="linkbtn" data-book="${i}">All answers</button></div>`).join('')}</div>`
       : `<ol class="endlist">${sums.map((s, i) => `<li class="${s.t.k}"><span class="k">${i + 1}</span><span class="a">${esc(s.name)}<small>${esc(s.r.prompt.replace('{R}', s.r.Rtext))}</small></span><span class="tag">${s.t.label}</span><span class="s">${nf(A.laps[i].score)}</span></li>`).join('')}</ol>`;
     const name = store.get('name', '');
     screens.results.innerHTML = `<div class="dash res">
