@@ -66,7 +66,7 @@
   /* ---------- datasets ---------- */
   // big datasets load on demand; RL_CONFIG.DATA can point them elsewhere (e.g. artifact asset URLs)
   const FILES = Object.assign({ mountains: 'data/mountains.json', people: 'data/people.json', films: 'data/films.json', lakes: 'data/lakes.json', rivers: 'data/rivers.json', islands: 'data/islands.json', buildings: 'data/buildings.json', cities: 'data/cities.json', stadiums: 'data/stadiums.json', clubs: 'data/clubs.json', albums: 'data/albums.json', bands: 'data/bands.json', spacecraft: 'data/spacecraft.json', companies: 'data/companies.json', games: 'data/games.json',
-    athletes: 'data/athletes.json', songs: 'data/songs.json', moons: 'data/moons.json', discovery: 'data/discovery.json', proglangs: 'data/proglangs.json', consoles: 'data/consoles.json', volcanoes: 'data/volcanoes.json', waterfalls: 'data/waterfalls.json', deserts: 'data/deserts.json', bridges: 'data/bridges.json', novels: 'data/novels.json', tvseries: 'data/tvseries.json', animals: 'data/animals.json', characters: 'data/characters.json', cars: 'data/cars.json', food: 'data/food.json', boardgames: 'data/boardgames.json', artists: 'data/artists.json', gamesales: 'data/gamesales.json', booksales: 'data/booksales.json', broadway: 'data/broadway.json', castles: 'data/castles.json', battles: 'data/battles.json', hosts: 'data/hosts.json' }, (G.RL_CONFIG && G.RL_CONFIG.DATA) || {});
+    athletes: 'data/athletes.json', songs: 'data/songs.json', moons: 'data/moons.json', discovery: 'data/discovery.json', proglangs: 'data/proglangs.json', consoles: 'data/consoles.json', volcanoes: 'data/volcanoes.json', waterfalls: 'data/waterfalls.json', deserts: 'data/deserts.json', bridges: 'data/bridges.json', novels: 'data/novels.json', tvseries: 'data/tvseries.json', animals: 'data/animals.json', characters: 'data/characters.json', carbrands: 'data/carbrands.json', food: 'data/food.json', boardgames: 'data/boardgames.json', artists: 'data/artists.json', gamesales: 'data/gamesales.json', booksales: 'data/booksales.json', broadway: 'data/broadway.json', castles: 'data/castles.json', battles: 'data/battles.json', hosts: 'data/hosts.json' }, (G.RL_CONFIG && G.RL_CONFIG.DATA) || {});
   const REGION_OF_CONT = { Europe: 'EU', Asia: 'AS', Africa: 'AF', 'North America': 'NA', 'South America': 'SA', Oceania: 'OC', 'Australian continent': 'OC', Australia: 'OC', Antarctica: 'AN', 'Insular Oceania': 'OC', Zealandia: 'OC' };
   const BUILD = {
     countries: () => D.COUNTRIES.map(r => ({ name: r[0], reg: r[1].split(' '), pop: arr(r[2]), area: r[3], lat: r[4], lon: r[5], al: splitAl(r[6]), x: r[7] || {}, sl: 500 })),
@@ -83,7 +83,7 @@
     lakes: j => geo(j), rivers: j => geo(j), islands: j => geo(j), buildings: j => geo(j), cities: j => geo(j),
     // same row shape for the newer themes (value = capacity or year; note = country, artist, operator or developer)
     stadiums: j => geo(j), clubs: j => geo(j), albums: j => geo(j), bands: j => geo(j), spacecraft: j => geo(j), companies: j => geo(j), games: j => geo(j),
-    athletes: j => geo(j), songs: j => geo(j), moons: j => geo(j), discovery: j => geo(j), proglangs: j => geo(j), consoles: j => geo(j), volcanoes: j => geo(j), waterfalls: j => geo(j), deserts: j => geo(j), bridges: j => geo(j), novels: j => geo(j), tvseries: j => geo(j), animals: j => geo(j), characters: j => geo(j), cars: j => geo(j), food: j => geo(j), boardgames: j => geo(j), artists: j => geo(j), gamesales: j => geo(j), booksales: j => geo(j), broadway: j => geo(j), castles: j => geo(j), battles: j => geo(j), hosts: j => geo(j)
+    athletes: j => geo(j), songs: j => geo(j), moons: j => geo(j), discovery: j => geo(j), proglangs: j => geo(j), consoles: j => geo(j), volcanoes: j => geo(j), waterfalls: j => geo(j), deserts: j => geo(j), bridges: j => geo(j), novels: j => geo(j), tvseries: j => geo(j), animals: j => geo(j), characters: j => geo(j), carbrands: j => geo(j), food: j => geo(j), boardgames: j => geo(j), artists: j => geo(j), gamesales: j => geo(j), booksales: j => geo(j), broadway: j => geo(j), castles: j => geo(j), battles: j => geo(j), hosts: j => geo(j)
   };
   function geo(j) { return j.r.map(r => ({ name: r[0], al: splitAl(r[1]), v: arr(r[2]), sl: r[3], note: r[4] >= 0 ? j.c[r[4]] : '', reg: (r[5] || '').split(' ').filter(Boolean), lat: r[6] == null ? null : r[6], lon: r[7] == null ? null : r[7] })); }
   const DS = {};
@@ -278,15 +278,12 @@
             const R = pick(r, ok), lo = R - span, inVerb = o.verb.replace(/before$/, 'in');
             const ord = c => c + (c % 100 >= 11 && c % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][c % 10] || 'th');
             const when = span === 10 ? `the ${lo}s` : `the ${ord(lo / 100 + 1)} century (${lo}–${lo + 99})`;
-            return { R, elig: e => base(e) && e.v.some(x => x >= lo), vals: geoV, minUnder: Math.max(5, Math.round((o.min || 40) / 6)), note: `Only ${lo} or later counts`,
+            return { R, elig: e => base(e) && e.v.some(x => x >= lo), vals: geoV, minUnder: 12, note: `Only ${lo} or later counts`,
               inelig: e => (base(e) ? `${e.name} is from before ${lo}, too early for this lap.` : inel0(e)),
-              prompt: () => pick(r, [`Name ${thing} ${inVerb} ${when}, as late as you dare.`, `${cap1(when)}: name ${thing} ${inVerb} that ${span === 10 ? 'decade' : 'century'}, the later the better.`]) };
+              prompt: () => `Name ${thing} ${inVerb} ${when}.` };
           }
         }
-        const plain = [a => `Name ${thing} ${o.verbFull || o.verb} ${a ? a.text + ' ({R})' : '{R}'}.`,
-          a => `Think of ${thing} ${o.verbFull || o.verb} ${a ? a.text + ' ({R})' : '{R}'}, as close to the line as you can.`];
-        const ph = o.verbFull ? plain[0] : pick(r, plain);
-        return { elig: base, vals: geoV, inelig: inel0, prompt: ph, anchors: o.anchors };
+        return { elig: base, vals: geoV, inelig: inel0, prompt: a => `Name ${thing} ${o.verbFull || o.verb} ${a ? a.text + ' ({R})' : '{R}'}.`, anchors: o.anchors };
       } };
   }
   function numQ(o) {
@@ -312,7 +309,7 @@
         }
         if (u < 0.36) { // floor twist: between two lines
           const rl = o.redlines.filter((x, i) => i > 0), R = pick(r, rl), lo = o.redlines[o.redlines.indexOf(R) - 1];
-          return { R, elig: e => base(e) && V(e).some(x => x >= lo), vals: V, minUnder: Math.max(5, Math.round((o.min || 40) / 6)), note: `At least ${fmt(o.fmt, lo)} to count`,
+          return { R, elig: e => base(e) && V(e).some(x => x >= lo), vals: V, minUnder: 12, note: `At least ${fmt(o.fmt, lo)} to count`,
             inelig: e => (base(e) ? `${e.name} is under ${fmt(o.fmt, lo)}, too small for this lap.` : inel0(e)),
             prompt: () => `Name ${thing} ${o.how}, but at least ${fmt(o.fmt, lo)}.` };
         }
@@ -383,7 +380,7 @@
         return { elig: whereTest[k], vals: geoV, inelig: e => geoInelig(k, e),
           prompt: a => a ? `Name an island${where[k]} smaller than ${a.text} ({R}).` : `Name an island${where[k]} smaller than {R}.`,
           anchors: () => anchorsFrom('islands', ['Sicily', 'Iceland', 'Great Britain', 'Bali', 'Majorca=Mallorca', 'Corsica', 'Crete', 'Manhattan', 'Jamaica', 'Cyprus', 'Long Island', 'Sri Lanka', 'Taiwan'], geoV)
-            .concat(anchorsFrom('countries', ['Luxembourg', 'Belgium', 'Netherlands', 'Switzerland', 'Denmark', 'Portugal', 'Austria', 'Ireland', 'Greece'], cArea, n => `the country ${n}`)) }; } },
+            .concat(anchorsFrom('countries', ['Luxembourg', 'Belgium', 'Netherlands', 'Switzerland', 'Denmark', 'Portugal', 'Austria', 'Ireland', 'Greece'], cArea, n => (n === 'Netherlands' ? 'the Netherlands' : n === 'Ireland' ? 'the country of Ireland' : n))) }; } },
     { id: 'tower', ds: 'buildings', deps: ['mountains'], group: 'urban', w: 1.6, title: 'Buildings & Towers', icon: 'tower', color: '#ffcc80', fmt: 'm', ratio: true, minUnder: 20,
       note: 'Height (structure, roof or tip: any listed height counts)', better: 'Taller = closer',
       redlines: [50, 75, 100, 150, 200, 250, 300, 350, 400, 450, 500, 600],
@@ -549,12 +546,11 @@
     yearQ({ id: 'battle', ds: 'battles', group: 'history', title: 'Battles', icon: 'swords', color: '#ef9a9a', noun: 'battle', verb: 'fought before', note: 'Year of the battle', scale: 80, w: 0.6,
       redlines: [1000, 1200, 1400, 1500, 1600, 1700, 1750, 1800, 1850, 1900, 1940], anchors: () => yearAnchors(1490) }),
     yearQ({ id: 'character', ds: 'characters', group: 'fiction', title: 'Fictional Characters', icon: 'quill', color: '#ffcc80', noun: 'fictional character', verb: 'who first appeared before', note: 'Year of the first appearance (book, comic, film, cartoon or game)', scale: 25, min: 25, w: 1.4,
-      variants: [['fictional character', null, 4], ['Marvel character', 'Marvel', 1], ['DC character', 'DC Universe', 0.7], ['Star Wars character', 'Star Wars', 0.5], ['Harry Potter character', 'Harry Potter', 0.4]],
       redlines: [1900, 1930, 1940, 1950, 1960, 1965, 1970, 1975, 1980, 1985, 1990, 1995, 2000],
-      anchors: () => yearAnchors(1880).concat(anchorsFrom('characters', ['Mickey Mouse', 'Superman', 'Spider-Man', 'Mario', 'Homer Simpson', 'Darth Vader'], geoV, n => `${n} first appeared`)) }),
-    yearQ({ id: 'car', ds: 'cars', group: 'cars', title: 'Cars', icon: 'flag', color: '#ef9a9a', noun: 'car model', verb: 'first launched before', note: 'Year the model was introduced (first production year)', scale: 20, min: 20, w: 1.1,
-      redlines: [1930, 1950, 1960, 1965, 1970, 1975, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015],
-      anchors: () => yearAnchors(1900).concat(anchorsFrom('cars', ['Ford Model T', 'Citroën 2CV', 'Mini', 'Jaguar E-Type', 'Ford Mustang', 'Volkswagen Golf'], geoV, n => `the ${n} came out`)) }),
+      anchors: () => yearAnchors(1880).concat(anchorsFrom('characters', ['Mickey Mouse', 'Superman', 'Spider-Man', 'Mario', 'Homer Simpson', 'Sherlock Holmes', 'James Bond'], geoV, n => `${n} first appeared`)) }),
+    yearQ({ id: 'carbrand', ds: 'carbrands', group: 'cars', title: 'Car Brands', icon: 'flag', color: '#ef9a9a', noun: 'car brand', verb: 'founded before', note: 'Year the brand or its company was founded (any founding year in its history counts)', scale: 25, min: 12, w: 1.1,
+      redlines: [1900, 1910, 1920, 1930, 1940, 1950, 1960, 1970, 1980, 1990, 2000, 2010],
+      anchors: () => yearAnchors(1890).concat(anchorsFrom('carbrands', ['Ford', 'Ferrari', 'Toyota', 'Tesla', 'Volkswagen', 'Porsche'], geoV)) }),
     yearQ({ id: 'foodchain', ds: 'food', group: 'food', title: 'Restaurant Chains', icon: 'star', color: '#ffb74d', noun: 'restaurant or fast-food chain', verb: 'founded before', note: 'Year the chain (or its first restaurant) was founded', scale: 25, min: 15, w: 1.2,
       redlines: [1920, 1940, 1950, 1955, 1960, 1965, 1970, 1975, 1980, 1990, 2000],
       anchors: () => yearAnchors(1900).concat(anchorsFrom('food', ["McDonald's", 'Starbucks', 'Subway', 'Pizza Hut', "Domino's Pizza", 'Taco Bell'], geoV)) }),
@@ -726,7 +722,7 @@
   // days that were already published under the previous rules keep exactly the same laps
   const PINNED = { 1: ['launch', 'citypop', 'film', 'peak', 'album'], 2: ['band', 'stadium', 'dist', 'born', 'river'], 3: ['tower', 'launch', 'poff', 'company', 'peak'] };
   // close cousins share a rest period: a volcano day counts as a mountain day, an athlete day as a birth-year day
-  const FAMILY = { volcanoes: 'mountains', athletes: 'people', discovery: 'elements', hosts: 'cities', bridges: 'buildings', gamesales: 'games', booksales: 'novels', artists: 'bands', food: 'companies' };
+  const FAMILY = { volcanoes: 'mountains', athletes: 'people', discovery: 'elements', hosts: 'cities', bridges: 'buildings', carbrands: 'companies', gamesales: 'games', booksales: 'novels', artists: 'bands', food: 'companies' };
   const famOf = t => FAMILY[t.ds] || t.ds;
   const shapeOf = t => (t.flip || /(More|After|Flip)$/.test(t.id) ? 'flip' : /Letter$|^(dist|citydist|citylat|dens|melt)$/.test(t.id) ? 'other' : t.fmt === 'year' ? 'year' : 'less');
   function pickDay(n) {
