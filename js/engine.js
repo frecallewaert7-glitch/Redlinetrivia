@@ -84,17 +84,20 @@
   let loader = async path => { const res = await fetch(path); if (!res.ok) throw new Error('load ' + path); return res.json(); };
   const pending = {};
   // corrections list: entries to leave out (wrong or misleading), extendable via RL_CONFIG.EXCLUDE
-  const EXCLUDE = { islands: ['Ireland'], rivers: ['Elbe'] };
+  const EXCLUDE = {};
   Object.entries((G.RL_CONFIG && G.RL_CONFIG.EXCLUDE) || {}).forEach(([k, v]) => { EXCLUDE[k] = (EXCLUDE[k] || []).concat(v); });
   function finalize(name, ents) {
     if (EXCLUDE[name]) { const x = new Set(EXCLUDE[name]); ents = ents.filter(e => !x.has(e.name)); }
     const idx = new Map(), idx2 = new Map();
     const put = (m, k, i) => { const l = m.get(k); if (l) l.push(i); else m.set(k, [i]); };
+    const nameIdx = new Map();
     ents.forEach((e, i) => {
       e.i = i; const k = keysFor(name, e.name, e.al || []);
       k.prim.forEach(x => put(idx, x, i)); k.der.forEach(x => put(idx2, x, i));
+      const nk = norm(e.name); if (nk) put(nameIdx, nk, i);
+      keysFor(name, e.name, []).der.forEach(x => put(nameIdx, x, i));
     });
-    DS[name] = { ents, idx, idx2, keyList: [...new Set([...idx.keys(), ...idx2.keys()])] };
+    DS[name] = { ents, idx, idx2, nameIdx, keyList: [...new Set([...idx.keys(), ...idx2.keys()])] };
     return DS[name];
   }
   function ensure(name) {
@@ -130,8 +133,10 @@
       if (l.length === 1 || l[0].sl >= 3 * l[1].sl) return { kind: 'exact', e: l[0] };
       return { kind: 'choose', list: l.slice(0, 5) };
     };
-    const hit = d.idx.get(q) || d.idx2.get(q);
-    if (hit) return pickList(hit);
+    // the real name of something beats an alternative name of something else ("Nile" is the Nile, not a creek nicknamed Nile)
+    const qKeys = [q, ...keysFor(dsName, text, []).der];
+    for (const k of qKeys) { const h = d.nameIdx && d.nameIdx.get(k); if (h) return pickList(h); }
+    for (const k of qKeys) { const hit = d.idx.get(k) || d.idx2.get(k); if (hit) return pickList(hit); }
     if (dsName === 'mountains') { const b = q.replace(MTN_WORDS, ' ').replace(/\s+/g, ' ').trim(); const h2 = b && (d.idx.get(b) || d.idx2.get(b)); if (h2) return pickList(h2); }
     if (q.length < 4) return { kind: 'none' };
     const max = q.length >= 8 ? 2 : 1;
@@ -142,8 +147,9 @@
       if (v < best) { best = v; ids = hits.slice(); } else if (v === best && v <= max) ids.push(...hits);
     }
     if (best > max) return { kind: 'none' };
-    const l = [...new Set(ids)].map(i => d.ents[i]).sort((a, b) => b.sl - a.sl);
-    return { kind: 'fuzzy', e: l[0] };
+    const l = [...new Set(ids)].map(i => d.ents[i]).filter(e => e.sl >= 10).sort((a, b) => b.sl - a.sl);
+    // only suggest reasonably well-known things; an obscure lookalike is worse than "we don't recognise that"
+    return l.length ? { kind: 'fuzzy', e: l[0] } : { kind: 'none' };
   }
 
   /* ---------- formatting ---------- */
