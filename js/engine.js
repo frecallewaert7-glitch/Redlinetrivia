@@ -402,6 +402,10 @@
         prompt: a => a ? `Name a video game released before ${a.text} ({R}).` : `Name a video game released before {R}.`,
         anchors: () => yearAnchors(1975).concat(anchorsFrom('games', GAME_ANCH, geoV)) }; } }
   ];
+  // minimum number of valid answers per question type (big lists need plenty; country-sized lists are small by nature)
+  const MIN_ANSWERS = { club: 75, company: 75, album: 75, band: 75, game: 75, launch: 60, stadium: 75, lake: 75, river: 75, island: 75, tower: 60,
+    citypop: 75, citylat: 75, citydist: 60, peak: 75, born: 75, film: 75, pop: 8, area: 8, dist: 8, melt: 10, poff: 10, syear: 10, spop: 10 };
+  T.forEach(t => { if (MIN_ANSWERS[t.id]) t.minUnder = MIN_ANSWERS[t.id]; });
   const TPL = Object.fromEntries(T.map(t => [t.id, t]));
 
   /* ---------- rounds ---------- */
@@ -496,15 +500,26 @@
   const needs = t => [...new Set(['countries', t.ds, ...(t.deps || [])])];
   // geography vs everything else: each daily has 2 geography laps and 3 from other themes
   const GEO = new Set(['pop', 'area', 'dist', 'peak', 'lake', 'river', 'island', 'tower', 'citypop', 'citylat', 'citydist', 'spop']);
+  // Days are chosen in order from Daily #1, so each day can avoid what the previous days just had:
+  // a question type from the last 3 days is much less likely, and so is a theme (group) from yesterday.
+  const dayMemo = [];
   function dailyTemplates(n) {
-    const r = rng('redline4-daily-' + n);
+    if (n < 1) return { chosen: [] };
+    for (let d = dayMemo.length + 1; d <= n; d++) dayMemo[d - 1] = pickDay(d);
+    return { chosen: dayMemo[n - 1] };
+  }
+  function pickDay(n) {
+    const r = rng('redline5-daily-' + n);
+    const recent = new Map(), yGroups = new Set();
+    for (let k = 1; k <= 3; k++) { const p = dayMemo[n - 1 - k]; if (!p) continue; p.forEach(t => recent.set(t.id, Math.max(recent.get(t.id) || 0, 4 - k))); if (k === 1) p.forEach(t => yGroups.add(t.group)); }
+    const weight = t => t.w * (recent.has(t.id) ? [1, 0.35, 0.15, 0.06][recent.get(t.id)] : 1) * (yGroups.has(t.group) ? 0.6 : 1);
     const chosen = [], groups = {};
-    const take = (geo, k, cap) => { for (let j = 0; j < k; j++) {
-      const pool = T.filter(t => GEO.has(t.id) === geo && !chosen.includes(t) && (groups[t.group] || 0) < cap && !chosen.some(c => c.ds === t.ds));
-      if (!pool.length) break; const t = wpick(r, pool, x => x.w); chosen.push(t); groups[t.group] = (groups[t.group] || 0) + 1; } };
-    take(true, 2, 1); take(false, 3, 1);
+    const take = (geo, k) => { for (let j = 0; j < k; j++) {
+      const pool = T.filter(t => GEO.has(t.id) === geo && !chosen.includes(t) && !groups[t.group] && !chosen.some(c => c.ds === t.ds));
+      if (!pool.length) break; const t = wpick(r, pool, weight); chosen.push(t); groups[t.group] = 1; } };
+    take(true, 2); take(false, 3);
     for (let i = chosen.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [chosen[i], chosen[j]] = [chosen[j], chosen[i]]; }
-    return { chosen };
+    return chosen;
   }
   async function dailyPlan(n) {
     const { chosen } = dailyTemplates(n);
