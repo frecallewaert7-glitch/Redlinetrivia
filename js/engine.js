@@ -51,14 +51,14 @@
         const b = k.replace(/^(the|a|an) /, ''); if (b.length >= 2) out.add(b);
         const c = norm(String(s).split(/[:–—]/)[0]); if (c.length >= 3 && c !== k) out.add(c);
       }
-      if (['people', 'athletes', 'f1champs', 'ballondor', 'insta', 'intgoals', 'plgoals', 'wcgoals', 'transfers', 'tennis', 'golf', 'masters', 'tour', 'actor', 'actress', 'authors', 'presh', 'ukpm', 'peace', 'nobellit'].includes(kind)) {
+      if (['people', 'athletes', 'f1champs', 'ballondor', 'f1wins', 'clgoals', 'tennisno1', 'insta', 'intgoals', 'plgoals', 'wcgoals', 'transfers', 'tennis', 'golf', 'masters', 'tour', 'actor', 'actress', 'authors', 'presh', 'ukpm', 'peace', 'nobellit'].includes(kind)) {
         const w = k.split(' '); if (w.length > 1) {
           const last = w[w.length - 1];
           if (last.length >= 3 && !/^(ii|iii|jr|sr)$/.test(last)) out.add(last);
           if (w.length > 2 && /^(van|von|de|da|di|du|del|la|le|ter|ten)$/.test(w[w.length - 2])) out.add(w.slice(-2).join(' '));
         }
       }
-      if (['countries', 'states', 'elements', 'highpoints', 'eu', 'nato', 'wchosts', 'esccountries', 'lifeexp', 'gdppc', 'olympgold', 'nobelc', 'wcapps'].includes(kind)) { const b = k.replace(/^(the|republic of|kingdom of|state of) /, ''); if (b) out.add(b); }
+      if (['countries', 'states', 'elements', 'highpoints', 'eu', 'nato', 'wchosts', 'esccountries', 'lifeexp', 'gdppc', 'olympgold', 'nobelc', 'wcapps', 'unjoin', 'medage'].includes(kind)) { const b = k.replace(/^(the|republic of|kingdom of|state of) /, ''); if (b) out.add(b); }
     }
     for (const k of prim) out.delete(k);
     return { prim: [...prim], der: [...out] };
@@ -67,7 +67,7 @@
   /* ---------- datasets ---------- */
   // big datasets load on demand; RL_CONFIG.DATA can point them elsewhere (e.g. artifact asset URLs)
   // third wave of closed lists (Dec 2026): all share the generic row shape
-  const WAVE3 = ['lifeexp', 'gdppc', 'olympgold', 'nobelc', 'capelev', 'metro', 'deserts2', 'ecoc', 'stcap', 'natparks', 'airports', 'museums', 'themeparks', 'companies2', 'fastfood', 'social', 'langs', 'insta', 'ytch', 'ytvid', 'intgoals', 'plgoals', 'wcgoals', 'transfers', 'engch', 'stadiums2', 'wcapps', 'tennis', 'golf', 'masters', 'tour', 'actor', 'actress', 'anim', 'emmy', 'broadway2', 'billboard', 'spotify', 'albums2', 'tours', 'franch', 'pokemon', 'books', 'series', 'authors', 'elemz', 'elemdens', 'planets', 'presh', 'ukpm', 'peace', 'nobellit'];
+  const WAVE3 = ['lifeexp', 'gdppc', 'olympgold', 'nobelc', 'capelev', 'metro', 'deserts2', 'ecoc', 'stcap', 'natparks', 'airports', 'museums', 'themeparks', 'companies2', 'fastfood', 'social', 'langs', 'insta', 'ytch', 'ytvid', 'intgoals', 'plgoals', 'wcgoals', 'transfers', 'engch', 'stadiums2', 'wcapps', 'tennis', 'golf', 'masters', 'tour', 'actor', 'actress', 'anim', 'emmy', 'broadway2', 'billboard', 'spotify', 'albums2', 'tours', 'franch', 'pokemon', 'books', 'series', 'authors', 'elemz', 'elemdens', 'planets', 'presh', 'ukpm', 'peace', 'nobellit', 'discog', 'serfilms', 'f1wins', 'clgoals', 'animos', 'tennisno1', 'bekings', 'unjoin', 'medage', 'starea', 'elemdisc'];
   const FILES = Object.assign(Object.fromEntries(WAVE3.map(k => [k, 'data/' + k + '.json'])), { mountains: 'data/mountains.json', people: 'data/people.json', films: 'data/films.json', lakes: 'data/lakes.json', rivers: 'data/rivers.json', islands: 'data/islands.json', buildings: 'data/buildings.json', cities: 'data/cities.json', stadiums: 'data/stadiums.json', clubs: 'data/clubs.json', albums: 'data/albums.json', bands: 'data/bands.json', spacecraft: 'data/spacecraft.json', companies: 'data/companies.json', games: 'data/games.json',
     athletes: 'data/athletes.json', songs: 'data/songs.json', moons: 'data/moons.json', discovery: 'data/discovery.json', proglangs: 'data/proglangs.json', consoles: 'data/consoles.json', volcanoes: 'data/volcanoes.json', waterfalls: 'data/waterfalls.json', deserts: 'data/deserts.json', bridges: 'data/bridges.json', novels: 'data/novels.json', tvseries: 'data/tvseries.json', animals: 'data/animals.json', characters: 'data/characters.json', carbrands: 'data/carbrands.json', highpoints: 'data/highpoints.json', capitals: 'data/capitals.json', eu: 'data/eu.json', nato: 'data/nato.json', wchosts: 'data/wchosts.json', rivers1000: 'data/rivers1000.json', biglakes: 'data/biglakes.json', bigislands: 'data/bigislands.json', tallbuildings: 'data/tallbuildings.json', bestpic: 'data/bestpic.json', topgross: 'data/topgross.json', topgrossyear: 'data/topgrossyear.json', pixar: 'data/pixar.json', disney: 'data/disney.json', bond: 'data/bond.json', mcu: 'data/mcu.json', eurovision: 'data/eurovision.json', esccountries: 'data/esccountries.json', grammy: 'data/grammy.json', f1champs: 'data/f1champs.json', clwinners: 'data/clwinners.json', ballondor: 'data/ballondor.json', pixarbox: 'data/pixarbox.json', bondbox: 'data/bondbox.json', food: 'data/food.json', boardgames: 'data/boardgames.json', artists: 'data/artists.json', gamesales: 'data/gamesales.json', booksales: 'data/booksales.json', broadway: 'data/broadway.json', castles: 'data/castles.json', battles: 'data/battles.json', hosts: 'data/hosts.json' }, (G.RL_CONFIG && G.RL_CONFIG.DATA) || {});
   const REGION_OF_CONT = { Europe: 'EU', Asia: 'AS', Africa: 'AF', 'North America': 'NA', 'South America': 'SA', Oceania: 'OC', 'Australian continent': 'OC', Australia: 'OC', Antarctica: 'AN', 'Insular Oceania': 'OC', Zealandia: 'OC' };
@@ -175,7 +175,7 @@
     km: v => nf(v, 0) + ' km', kmTick: v => (v >= 1000 ? nf(v / 1000, 1) + 'K' : nf(v, 0)),
     m: v => nf(v, 0) + ' m', mTick: v => nf(v, 0),
     cap: v => nf(v, 0) + ' people', capTick: v => (v >= 1000 ? nf(v / 1000, 0) + 'K' : nf(v, 0)),
-    year: v => String(Math.round(v)), yearTick: v => String(Math.round(v)),
+    year: v => (v === 1 ? 'ancient times' : String(Math.round(v))), yearTick: v => String(Math.round(v)),
     c: v => sgn(nf(v, 1) + ' °C', v), cTick: v => sgn(nf(v, 0) + '°', v),
     deg: v => nf(v, 2) + '°', degTick: v => nf(v, 0) + '°',
     len: v => nf(v, v < 10 ? 1 : 0) + ' km', lenTick: v => (v >= 1000 ? nf(v / 1000, 1) + 'K' : nf(v, 0)),
@@ -201,6 +201,7 @@
     U('dex', v => '#' + nf(v, 0), plain); U('laur', cnt('Nobel laureates'), plain); U('cm', v => nf(v, 0) + ' cm', plain); U('z', v => nf(v, 0), plain);
     U('gcm', v => (v < 0.01 ? nf(v, 5) : nf(v, 2)) + ' g/cm³', v => nf(v, v < 1 ? 1 : 0)); U('mfol', v => big(v, 'followers'), bigT); U('msub', v => big(v, 'subscribers'), bigT);
     U('bnv', v => nf(v, 2) + ' billion views', v => nf(v, 1) + 'B'); U('musr', v => big(v, 'users'), bigT); U('locs', cnt('locations'), kT);
+    U('wins', cnt('Grand Prix wins'), plain); U('weeks', cnt('weeks'), plain);
     U('mvis', v => nf(v, 2) + ' million visitors', v => nf(v, v < 10 ? 1 : 0) + 'M'); U('mspk', v => big(v, 'speakers'), bigT); }
   // "more than X" laps run on negated values internally; these formats show the real (positive) numbers
   Object.keys(FMT).forEach(k => { if (k.endsWith('Tick')) { const b = k.slice(0, -4); FMT[b + 'RTick'] = v => FMT[k](-v); } else FMT[k + 'R'] = v => FMT[k](-v); });
@@ -278,7 +279,7 @@
   const NO_LIMITERS = true; // no 'from the 1980s' / 'but at least …' extra limits: every answer on the list counts, the scoring does the rest
   function yearQ(o) {
     const flip = !!o.flip, sg = flip ? -1 : 1;
-    return { id: o.id, ds: o.ds, deps: o.deps, group: o.group, fam: o.fam, known: o.known, w: o.w || 1.2, title: flip ? o.title + ', flipped' : o.title, icon: o.icon, color: o.color, fmt: flip ? 'yearR' : 'year',
+    return { id: o.id, ds: o.ds, deps: o.deps, group: o.group, fam: o.fam, topic: o.topic, known: o.known, w: o.w || 1.2, title: flip ? o.title + ', flipped' : o.title, icon: o.icon, color: o.color, fmt: flip ? 'yearR' : 'year',
       scale: () => o.scale || 25, minUnder: flip ? Math.min(o.min || 40, 15) : o.min || 40, flip, _o: o,
       note: o.qualNote ? o.qualNote + ' · ' + o.note : o.note, better: flip ? 'Earlier = closer' : 'Later = closer',
       redlines: flip ? (o.redlinesF || o.redlines).map(x => -x) : o.redlines,
@@ -319,7 +320,7 @@
   }
   function numQ(o) {
     const flip = !!o.flip;
-    return { id: o.id, ds: o.ds, deps: o.deps, group: o.group, fam: o.fam, known: o.known, margin: o.margin, w: o.w || 1.2, title: flip ? o.title + ', flipped' : o.title, icon: o.icon, color: o.color, fmt: flip ? o.fmt + 'R' : o.fmt,
+    return { id: o.id, ds: o.ds, deps: o.deps, group: o.group, fam: o.fam, topic: o.topic, known: o.known, margin: o.margin, w: o.w || 1.2, title: flip ? o.title + ', flipped' : o.title, icon: o.icon, color: o.color, fmt: flip ? o.fmt + 'R' : o.fmt,
       ratio: !flip, scale: R => Math.abs(R) * 0.5, minUnder: flip ? Math.min(o.min || 40, 12) : o.min || 40, flip, _o: o,
       note: o.qualNote ? o.qualNote + ' · ' + o.note : o.note, better: flip ? (o.betterF || 'Smaller = closer') : (o.better || 'Bigger = closer'),
       redlines: flip ? (o.redlinesF || o.redlines).map(x => -x) : o.redlines,
@@ -932,6 +933,56 @@
     numQ({ id: 'langs', lead: "a language with over 50 million speakers", ds: 'langs', group: 'culture', fam: 'langs', title: 'Languages', icon: 'globe', color: '#9fa8da', fmt: 'mspk', noun: 'language', how: "but fewer than {R}", howA: "but fewer than {A} ({R})", 
       note: 'Total speakers, native plus second language (Ethnologue, via Wikipedia)', better: 'More = closer', min: 6, known: 4, w: 1, letters: false, margin: R => R * 0.01,
       redlines: [63, 75, 85, 100, 130, 150, 175, 200, 250, 300, 400, 600, 1000, 1150] }),
+    /* ===== wave 4 (Dec 2026): more side branches per theme ===== */
+    yearQ({ id: 'disc_queen', ds: 'discog', group: 'music', topic: 'disc-queen', title: "Queen", icon: 'music', color: '#f48fb1', noun: 'album', variants: [["Queen studio album", "Queen"]], lead: "a Queen studio album", verb: 'released before', verbFull: 'released before', note: 'Original release year (studio albums)', scale: 6, min: 3, known: 0, w: 0.5, redlines: [1975,1976,1977,1978,1979,1981,1983,1985,1987,1990] }),
+    yearQ({ id: 'disc_abba', ds: 'discog', group: 'music', topic: 'disc-abba', title: "ABBA", icon: 'music', color: '#f48fb1', noun: 'album', variants: [["ABBA studio album", "ABBA"]], lead: "a ABBA studio album", verb: 'released before', verbFull: 'released before', note: 'Original release year (studio albums)', scale: 6, min: 3, known: 0, w: 0.5, redlines: [1976,1977,1978,1980,1981] }),
+    yearQ({ id: 'disc_taylorswift', ds: 'discog', group: 'music', topic: 'disc-taylorswift', title: "Taylor Swift", icon: 'music', color: '#f48fb1', noun: 'album', variants: [["Taylor Swift studio album", "Taylor Swift"]], lead: "a Taylor Swift studio album", verb: 'released before', verbFull: 'released before', note: 'Original release year (studio albums)', scale: 6, min: 3, known: 0, w: 0.5, redlines: [2011,2013,2015,2018,2020,2021,2023] }),
+    yearQ({ id: 'disc_michaeljackson', ds: 'discog', group: 'music', topic: 'disc-michaeljackson', title: "Michael Jackson", icon: 'music', color: '#f48fb1', noun: 'album', variants: [["Michael Jackson studio album", "Michael Jackson"]], lead: "a Michael Jackson studio album", verb: 'released before', verbFull: 'released before', note: 'Original release year (studio albums)', scale: 6, min: 3, known: 0, w: 0.5, redlines: [1974,1976,1980,1983,1988,1992] }),
+    yearQ({ id: 'disc_coldplay', ds: 'discog', group: 'music', topic: 'disc-coldplay', title: "Coldplay", icon: 'music', color: '#f48fb1', noun: 'album', variants: [["Coldplay studio album", "Coldplay"]], lead: "a Coldplay studio album", verb: 'released before', verbFull: 'released before', note: 'Original release year (studio albums)', scale: 6, min: 3, known: 0, w: 0.5, redlines: [2006,2009,2012,2015,2016,2020] }),
+    yearQ({ id: 'disc_edsheeran', ds: 'discog', group: 'music', topic: 'disc-edsheeran', title: "Ed Sheeran", icon: 'music', color: '#f48fb1', noun: 'album', variants: [["Ed Sheeran studio album", "Ed Sheeran"]], lead: "a Ed Sheeran studio album", verb: 'released before', verbFull: 'released before', note: 'Original release year (studio albums)', scale: 6, min: 3, known: 0, w: 0.5, redlines: [2018,2020,2022] }),
+    yearQ({ id: 'disc_madonna', ds: 'discog', group: 'music', topic: 'disc-madonna', title: "Madonna", icon: 'music', color: '#f48fb1', noun: 'album', variants: [["Madonna studio album", "Madonna"]], lead: "a Madonna studio album", verb: 'released before', verbFull: 'released before', note: 'Original release year (studio albums)', scale: 6, min: 3, known: 0, w: 0.5, redlines: [1987,1990,1993,1995,1999,2001,2004,2006,2009,2013,2016] }),
+    yearQ({ id: 'disc_u2', ds: 'discog', group: 'music', topic: 'disc-u2', title: "U2", icon: 'music', color: '#f48fb1', noun: 'album', variants: [["U2 studio album", "U2"]], lead: "a U2 studio album", verb: 'released before', verbFull: 'released before', note: 'Original release year (studio albums)', scale: 6, min: 3, known: 0, w: 0.5, redlines: [1984,1985,1988,1989,1992,1994,1998,2001,2005,2010,2015,2018] }),
+    yearQ({ id: 'disc_eminem', ds: 'discog', group: 'music', topic: 'disc-eminem', title: "Eminem", icon: 'music', color: '#f48fb1', noun: 'album', variants: [["Eminem studio album", "Eminem"]], lead: "a Eminem studio album", verb: 'released before', verbFull: 'released before', note: 'Original release year (studio albums)', scale: 6, min: 3, known: 0, w: 0.5, redlines: [2001,2003,2005,2010,2011,2014,2018,2019] }),
+    yearQ({ id: 'disc_metallica', ds: 'discog', group: 'music', topic: 'disc-metallica', title: "Metallica", icon: 'music', color: '#f48fb1', noun: 'album', variants: [["Metallica studio album", "Metallica"]], lead: "a Metallica studio album", verb: 'released before', verbFull: 'released before', note: 'Original release year (studio albums)', scale: 6, min: 3, known: 0, w: 0.5, redlines: [1987,1989,1992,1997,1998,2004,2009] }),
+    yearQ({ id: 'disc_pinkfloyd', ds: 'discog', group: 'music', topic: 'disc-pinkfloyd', title: "Pink Floyd", icon: 'music', color: '#f48fb1', noun: 'album', variants: [["Pink Floyd studio album", "Pink Floyd"]], lead: "a Pink Floyd studio album", verb: 'released before', verbFull: 'released before', note: 'Original release year (studio albums)', scale: 6, min: 3, known: 0, w: 0.5, redlines: [1970,1971,1972,1973,1974,1976,1978,1980,1984,1988] }),
+    yearQ({ id: 'disc_eltonjohn', ds: 'discog', group: 'music', topic: 'disc-eltonjohn', title: "Elton John", icon: 'music', color: '#f48fb1', noun: 'album', variants: [["Elton John studio album", "Elton John"]], lead: "a Elton John studio album", verb: 'released before', verbFull: 'released before', note: 'Original release year (studio albums)', scale: 6, min: 3, known: 0, w: 0.5, redlines: [1971,1972,1973,1974,1975,1976,1977,1979,1980,1981,1982,1983,1984,1985,1986,1987,1989,1990,1993,1996,1998,2002,2005,2007,2014] }),
+    yearQ({ id: 'disc_rihanna', ds: 'discog', group: 'music', topic: 'disc-rihanna', title: "Rihanna", icon: 'music', color: '#f48fb1', noun: 'album', variants: [["Rihanna studio album", "Rihanna"]], lead: "a Rihanna studio album", verb: 'released before', verbFull: 'released before', note: 'Original release year (studio albums)', scale: 6, min: 3, known: 0, w: 0.5, redlines: [2008,2010,2011,2012] }),
+    yearQ({ id: 'disc_thebeatles', ds: 'discog', group: 'music', topic: 'disc-thebeatles', title: "The Beatles", icon: 'music', color: '#f48fb1', noun: 'album', variants: [["The Beatles studio album", "The Beatles"]], lead: "a The Beatles studio album", verb: 'released before', verbFull: 'released before', note: 'Original release year (studio albums)', scale: 6, min: 3, known: 0, w: 0.5, redlines: [1965,1966,1967,1968,1969] }),
+    yearQ({ id: 'disc_beyonce', ds: 'discog', group: 'music', topic: 'disc-beyonce', title: "Beyoncé", icon: 'music', color: '#f48fb1', noun: 'album', variants: [["Beyoncé studio album", "Beyoncé"]], lead: "a Beyoncé studio album", verb: 'released before', verbFull: 'released before', note: 'Original release year (studio albums)', scale: 6, min: 3, known: 0, w: 0.5, redlines: [2009,2012,2014,2017] }),
+    yearQ({ id: 'disc_ladygaga', ds: 'discog', group: 'music', topic: 'disc-ladygaga', title: "Lady Gaga", icon: 'music', color: '#f48fb1', noun: 'album', variants: [["Lady Gaga studio album", "Lady Gaga"]], lead: "a Lady Gaga studio album", verb: 'released before', verbFull: 'released before', note: 'Original release year (studio albums)', scale: 6, min: 3, known: 0, w: 0.5, redlines: [2014,2015,2017,2021] }),
+    yearQ({ id: 'film_harrypotter', ds: 'serfilms', group: 'movies', topic: 'film-harrypotter', title: "Harry Potter", icon: 'film', color: '#ffd180', noun: 'movie', variants: [["Harry Potter movie", "Harry Potter"]], lead: "a Harry Potter movie", verb: 'released before', verbFull: 'released before', note: 'Cinema release year', scale: 6, min: 2, known: 2, w: 0.5, redlines: [2003,2005,2006,2008,2010] }),
+    yearQ({ id: 'film_starwars', ds: 'serfilms', group: 'movies', topic: 'film-starwars', title: "Star Wars", icon: 'film', color: '#ffd180', noun: 'movie', variants: [["Star Wars movie", "Star Wars"]], lead: "a Star Wars movie", verb: 'released before', verbFull: 'released before', note: 'Cinema release year', scale: 6, min: 2, known: 2, w: 0.5, redlines: [1981,1984,2000,2003,2006,2016,2017,2018] }),
+    yearQ({ id: 'film_shrek', ds: 'serfilms', group: 'movies', topic: 'film-shrek', title: "Shrek", icon: 'film', color: '#ffd180', noun: 'movie', variants: [["Shrek movie", "Shrek"]], lead: "a Shrek movie", verb: 'released before', verbFull: 'released before', note: 'Cinema release year', scale: 6, min: 2, known: 2, w: 0.5, redlines: [2005,2008,2011] }),
+    yearQ({ id: 'film_jurassicpark', ds: 'serfilms', group: 'movies', topic: 'film-jurassicpark', title: "Jurassic Park", icon: 'film', color: '#ffd180', noun: 'movie', variants: [["Jurassic Park movie", "Jurassic Park"]], lead: "a Jurassic Park movie", verb: 'released before', verbFull: 'released before', note: 'Cinema release year', scale: 6, min: 2, known: 2, w: 0.5, redlines: [1998,2002,2016,2019] }),
+    yearQ({ id: 'film_fastfurious', ds: 'serfilms', group: 'movies', topic: 'film-fastfurious', title: "Fast & Furious", icon: 'film', color: '#ffd180', noun: 'movie', variants: [["Fast & Furious movie", "Fast & Furious"]], lead: "a Fast & Furious movie", verb: 'released before', verbFull: 'released before', note: 'Cinema release year', scale: 6, min: 2, known: 2, w: 0.5, redlines: [2004,2007,2010,2012,2014,2016,2018,2020] }),
+    yearQ({ id: 'film_piratesofthecaribbean', ds: 'serfilms', group: 'movies', topic: 'film-piratesofthecaribbean', title: "Pirates of the Caribbean", icon: 'film', color: '#ffd180', noun: 'movie', variants: [["Pirates of the Caribbean movie", "Pirates of the Caribbean"]], lead: "a Pirates of the Caribbean movie", verb: 'released before', verbFull: 'released before', note: 'Cinema release year', scale: 6, min: 2, known: 2, w: 0.5, redlines: [2007,2008] }),
+    yearQ({ id: 'film_missionimpossible', ds: 'serfilms', group: 'movies', topic: 'film-missionimpossible', title: "Mission: Impossible", icon: 'film', color: '#ffd180', noun: 'movie', variants: [["Mission: Impossible movie", "Mission: Impossible"]], lead: "a Mission: Impossible movie", verb: 'released before', verbFull: 'released before', note: 'Cinema release year', scale: 6, min: 2, known: 2, w: 0.5, redlines: [2001,2007,2012,2016,2019] }),
+    numQ({ id: 'f1wins', ds: 'f1wins', group: 'sports', topic: 'f1', title: 'Grand Prix Winners', icon: 'flag', color: '#ef5350', fmt: 'wins', noun: 'driver', lead: 'a Formula 1 driver who has won a Grand Prix', how: 'but fewer than {R}', howA: 'but fewer than {A} ({R})',
+      note: 'Formula 1 Grand Prix wins, all seasons', better: 'More = closer', min: 8, known: 4, w: 1, letters: false,
+      redlines: [3, 5, 8, 10, 12, 15, 20, 25, 30, 40, 52, 80, 100],
+      anchors: () => anchorsFrom('f1wins', ['Ayrton Senna', 'Alain Prost', 'Fernando Alonso', 'Nigel Mansell', 'Niki Lauda'], geoV) }),
+    numQ({ id: 'clgoals', ds: 'clgoals', group: 'football', topic: 'champions-league', title: 'Champions League Goals', icon: 'trophy', color: '#90caf9', fmt: 'goals', noun: 'player', lead: 'a player with 25+ Champions League goals', how: 'but fewer than {R}', howA: 'but fewer than {A} ({R})',
+      note: 'Goals in the European Cup and Champions League (including qualifying)', better: 'More = closer', min: 8, known: 4, w: 1, letters: false,
+      redlines: [30, 35, 40, 45, 55, 65, 75, 100, 130],
+      anchors: () => anchorsFrom('clgoals', ['Thierry Henry', 'Zlatan Ibrahimović', 'Karim Benzema', 'Raúl'], geoV) }),
+    yearQ({ id: 'animos', ds: 'animos', group: 'movies', topic: 'oscars', title: 'Best Animated Feature', icon: 'film', color: '#81d4fa', noun: 'movie', lead: 'a movie that won the Oscar for Best Animated Feature', verb: 'released before', verbFull: 'released before', note: 'Release year (the award goes to films of that year)', scale: 6, min: 5, known: 4, w: 0.9,
+      redlines: [2005, 2008, 2010, 2013, 2015, 2018, 2020, 2023] }),
+    numQ({ id: 'tennisno1', ds: 'tennisno1', group: 'sports', topic: 'tennis', title: 'World No. 1', icon: 'trophy', color: '#dce775', fmt: 'weeks', noun: 'tennis player', lead: 'a tennis player who has been world No. 1', how: 'for fewer than {R}', howA: 'for fewer weeks than {A} ({R})',
+      note: "Total weeks at No. 1 in the ATP or WTA singles rankings (men's and women's)", better: 'More = closer', min: 8, known: 4, w: 1, letters: false,
+      redlines: [10, 20, 30, 50, 75, 100, 120, 150, 200, 265, 300, 330],
+      anchors: () => anchorsFrom('tennisno1', ['Rafael Nadal', 'Andre Agassi', 'Justine Henin', 'Kim Clijsters', 'Andy Murray'], geoV) }),
+    yearQ({ id: 'bekings', ds: 'bekings', group: 'history', topic: 'royals', title: 'Belgian Kings', icon: 'seal', color: '#ffd54f', noun: 'king', lead: 'a Belgian king', verb: 'who took the throne before', verbFull: 'who took the throne before', note: 'Year he became King of the Belgians', scale: 20, min: 2, known: 2, w: 0.5,
+      redlines: [1900, 1920, 1940, 1960, 2000] }),
+    yearQ({ id: 'unjoin', ds: 'unjoin', group: 'world', topic: 'c-un', title: 'United Nations', icon: 'globe', color: '#64b5f6', noun: 'country', lead: 'a country', verb: 'that joined the United Nations before', verbFull: 'that joined the United Nations before', qualNote: 'UN member states only', note: 'Year it became a UN member', scale: 8, min: 8, known: 4, w: 1,
+      redlines: [1946, 1950, 1956, 1961, 1966, 1971, 1976, 1981, 1992, 1994, 2000] }),
+    numQ({ id: 'medage', ds: 'medage', group: 'world', topic: 'c-age', title: 'Young & Old Countries', icon: 'globe', color: '#ce93d8', fmt: 'yrs', noun: 'country', lead: 'a country', how: 'where the median age is under {R}', howA: 'with a younger population than {A} ({R})', note: 'Median age of the population (CIA World Factbook, via Wikipedia)', better: 'Older = closer', min: 8, known: 4, w: 1, regions: true, letters: false, margin: () => 0.05,
+      redlines: [18, 20, 22, 25, 28, 30, 33, 35, 38, 40, 42, 44, 46, 48],
+      anchors: () => anchorsFrom('medage', ['Belgium', 'Japan', 'Germany', 'Italy', 'India', 'Brazil', 'United States'], geoV, theC) }),
+    numQ({ id: 'starea', ds: 'starea', group: 'us', topic: 'us-area', title: 'Big & Small States', icon: 'star', color: '#ffab91', fmt: 'area', noun: 'US state', lead: 'a US state', how: 'smaller than {R}', howA: 'smaller than {A} ({R})', note: 'Total area, land plus water', better: 'Bigger = closer', min: 8, known: 4, w: 1, letters: false, margin: R => R * 0.005,
+      redlines: [10000, 25000, 50000, 100000, 125000, 150000, 200000, 250000, 300000, 400000],
+      anchors: () => anchorsFrom('starea', ['Texas', 'California', 'Florida', 'New York', 'Belgium'], geoV) }),
+    yearQ({ id: 'elemdisc', ds: 'elemdisc', group: 'science', topic: 'elements', title: 'Element Discovery', icon: 'flask', color: '#80deea', noun: 'chemical element', lead: 'a chemical element', verb: 'that was discovered before', verbFull: 'that was discovered before', note: 'Year it was first identified; elements known since ancient times count too', scale: 30, min: 8, known: 4, w: 1,
+      redlines: [1750, 1780, 1800, 1850, 1875, 1900, 1940, 1950] }),
   ];
   // (flipped laps, where going UNDER the line blew the engine, were taken out: every lap now works the same way)
   // minimum number of valid answers per question type (big lists need plenty; country-sized lists are small by nature)
@@ -946,8 +997,9 @@
     'bestpic', 'gross', 'grossyear', 'pixar', 'disney', 'bond', 'mcu', 'esc', 'escc', 'grammy', 'f1', 'clwin', 'bdo', 'pixarbox', 'bondbox', 'page',
     'lifeexp', 'gdppc', 'capelev', 'metro', 'deserts2', 'ecoc', 'stcap', 'natparks', 'airports', 'actor', 'actress', 'anim', 'emmy', 'broadway2', 'billboard', 'spotify', 'albums2', 'tours',
     'intgoals', 'plgoals', 'wcgoals', 'transfers', 'engch', 'stadiums2', 'wcapps', 'tennis', 'golf', 'masters', 'tdf', 'olympgold', 'franch', 'pokemon', 'books', 'series', 'authors', 'nobellit',
-    'peace', 'nobelc', 'ukpm', 'presh', 'elemz', 'elemdens', 'planets', 'insta', 'ytch', 'ytvid', 'social', 'companies2', 'fastfood', 'museums', 'themeparks', 'langs']);
-  T.forEach(t => { if (!LIVE.has(t.id)) t.retired = true; });
+    'peace', 'nobelc', 'ukpm', 'presh', 'elemz', 'elemdens', 'planets', 'insta', 'ytch', 'ytvid', 'social', 'companies2', 'fastfood', 'museums', 'themeparks', 'langs',
+    'f1wins', 'clgoals', 'animos', 'tennisno1', 'bekings', 'unjoin', 'medage', 'starea', 'elemdisc']);
+  T.forEach(t => { if (!LIVE.has(t.id) && !/^(disc|film)_/.test(t.id)) t.retired = true; });
   Object.assign(T.find(t => t.id === 'pop'), { fam: 'c-pop' }); Object.assign(T.find(t => t.id === 'area'), { fam: 'c-area' });
   Object.assign(T.find(t => t.id === 'dens'), { fam: 'c-dens' }); Object.assign(T.find(t => t.id === 'dist'), { fam: 'dist' }); Object.assign(T.find(t => t.id === 'poff'), { fam: 'presidents' }); Object.assign(T.find(t => t.id === 'popLetter'), { fam: 'c-letter' });
   // the Oscars share one rest period; a few themes that came up a lot are made rarer
@@ -1062,8 +1114,8 @@
   function dayDate(n) { const d = new Date(EPOCH[0], EPOCH[1], EPOCH[2]); d.setDate(d.getDate() + n - 1); return d; }
   const needs = t => [...new Set(['countries', t.ds, ...(t.deps || [])])];
   // geography vs everything else: each daily has 2 geography laps and 3 from other themes
-  const COUNTRYQ = new Set(['pop', 'area', 'dens', 'dist', 'popLetter', 'highpt', 'cappop', 'caplat', 'capdist', 'eujoin', 'natojoin', 'wchost', 'lifeexp', 'gdppc', 'capelev']);
-  const GEO = new Set(['lifeexp', 'gdppc', 'capelev', 'metro', 'deserts2', 'ecoc', 'stcap', 'natparks', 'airports', 'highpt', 'cappop', 'caplat', 'capdist', 'eujoin', 'natojoin', 'wchost', 'river2', 'lake2', 'island2', 'tall2', 'syear', 'pop', 'area', 'dist', 'peak', 'lake', 'river', 'island', 'tower', 'citypop', 'citylat', 'citydist', 'spop', 'volcano', 'waterfall', 'desert', 'bridge', 'popMore', 'cityMore', 'peakMore', 'riverMore', 'dens', 'popLetter', 'cityLetter', 'volcanoFlip', 'bridgeFlip', 'waterfallFlip']);
+  const COUNTRYQ = new Set(['unjoin', 'medage', 'pop', 'area', 'dens', 'dist', 'popLetter', 'highpt', 'cappop', 'caplat', 'capdist', 'eujoin', 'natojoin', 'wchost', 'lifeexp', 'gdppc', 'capelev']);
+  const GEO = new Set(['unjoin', 'medage', 'starea', 'lifeexp', 'gdppc', 'capelev', 'metro', 'deserts2', 'ecoc', 'stcap', 'natparks', 'airports', 'highpt', 'cappop', 'caplat', 'capdist', 'eujoin', 'natojoin', 'wchost', 'river2', 'lake2', 'island2', 'tall2', 'syear', 'pop', 'area', 'dist', 'peak', 'lake', 'river', 'island', 'tower', 'citypop', 'citylat', 'citydist', 'spop', 'volcano', 'waterfall', 'desert', 'bridge', 'popMore', 'cityMore', 'peakMore', 'riverMore', 'dens', 'popLetter', 'cityLetter', 'volcanoFlip', 'bridgeFlip', 'waterfallFlip']);
   // Days are chosen in order from Daily #1, so each day can avoid what the previous days just had:
   // a question type from the last 3 days is much less likely, and so is a theme (group) from yesterday.
   const dayMemo = [];
@@ -1076,27 +1128,33 @@
   const PINNED = { 1: ['launch', 'citypop', 'film', 'peak', 'album'], 2: ['band', 'stadium', 'dist', 'born', 'river'] }; // Daily #3 was replaced by the new question set
   // close cousins share a rest period: a volcano day counts as a mountain day, an athlete day as a birth-year day
   const FAMILY = { volcanoes: 'mountains', athletes: 'people', discovery: 'elements', hosts: 'cities', bridges: 'buildings', carbrands: 'companies', gamesales: 'games', booksales: 'novels', artists: 'bands', food: 'companies' };
-  const famOf = t => t.fam || FAMILY[t.ds] || t.ds;
+  // topic = the side branch of a theme (tennis, golf, the Oscars, a band...). A topic rests ~3 months, a geography topic ~1 month.
+  const TOPIC = { golf: 'golf', masters: 'golf', f1: 'f1', tdf: 'cycling', olympgold: 'olympics', hostcity: 'olympics', intgoals: 'football-intl', wcgoals: 'football-intl', wcapps: 'football-intl',
+    clwin: 'champions-league', engch: 'football-clubs', bdo: 'football-stars', transfers: 'football-stars', plgoals: 'football-stars', stadiums2: 'stadiums', bestpic: 'oscars', actor: 'oscars', actress: 'oscars',
+    gross: 'boxoffice', grossyear: 'boxoffice', anim: 'boxoffice', pixar: 'pixar', pixarbox: 'pixar', bond: 'bond', bondbox: 'bond', esc: 'eurovision', escc: 'eurovision', billboard: 'charts', spotify: 'charts',
+    albums2: 'record-sales', artist: 'record-sales', gamesale: 'game-sales', franch: 'game-sales', books: 'bestsellers', series: 'bestsellers', nobellit: 'nobel', peace: 'nobel', nobelc: 'nobel',
+    poff: 'presidents', page: 'presidents', presh: 'presidents', melt: 'elements', elemz: 'elements', elemdens: 'elements', ytch: 'youtube', ytvid: 'youtube', tennis: 'tennis' };
+  const famOf = t => t.topic || TOPIC[t.id] || t.fam || FAMILY[t.ds] || t.ds;
   const shapeOf = t => (t.flip || /(More|After|Flip)$/.test(t.id) ? 'flip' : /Letter$|^(dist|citydist|citylat|dens|melt)$/.test(t.id) ? 'other' : t.fmt === 'year' ? 'year' : 'less');
   function pickDay(n) {
     if (PINNED[n]) return PINNED[n].map(id => TPL[id]);
     if (FREEZE[n]) return FREEZE[n].map(f => TPL[f.t]);
     const r = rng('redline5-daily-' + n);
     const recent = new Map(), yGroups = new Set(), y2Groups = new Set(), dsAge = new Map(), yShapes = {};
-    for (let k = 1; k <= 60; k++) { const p = dayMemo[n - 1 - k]; if (!p) continue;
-      p.forEach(t => { const f = famOf(t); if (k <= 21 && !dsAge.has(f)) dsAge.set(f, k); if (!recent.has(t.id)) recent.set(t.id, k); });
+    for (let k = 1; k <= 120; k++) { const p = dayMemo[n - 1 - k]; if (!p) continue;
+      p.forEach(t => { const f = famOf(t); if (k <= 100 && !dsAge.has(f)) dsAge.set(f, k); if (!recent.has(t.id)) recent.set(t.id, k); });
       if (k === 1) p.forEach(t => { yGroups.add(t.group); yShapes[shapeOf(t)] = (yShapes[shapeOf(t)] || 0) + 1; });
       if (k === 2) p.forEach(t => y2Groups.add(t.group)); }
     // the same kind of thing (same answer list, or a close cousin like volcanoes/mountains) needs a few days' rest: 4 days for geography, 5 for the rest
     // with ~100 question types there is room for long rests: a theme comes back after a week (geography) or three weeks (everything else)
-    const rested = t => { const a = dsAge.get(famOf(t)); return a === undefined || a > (GEO.has(t.id) ? 6 : 20); };
+    const rested = t => { const a = dsAge.get(famOf(t)); return a === undefined || a > (GEO.has(t.id) ? 30 : 90); };
     const chosen = [], groups = {};
     // and the same SHAPE of question ("before 1990", "fewer than X") shouldn't fill the day
     const shapeW = t => { const sh = shapeOf(t), c = chosen.filter(x => shapeOf(x) === sh).length; return (sh === 'flip' ? [1, 0.4, 0.1] : sh === 'less' ? [1, 0.9, 0.75, 0.5, 0.05] : [1, 0.45, 0.12, 0.03])[Math.min(c, sh === 'less' ? 4 : 3)] * (yShapes[sh] >= 3 ? 0.7 : 1); };
     const weight = t => (COUNTRYQ.has(t.id) && chosen.some(c => COUNTRYQ.has(c.id)) ? 0.03 : 1) * t.w * (recent.has(t.id) ? Math.min(1, 0.06 + (recent.get(t.id) - 1) * 0.02) : 1) * (yGroups.has(t.group) ? 0.25 : y2Groups.has(t.group) ? 0.6 : 1) * shapeW(t);
     const take = (geo, k, only) => { for (let j = 0; j < k; j++) {
       let base = T.filter(t => !t.retired && GEO.has(t.id) === geo && (!only || only.has(t.id)) && !chosen.includes(t) && (geo || !groups[t.group]) && !chosen.some(c => famOf(c) === famOf(t)));
-      const age = t => (dsAge.has(famOf(t)) ? dsAge.get(famOf(t)) : 99);
+      const age = t => (dsAge.has(famOf(t)) ? dsAge.get(famOf(t)) : 999);
       const oldest = base.length ? Math.max(...base.map(age)) : 0;
       let pool = base.filter(rested).length ? base.filter(rested) : base.filter(t => age(t) === oldest); // the rest period comes first; if nothing is rested, use what rested longest
       const shapeOk = t => chosen.filter(x => shapeOf(x) === shapeOf(t)).length < (shapeOf(t) === 'less' ? 4 : 2); // at most 2 'before year' laps
