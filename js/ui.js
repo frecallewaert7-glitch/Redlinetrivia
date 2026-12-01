@@ -304,9 +304,9 @@
     else if (d) { meta += `<span>In progress: lap <b>${d.cur + 1}</b> of 5</span>`; btn.textContent = `Continue lap ${d.cur + 1}`; $('#dailyBadge').textContent = 'IN PROGRESS'; }
     else { meta += `<span>New track in <b data-cd>${hms(msToMidnight())}</b></span>`; btn.textContent = 'Start the race'; $('#dailyBadge').textContent = "TODAY'S RACE"; }
     $('#dailyMeta').innerHTML = meta;
-    const eb = store.get('eBest', null), run = store.get('erun', null);
-    $('#endMeta').innerHTML = eb ? `<span>Best: <b>${nf(eb.score)}</b> pts</span><span><b>${eb.laps}</b> laps</span>` : '<span>No runs yet</span>';
-    $('#endBtn').textContent = run && !run.done ? `Continue · lap ${run.cur + 1}` : 'Start a run';
+    const eb = store.get('eBest', null);
+    if ($('#endMeta')) $('#endMeta').innerHTML = eb ? `<span>Best: <b>${nf(eb.score)}</b> pts</span><span><b>${eb.laps}</b> laps</span>` : '<span>No runs yet</span>';
+    if ($('#endBtn')) $('#endBtn').textContent = false ? `Continue · lap ${run.cur + 1}` : 'Start a run';
     const s = stats();
     $('#homeStats').innerHTML = s.played ? `<span>Streak<b>${s.streakNow}</b></span><span>Races<b>${s.played}</b></span><span>Best<b>${nf(s.best)}</b></span><span>Perfect laps<b>${s.p1}</b></span>` : '';
   }
@@ -385,7 +385,9 @@
     if (fresh) A.laps[A.cur] = blankLap();
     show('race'); await renderLap(fresh ? (A.cur === 0 ? 'lights' : 'intro') : null);
   }
-  async function startEndurance(seed, rival) {
+  // Endurance was removed (Dec 2026): it could show questions that later come up in a Daily race
+  async function startEndurance() { return goHome(); }
+  async function oldEndurance(seed, rival) {
     loadingScreen('Warming up the engine…');
     const run = store.get('erun', null);
     if (!seed && run && !run.done) A = { mode: 'endurance', seed: run.seed, rounds: [], laps: run.laps, cur: run.cur, engines: run.engines, done: false, rival: run.rival };
@@ -678,7 +680,7 @@
           <button class="btn red" id="copyLink"><svg class="ic"><use href="#i-swords"/></svg>Copy challenge link</button></div>
       </div>
       ${daily ? `<p class="countdown">Next Grand Prix in <b data-cd>${hms(msToMidnight())}</b></p>` : ''}
-      <div class="row"><button class="btn red" id="rEnd">${daily ? 'Play Endurance' : 'New run'}</button>${daily ? '' : '<button class="btn yel" id="rDaily">Daily Grand Prix</button>'}<button class="btn" id="rArch">Past races</button><button class="btn ghost" id="rHome">Home</button></div>
+      <div class="row">${daily ? '' : '<button class="btn yel" id="rDaily">Daily Grand Prix</button>'}<button class="btn" id="rArch">Past races</button><button class="btn ghost" id="rHome">Home</button></div>
       <div class="ad" data-slot="results">Advertisement</div>
     </div>`;
     show('results');
@@ -693,7 +695,6 @@
       const code = challengeCode(nm()), url = siteUrl();
       copy(url ? `I scored ${nf(tot)} on Redline Trivia. Can you beat me?\n${url}#vs-${code}` : `I scored ${nf(tot)} on Redline Trivia. Beat me with this challenge code:\n${code}`, 'Challenge link copied');
     });
-    $('#rEnd').addEventListener('click', () => { if (A.mode === 'endurance') store.del('erun'); startEndurance(); });
     const rd = $('#rDaily'); if (rd) rd.addEventListener('click', () => startDaily(today()));
     $('#rArch').addEventListener('click', openArchive);
     $('#rHome').addEventListener('click', goHome);
@@ -767,7 +768,7 @@
     const n = today(), d = store.get('d' + n, null), mine = d && d.done ? Math.min(7, Math.floor(totalOf(d.laps) / 1000)) : -1;
     openModal(`<h2 id="mTitle">Your garage</h2>
       <div class="statgrid"><div><b>${s.played}</b><span>Daily races</span></div><div><b>${s.played ? nf(s.sum / s.played) : 0}</b><span>Average</span></div><div><b>${s.streakNow}</b><span>Day streak</span></div><div><b>${s.max}</b><span>Best streak</span></div>
-      <div><b>${nf(s.best)}</b><span>Best daily</span></div><div><b>${s.p1}</b><span>Perfect laps</span></div><div><b>${s.blown}</b><span>Engines blown</span></div><div><b>${eb ? nf(eb.score) : 0}</b><span>Endurance best</span></div></div>
+      <div><b>${nf(s.best)}</b><span>Best daily</span></div><div><b>${s.p1}</b><span>Perfect laps</span></div><div><b>${s.blown}</b><span>Engines blown</span></div><div hidden><b>${eb ? nf(eb.score) : 0}</b><span>Endurance best</span></div></div>
       <h3>Daily scores</h3>
       <div class="hist">${s.hist.map((c, i) => `<div><span>${i === 7 ? '7,000+' : `${nf(i * 1000)}+`}</span><i class="${i === mine ? 'me' : ''}" style="width:${Math.max(4, c / mx * 100)}%">${c}</i></div>`).join('')}</div>`);
   }
@@ -783,7 +784,7 @@
     mBody.querySelectorAll('[data-day]').forEach(b => b.addEventListener('click', () => { closeModal(); startDaily(+b.dataset.day); }));
   }
   function openChallenge(c) {
-    if (!c || (c.t !== 'd' && c.t !== 'e') || c.v !== 3) { toast("That challenge code doesn't work"); return; }
+    if (!c || c.t !== 'd' || c.v !== 3) { toast("That challenge code doesn't work"); return; }
     const what = c.t === 'd' ? `Daily #${c.n}` : `an Endurance run (${plural(c.lp || (c.l || []).length, 'lap')})`;
     const future = c.t === 'd' && c.n > today();
     openModal(`<h2 id="mTitle">${esc(c.nm || 'A rival')} challenges you!</h2>
@@ -821,7 +822,6 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape') sndPop.hidden = true; });
   paintSnd();
   $('#dailyBtn').addEventListener('click', () => { Snd.unlock(); startDaily(today()); });
-  $('#endBtn').addEventListener('click', () => { Snd.unlock(); startEndurance(); });
   $('#codeForm').addEventListener('submit', e => {
     e.preventDefault();
     let v = $('#codeIn').value.trim(); const k = v.indexOf('#vs-'); if (k >= 0) v = v.slice(k + 4);

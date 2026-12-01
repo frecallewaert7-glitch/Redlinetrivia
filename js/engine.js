@@ -198,7 +198,7 @@
     U('mpax', v => nf(v, 1) + ' million passengers', v => nf(v, 0) + 'M'); U('bn', v => nf(v, 2) + ' billion streams', v => nf(v, 1) + 'B');
     U('mcop', v => big(v, 'copies'), bigT); U('goals', cnt('goals'), plain); U('eurm', v => '€' + nf(v, 1) + ' million', v => '€' + nf(v, 0) + 'M');
     U('titles', cnt('titles'), plain); U('seats', cnt('seats'), kT); U('wcs', cnt('World Cups'), plain); U('golds', cnt('gold medals'), plain);
-    U('dex', v => '#' + nf(v, 0), plain); U('laur', cnt('laureates'), plain); U('cm', v => nf(v, 0) + ' cm', plain); U('z', v => nf(v, 0), plain);
+    U('dex', v => '#' + nf(v, 0), plain); U('laur', cnt('Nobel laureates'), plain); U('cm', v => nf(v, 0) + ' cm', plain); U('z', v => nf(v, 0), plain);
     U('gcm', v => (v < 0.01 ? nf(v, 5) : nf(v, 2)) + ' g/cm³', v => nf(v, v < 1 ? 1 : 0)); U('mfol', v => big(v, 'followers'), bigT); U('msub', v => big(v, 'subscribers'), bigT);
     U('bnv', v => nf(v, 2) + ' billion views', v => nf(v, 1) + 'B'); U('musr', v => big(v, 'users'), bigT); U('locs', cnt('locations'), kT);
     U('mvis', v => nf(v, 2) + ' million visitors', v => nf(v, v < 10 ? 1 : 0) + 'M'); U('mspk', v => big(v, 'speakers'), bigT); }
@@ -275,11 +275,12 @@
   const cap1 = t => t.charAt(0).toUpperCase() + t.slice(1);
   // twists keep the same kind of list from feeling samey: a letter, a window ("from the 1980s"), a floor ("but at least ..."), or a flipped line
   const Q = o => (o.qual ? ` (${o.qual})` : '');
+  const NO_LIMITERS = true; // no 'from the 1980s' / 'but at least …' extra limits: every answer on the list counts, the scoring does the rest
   function yearQ(o) {
     const flip = !!o.flip, sg = flip ? -1 : 1;
     return { id: o.id, ds: o.ds, deps: o.deps, group: o.group, fam: o.fam, known: o.known, w: o.w || 1.2, title: flip ? o.title + ', flipped' : o.title, icon: o.icon, color: o.color, fmt: flip ? 'yearR' : 'year',
       scale: () => o.scale || 25, minUnder: flip ? Math.min(o.min || 40, 15) : o.min || 40, flip, _o: o,
-      note: flip ? o.note + ' · this time going UNDER the line blows the engine' : o.note, better: flip ? 'Earlier = closer' : 'Later = closer',
+      note: o.qualNote ? o.qualNote + ' · ' + o.note : o.note, better: flip ? 'Earlier = closer' : 'Later = closer',
       redlines: flip ? (o.redlinesF || o.redlines).map(x => -x) : o.redlines,
       config(r) {
         const v = o.variants ? wpick(r, o.variants, x => x[2] || 1) : null;
@@ -288,7 +289,7 @@
         const reg = o.regions ? wpick(r, ['all', 'EU', 'AM', 'AS'], x => ({ all: 3, EU: 1.5, AM: 1, AS: 1 })[x]) : 'all';
         const base = e => test(e) && whereTest[reg](e);
         const inel0 = e => (test(e) ? geoInelig(reg, e) : `${e.name} isn't listed as ${an(noun)} ${noun}.`);
-        const thing = `${an(noun)} ${noun}${Q(o)}${where[reg]}`, word = o.nameWord || 'name';
+        const thing = (o.lead || `${an(noun)} ${noun}${Q(o)}`) + where[reg], word = o.nameWord || 'name';
         const u = r();
         if (flip) {
           const verbA = o.verb.replace(/before$/, 'AFTER');
@@ -301,7 +302,7 @@
             inelig: e => (base(e) ? `${e.name} doesn't start with “${L}”.` : inel0(e)),
             prompt: () => `Name ${thing} ${o.verb} {R} whose ${word} starts with “${L}”.` };
         }
-        if (!o.verbFull && o.windows !== false && u < 0.4) { // window twist: "from the 1980s" (or "the 1200s" for long timelines)
+        if (NO_LIMITERS === false && !o.verbFull && o.windows !== false && u < 0.4) { // window twist: "from the 1980s" (or "the 1200s" for long timelines)
           const span = (o.scale || 25) >= 60 ? 100 : 10;
           const ok = o.redlines.filter(x => x % span === 0 && x - span >= (o.windowMin || -1e9));
           if (ok.length) {
@@ -320,7 +321,7 @@
     const flip = !!o.flip;
     return { id: o.id, ds: o.ds, deps: o.deps, group: o.group, fam: o.fam, known: o.known, margin: o.margin, w: o.w || 1.2, title: flip ? o.title + ', flipped' : o.title, icon: o.icon, color: o.color, fmt: flip ? o.fmt + 'R' : o.fmt,
       ratio: !flip, scale: R => Math.abs(R) * 0.5, minUnder: flip ? Math.min(o.min || 40, 12) : o.min || 40, flip, _o: o,
-      note: flip ? o.note + ' · this time going UNDER the line blows the engine' : o.note, better: flip ? (o.betterF || 'Smaller = closer') : (o.better || 'Bigger = closer'),
+      note: o.qualNote ? o.qualNote + ' · ' + o.note : o.note, better: flip ? (o.betterF || 'Smaller = closer') : (o.better || 'Bigger = closer'),
       redlines: flip ? (o.redlinesF || o.redlines).map(x => -x) : o.redlines,
       config(r) {
         const v = o.variants ? wpick(r, o.variants, x => x[2] || 1) : null;
@@ -329,7 +330,7 @@
         const reg = o.regions ? wpick(r, ['all', 'EU', 'AM', 'AS'], x => ({ all: 3, EU: 1.3, AM: 1.3, AS: 1 })[x]) : 'all';
         const base = e => test(e) && whereTest[reg](e), V = o.vals || geoV;
         const inel0 = e => (test(e) ? geoInelig(reg, e) : `${e.name} isn't listed as ${an(noun)} ${noun}.`);
-        const thing = `${an(noun)} ${noun}${Q(o)}${where[reg]}`, u = r();
+        const thing = (o.lead || `${an(noun)} ${noun}${Q(o)}`) + where[reg], u = r();
         if (flip) return { elig: base, vals: e => V(e).map(x => -x), inelig: inel0, prompt: () => `Name ${thing} ${o.howMore}.` };
         if (o.letters && u < 0.18) {
           const L = pick(r, LETTERS);
@@ -337,7 +338,7 @@
             inelig: e => (base(e) ? `${e.name} doesn't start with “${L}”.` : inel0(e)),
             prompt: () => `Name ${thing} starting with “${L}”, ${o.how}.` };
         }
-        if (u < 0.36) { // floor twist: between two lines
+        if (NO_LIMITERS === false && u < 0.36) { // floor twist: between two lines (switched off)
           const rl = o.redlines.filter((x, i) => i > 0), R = pick(r, rl), lo = o.redlines[o.redlines.indexOf(R) - 1];
           return { R, elig: e => base(e) && V(e).some(x => x >= lo), vals: V, minUnder: 12, note: `At least ${fmt(o.fmt, lo)} to count`,
             inelig: e => (base(e) ? `${e.name} is under ${fmt(o.fmt, lo)}, too small for this lap.` : inel0(e)),
@@ -549,7 +550,7 @@
       redlines: [1750, 1780, 1800, 1810, 1825, 1850, 1870, 1890, 1900, 1925, 1940, 1950, 1960], anchors: () => yearAnchors(1700) }),
     yearQ({ id: 'proglang', ds: 'proglangs', group: 'biz', title: 'Programming', icon: 'game', color: '#80deea', noun: 'programming language', verb: 'created before', note: 'Year it first appeared', scale: 15, min: 20, w: 0.5,
       redlines: [1960, 1970, 1975, 1980, 1985, 1990, 1995, 2000, 2005, 2010], anchors: () => yearAnchors(1950).concat(anchorsFrom('games', ['Pong', 'Tetris', 'Super Mario Bros.', 'Minecraft', 'Doom'], geoV, n => n)) }),
-    numQ({ id: 'console', ds: 'consoles', group: 'games', qual: '1 million+ sold', known: 4, title: 'Game Consoles', icon: 'game', color: '#a7ffeb', fmt: 'msold', noun: 'game console', how: 'that sold fewer than {R} units', howA: 'that sold fewer units than {A} ({R})',
+    numQ({ id: 'console', lead: "a game console that sold over 1 million units", ds: 'consoles', group: 'games', known: 4, title: 'Game Consoles', icon: 'game', color: '#a7ffeb', fmt: 'msold', noun: 'game console', how: "but fewer than {R}", howA: "but fewer than {A} ({R})", 
       howMore: 'that sold MORE than {R} units, but as few as possible', note: 'Units sold worldwide (best-selling consoles list; consoles still on sale keep climbing)', min: 8, w: 0.9, letters: false,
       redlines: [3, 5, 10, 15, 20, 30, 50, 75, 100, 120, 150], redlinesF: [5, 10, 15, 20, 30, 50, 75, 100],
       anchors: () => [{ text: 'the Wii', v: 101.63 }, { text: 'the Nintendo 64', v: 32.93 }, { text: 'the Xbox 360', v: 84 }, { text: 'the Game Boy Advance', v: 81.51 }].map(a => Object.assign(a, { self: -1 })) }),
@@ -587,12 +588,12 @@
     yearQ({ id: 'boardgame', ds: 'boardgames', group: 'play', title: 'Board Games', icon: 'game', color: '#a5d6a7', noun: 'board or card game', verb: 'first published before', note: 'Year it was first published (published games only: ancient games like chess or go are not on the list)', scale: 20, min: 10, w: 1,
       redlines: [1940, 1950, 1960, 1970, 1980, 1990, 2000, 2005, 2010, 2015],
       anchors: () => yearAnchors(1900).concat(anchorsFrom('boardgames', ['Monopoly', 'Scrabble', 'Risk', 'Trivial Pursuit', 'The Settlers of Catan'], geoV)) }),
-    numQ({ id: 'artist', ds: 'artists', group: 'music', qual: '75 million+ records sold', known: 4, title: 'Record Sales', icon: 'music', color: '#f48fb1', fmt: 'msold', noun: 'music artist or band', how: 'with fewer than {R} claimed sales', howA: 'that sold fewer records than {A} ({R})',
+    numQ({ id: 'artist', lead: "a music artist or band with over 75 million records sold", ds: 'artists', group: 'music', known: 4, title: 'Record Sales', icon: 'music', color: '#f48fb1', fmt: 'msold', noun: 'music artist or band', how: "but fewer than {R}", howA: "but fewer than {A} ({R})", 
       howMore: 'with claimed record sales of MORE than {R}, but as few as possible', redlinesF: [100, 150, 200, 250, 300], betterF: 'Fewer = closer',
       note: 'Claimed record sales (Wikipedia list of best-selling music artists, 75 million+; either end of a range counts)', better: 'More = closer', min: 10, w: 1.2, letters: false,
       redlines: [100, 120, 150, 180, 200, 250, 300, 400, 500, 600],
       anchors: () => anchorsFrom('artists', ['Madonna', 'Elvis Presley', 'Queen', 'ABBA', 'Rihanna'], geoV) }),
-    numQ({ id: 'gamesale', ds: 'gamesales', group: 'games', qual: 'top 50 best-sellers', known: 4, title: 'Game Sales', icon: 'game', color: '#b39ddb', fmt: 'msold', noun: 'video game', how: 'that sold fewer than {R} copies', howA: 'that sold fewer copies than {A} ({R})',
+    numQ({ id: 'gamesale', lead: "one of the 50 best-selling video games", ds: 'gamesales', group: 'games', known: 4, title: 'Game Sales', icon: 'game', color: '#b39ddb', fmt: 'msold', noun: 'video game', how: "with fewer than {R} sold", howA: "that sold fewer copies than {A} ({R})", 
       howMore: 'that sold MORE than {R} copies, but as few as possible', redlinesF: [30, 40, 50, 75, 100], betterF: 'Fewer = closer',
       note: 'Copies sold (Wikipedia list of best-selling video games, about 25 million+)', better: 'More = closer', min: 8, w: 0.7, letters: false,
       redlines: [30, 35, 40, 50, 60, 80, 100, 150, 250, 450],
@@ -637,7 +638,7 @@
       note: 'Height of the highest natural point in the country (overseas parts count; for the Netherlands, Spain and Portugal the mainland summit counts too)', better: 'Higher = closer', min: 12, known: 4, w: 1.6, regions: true, letters: false,
       redlines: [300, 500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 5000, 6000, 7000],
       anchors: () => [{ text: 'the Eiffel Tower', v: 330 }, { text: 'the Burj Khalifa', v: 828 }, { text: 'Mont Blanc', v: 4806 }, { text: 'Kilimanjaro', v: 5895 }, { text: 'Mount Fuji', v: 3776 }].map(a => Object.assign(a, { self: -1 })) }),
-    numQ({ id: 'cappop', ds: 'capitals', group: 'world', fam: 'cap-pop', title: 'Capital Cities', icon: 'city', color: '#ffd54f', fmt: 'inh', noun: 'capital city', how: 'with fewer than {R}', howA: 'smaller than {A} ({R})', qual: 'city proper',
+    numQ({ id: 'cappop', lead: "a capital city", qualNote: "City proper, not the metro area", ds: 'capitals', group: 'world', fam: 'cap-pop', title: 'Capital Cities', icon: 'city', color: '#ffd54f', fmt: 'inh', noun: 'capital city', how: 'with fewer than {R}', howA: 'smaller than {A} ({R})', 
       note: 'Population of the capital itself, city proper (for Brussels the Brussels-Capital Region counts too)', better: 'Bigger = closer', min: 12, known: 4, w: 1.6, regions: true, letters: false,
       redlines: [0.1, 0.2, 0.3, 0.5, 0.75, 1, 1.5, 2, 3, 5, 8, 10, 15],
       anchors: () => anchorsFrom('capitals', ['Paris', 'London', 'Berlin', 'Rome', 'Madrid', 'Amsterdam', 'Vienna', 'Lisbon', 'Dublin'], geoV) }),
@@ -666,36 +667,36 @@
     yearQ({ id: 'wchost', ds: 'wchosts', group: 'world', fam: 'wch', title: 'World Cup Hosts', icon: 'flag', color: '#a5d6a7', noun: 'country', verb: 'that first hosted the men\'s FIFA World Cup before', verbFull: 'that first hosted the men\'s FIFA World Cup before', note: 'Year of its first men\'s World Cup as host (co-hosts count)', scale: 15, min: 5, known: 3, w: 0.9,
       redlines: [1955, 1965, 1975, 1985, 1995, 2005, 2015, 2025],
       anchors: () => yearAnchors2(1930).concat(anchorsFrom('wchosts', ['Brazil', 'Germany', 'United States', 'Spain', 'Mexico'], geoV, n => `${theC(n)} first hosted`)) }),
-    numQ({ id: 'river2', ds: 'rivers1000', group: 'nature', fam: 'rivers', title: 'Long Rivers', icon: 'wave', color: '#4fc3f7', fmt: 'len', noun: 'river', how: 'shorter than {R}', howA: 'shorter than the {A} ({R})', qual: 'over 1,000 km long',
+    numQ({ id: 'river2', lead: "a river over 1,000 km long", ds: 'rivers1000', group: 'nature', fam: 'rivers', title: 'Long Rivers', icon: 'wave', color: '#4fc3f7', fmt: 'len', noun: 'river', how: "that is shorter than {R}", howA: "that is shorter than the {A} ({R})", 
       note: 'Length of the whole river system; where sources differ, any listed length counts', better: 'Longer = closer', min: 15, known: 4, w: 1.4, letters: false,
       redlines: [1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 6000, 6500],
       anchors: () => anchorsFrom('rivers1000', ['Danube', 'Volga', 'Mississippi', 'Mekong', 'Ganges', 'Rhine', 'Congo'], geoV) }),
-    numQ({ id: 'lake2', ds: 'biglakes', group: 'nature', fam: 'lakes', title: 'Big Lakes', icon: 'wave', color: '#4dd0e1', fmt: 'area', noun: 'lake', how: 'smaller than {R}', howA: 'smaller than {A} ({R})', qual: 'over 3,000 km²',
+    numQ({ id: 'lake2', lead: "a lake over 3,000 km²", ds: 'biglakes', group: 'nature', fam: 'lakes', title: 'Big Lakes', icon: 'wave', color: '#4dd0e1', fmt: 'area', noun: 'lake', how: "that is smaller than {R}", howA: "that is smaller than {A} ({R})", 
       note: 'Surface area', better: 'Bigger = closer', min: 8, known: 3, w: 1, letters: false,
       redlines: [5000, 7500, 10000, 15000, 20000, 30000, 40000, 60000, 70000, 85000],
       anchors: () => anchorsFrom('countries', ['Belgium', 'Netherlands', 'Switzerland', 'Cyprus', 'Jamaica'], cArea) }),
-    numQ({ id: 'island2', ds: 'bigislands', group: 'nature', fam: 'islands', title: 'Big Islands', icon: 'map', color: '#81c784', fmt: 'area', noun: 'island', how: 'smaller than {R}', howA: 'smaller than {A} ({R})', qual: 'over 1,000 km²',
+    numQ({ id: 'island2', lead: "an island over 1,000 km²", ds: 'bigislands', group: 'nature', fam: 'islands', title: 'Big Islands', icon: 'map', color: '#81c784', fmt: 'area', noun: 'island', how: "that is smaller than {R}", howA: "that is smaller than {A} ({R})", 
       note: 'Area of the island itself', better: 'Bigger = closer', min: 15, known: 4, w: 1.3, letters: false,
       redlines: [3000, 5000, 7500, 10000, 15000, 25000, 50000, 100000, 150000, 250000, 500000, 800000],
       anchors: () => anchorsFrom('bigislands', ['Sicily', 'Iceland', 'Great Britain', 'Ireland', 'Cyprus', 'Crete', 'Corsica', 'Sardinia', 'Madagascar', 'Borneo'], geoV) }),
-    numQ({ id: 'tall2', ds: 'tallbuildings', group: 'nature', fam: 'buildings', title: 'Skyscrapers', icon: 'tower', color: '#b0bec5', fmt: 'm', noun: 'skyscraper', how: 'shorter than {R}', howA: 'shorter than {A} ({R})', qual: 'over 350 m tall',
+    numQ({ id: 'tall2', lead: "a skyscraper over 350 m tall", ds: 'tallbuildings', group: 'nature', fam: 'buildings', title: 'Skyscrapers', icon: 'tower', color: '#b0bec5', fmt: 'm', noun: 'skyscraper', how: "that is shorter than {R}", howA: "that is shorter than {A} ({R})", 
       note: 'Architectural height (Wikipedia list of the tallest buildings, 350 m+)', better: 'Taller = closer', min: 10, known: 3, w: 0.8, letters: false,
       redlines: [400, 450, 500, 550, 600, 650, 700, 830],
       anchors: () => anchorsFrom('tallbuildings', ['Taipei 101', 'Petronas Towers', 'One World Trade Center', 'Shanghai Tower', 'Willis Tower'], geoV) }),
-    yearQ({ id: 'bestpic', ds: 'bestpic', group: 'movies', title: 'Best Picture', icon: 'film', color: '#ffcc80', noun: 'movie', verb: 'released before', qual: 'Best Picture Oscar winner', note: 'Release year of the Best Picture winner', scale: 20, min: 10, known: 4, w: 1.2,
+    yearQ({ id: 'bestpic', lead: "a Best Picture winner", ds: 'bestpic', group: 'movies', title: 'Best Picture', icon: 'film', color: '#ffcc80', noun: 'movie', verb: 'released before', note: 'Release year of the Best Picture winner', scale: 20, min: 10, known: 4, w: 1.2,
       redlines: [1950, 1960, 1970, 1980, 1990, 1995, 2000, 2005, 2010, 2015, 2020],
       anchors: () => yearAnchors2(1930).concat(anchorsFrom('bestpic', ['Titanic', 'The Godfather', 'Gladiator', 'Forrest Gump', 'Rocky', 'Parasite', 'Casablanca', 'Ben-Hur'], geoV, n => `${n} won`)) }),
-    numQ({ id: 'gross', ds: 'topgross', group: 'movies', fam: 'topgross', title: 'Box Office', icon: 'film', color: '#ffd180', fmt: 'usdbn', noun: 'movie', how: 'that made less than {R} worldwide', howA: 'that made less than {A} ({R})', qual: 'top 50 highest-grossing ever',
+    numQ({ id: 'gross', lead: "one of the 50 highest-grossing movies ever", ds: 'topgross', group: 'movies', fam: 'topgross', title: 'Box Office', icon: 'film', color: '#ffd180', fmt: 'usdbn', noun: 'movie', how: 'that made less than {R} worldwide', howA: 'that made less than {A} ({R})', 
       note: 'Worldwide box office (Wikipedia list of highest-grossing films)', better: 'More = closer', min: 10, known: 4, w: 1.1, letters: false, margin: R => R * 0.008,
       redlines: [1.15, 1.25, 1.35, 1.5, 1.75, 2, 2.5, 2.93],
       anchors: () => anchorsFrom('topgross', ['Titanic', 'Frozen', 'Barbie', 'The Avengers', 'Jurassic World', 'The Lion King'], geoV) }),
-    yearQ({ id: 'grossyear', ds: 'topgrossyear', group: 'movies', fam: 'topgross', title: 'Blockbusters', icon: 'film', color: '#ffd180', noun: 'movie', verb: 'released before', qual: 'top 50 highest-grossing ever', note: 'Release year', scale: 6, min: 8, known: 4, w: 1, windows: false,
+    yearQ({ id: 'grossyear', lead: "one of the 50 highest-grossing movies ever", verbFull: "that came out before", ds: 'topgrossyear', group: 'movies', fam: 'topgross', title: 'Blockbusters', icon: 'film', color: '#ffd180', noun: 'movie', verb: 'released before', note: 'Release year', scale: 6, min: 8, known: 4, w: 1, windows: false,
       redlines: [2005, 2010, 2012, 2014, 2016, 2018, 2020, 2022, 2024],
       anchors: () => yearAnchors2(2000).concat(anchorsFrom('topgrossyear', ['Avatar', 'Frozen', 'Titanic', 'The Avengers', 'Barbie'], geoV, n => `${n} came out`)) }),
     yearQ({ id: 'pixar', ds: 'pixar', group: 'movies', title: 'Pixar', icon: 'film', color: '#90caf9', noun: 'Pixar movie', verb: 'released before', note: 'Release year', scale: 8, min: 5, known: 3, w: 1, windows: false,
       redlines: [2000, 2003, 2006, 2009, 2012, 2015, 2018, 2021, 2024],
       anchors: () => yearAnchors2(1995).concat(anchorsFrom('pixar', ['Toy Story', 'Finding Nemo', 'Cars', 'Up', 'Coco', 'Inside Out'], geoV, n => `${n} came out`)) }),
-    yearQ({ id: 'disney', ds: 'disney', group: 'movies', title: 'Disney Animation', icon: 'film', color: '#ce93d8', noun: 'Disney animated movie', verb: 'released before', qual: 'Walt Disney Animation Studios', note: 'Release year', scale: 15, min: 8, known: 4, w: 1.1,
+    yearQ({ id: 'disney', lead: "a Walt Disney Animation Studios movie", ds: 'disney', group: 'movies', title: 'Disney Animation', icon: 'film', color: '#ce93d8', noun: 'Disney animated movie', verb: 'released before', note: 'Release year', scale: 15, min: 8, known: 4, w: 1.1,
       redlines: [1950, 1960, 1970, 1990, 1995, 2000, 2010, 2015, 2020],
       anchors: () => yearAnchors2(1935).concat(anchorsFrom('disney', ['Frozen', 'The Lion King', 'Aladdin', 'Cinderella', 'The Little Mermaid', 'Tangled', 'Moana'], geoV, n => `${n} came out`)) }),
     yearQ({ id: 'bond', ds: 'bond', group: 'movies', title: 'James Bond', icon: 'film', color: '#b0bec5', noun: 'James Bond movie', verb: 'released before', note: 'Release year (official Eon films)', scale: 10, min: 5, known: 3, w: 0.9, windows: false,
@@ -716,7 +717,7 @@
       note: 'Age when they first took office (from birth year and inauguration year, so either of the two possible ages counts)', better: 'Older = closer',
       redlines: [46, 48, 50, 52, 54, 56, 58, 60, 62, 65, 70], margin: R => 0,
       config(r) { return { elig: () => true, vals: e => [e.office - e.born - 1, e.office - e.born], prompt: () => 'Name a US president who was younger than {R} when they first took office.' }; } },
-    yearQ({ id: 'esc', ds: 'eurovision', group: 'music', title: 'Eurovision', icon: 'music', color: '#f48fb1', noun: 'Eurovision winner', verb: 'from before', qual: 'song or artist', note: 'Year it won the Eurovision Song Contest', scale: 15, min: 8, known: 4, w: 1.2,
+    yearQ({ id: 'esc', lead: "a Eurovision-winning song or artist", ds: 'eurovision', group: 'music', title: 'Eurovision', icon: 'music', color: '#f48fb1', noun: 'Eurovision winner', verb: 'from before', note: 'Year it won the Eurovision Song Contest', scale: 15, min: 8, known: 4, w: 1.2,
       redlines: [1970, 1975, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020],
       anchors: () => yearAnchors2(1956).concat(anchorsFrom('eurovision', ['Waterloo', 'Ne partez pas sans moi', 'Hard Rock Hallelujah', 'Euphoria', 'Arcade'], geoV, n => `“${n}” won`)) }),
     yearQ({ id: 'escc', ds: 'esccountries', group: 'music', title: 'Eurovision Countries', icon: 'music', color: '#f48fb1', noun: 'country', verb: 'that first won Eurovision before', verbFull: 'that first won Eurovision before', note: 'Year of its first Eurovision win', scale: 15, min: 6, known: 3, w: 1,
@@ -753,7 +754,7 @@
       note: 'Year its first metro (subway / underground) line opened; for London 1863 and 1890 both count', scale: 25, min: 10, known: 4, w: 1.2,
       redlines: [1910, 1925, 1950, 1960, 1970, 1980, 1990, 2000, 2010],
       anchors: () => yearAnchors3(1863).concat(anchorsFrom('metro', ['Paris', 'Moscow', 'Madrid', 'Brussels', 'Rome', 'Amsterdam'], geoV, n => `${n} got its metro`)) }),
-    numQ({ id: 'deserts2', ds: 'deserts2', deps: ['countries'], group: 'nature', fam: 'deserts', title: 'Deserts', icon: 'map', color: '#ffcc80', fmt: 'area', noun: 'desert', how: 'smaller than {R}', howA: 'smaller than {A} ({R})', qual: 'over 50,000 km²',
+    numQ({ id: 'deserts2', lead: "a desert", qualNote: "Deserts over 50,000 km²", ds: 'deserts2', deps: ['countries'], group: 'nature', fam: 'deserts', title: 'Deserts', icon: 'map', color: '#ffcc80', fmt: 'area', noun: 'desert', how: 'smaller than {R}', howA: 'smaller than {A} ({R})', 
       note: 'Area (Wikipedia list of deserts by area; the polar deserts count)', better: 'Bigger = closer', min: 6, known: 3, w: 1, margin: R => R * 0.01,
       redlines: [84000, 100000, 120000, 160000, 190000, 250000, 290000, 400000, 480000, 750000, 1000000, 1500000, 2500000, 10000000],
       anchors: () => anchorsFrom('countries', ['France', 'Germany', 'Spain', 'Italy', 'United Kingdom', 'Egypt', 'Morocco'], cArea) }),
@@ -767,7 +768,7 @@
     yearQ({ id: 'natparks', ds: 'natparks', group: 'nature', fam: 'natparks', title: 'National Parks', icon: 'peak', color: '#a5d6a7', noun: 'US national park', verb: 'established before', note: 'Year it became a national park', scale: 20, min: 6, known: 4, w: 0.9, windows: false,
       redlines: [1910, 1920, 1930, 1940, 1960, 1980, 2000],
       anchors: () => yearAnchors3(1872).concat(anchorsFrom('natparks', ['Yellowstone', 'Yosemite', 'Grand Canyon', 'Zion'], geoV, n => `${n} became one`)) }),
-    numQ({ id: 'airports', ds: 'airports', group: 'urban', fam: 'airports', title: 'Busy Airports', icon: 'compass', color: '#b0bec5', fmt: 'mpax', noun: 'airport', how: 'with fewer than {R} a year', howA: 'quieter than {A} ({R})', qual: 'top 50 busiest',
+    numQ({ id: 'airports', lead: "one of the 50 busiest airports", ds: 'airports', group: 'urban', fam: 'airports', title: 'Busy Airports', icon: 'compass', color: '#b0bec5', fmt: 'mpax', noun: 'airport', how: 'with fewer than {R} a year', howA: 'quieter than {A} ({R})', 
       note: 'Passengers in 2024 (Airports Council International, via Wikipedia)', better: 'Busier = closer', min: 8, known: 3, w: 1, margin: R => R * 0.003,
       redlines: [65, 71, 75, 80, 83, 86, 90, 92],
       anchors: () => anchorsFrom('airports', ['Heathrow Airport', 'Charles de Gaulle Airport', 'Amsterdam Airport Schiphol', 'Frankfurt Airport', 'Dubai International Airport'], geoV, n => n.replace(/ International Airport$/, ' Airport')) }),
@@ -778,14 +779,14 @@
     yearQ({ id: 'actress', ds: 'actress', group: 'movies', fam: 'oscars', title: 'Best Actress', icon: 'film', color: '#ffd54f', noun: 'actress', verb: 'who first won the Best Actress Oscar before', verbFull: 'who first won the Best Actress Oscar before', note: 'Film year of their first Best Actress Oscar', scale: 15, min: 8, known: 4, w: 0.7,
       redlines: [1950, 1960, 1970, 1980, 1990, 2000, 2005, 2010, 2015, 2020],
       anchors: () => yearAnchors3(1930).concat(anchorsFrom('actress', ['Meryl Streep', 'Julia Roberts', 'Audrey Hepburn', 'Nicole Kidman', 'Emma Stone'], geoV, n => `${n}'s first win`)) }),
-    numQ({ id: 'anim', ds: 'anim', group: 'movies', fam: 'anim', title: 'Animated Hits', icon: 'film', color: '#81d4fa', fmt: 'usdm', noun: 'animated movie', how: 'that made less than {R} worldwide', howA: 'that made less than {A} ({R})', qual: 'top 50 highest-grossing',
+    numQ({ id: 'anim', lead: "one of the 50 highest-grossing animated movies", ds: 'anim', group: 'movies', fam: 'anim', title: 'Animated Hits', icon: 'film', color: '#81d4fa', fmt: 'usdm', noun: 'animated movie', how: 'that made less than {R} worldwide', howA: 'that made less than {A} ({R})', 
       note: 'Worldwide box office (Wikipedia list of highest-grossing animated films)', better: 'More = closer', min: 8, known: 4, w: 1, letters: false, margin: R => R * 0.005,
       redlines: [640, 650, 700, 710, 800, 900, 1000, 1100, 1200, 1300, 1500, 1600],
       anchors: () => anchorsFrom('anim', ['Frozen', 'Toy Story 3', 'Shrek 2', 'Inside Out 2', 'Zootopia', 'Despicable Me 3'], geoV) }),
     yearQ({ id: 'emmy', ds: 'emmy', group: 'tv', fam: 'emmy', title: 'Emmy Dramas', icon: 'film', color: '#ce93d8', noun: 'TV drama', verb: 'that won the Emmy for Outstanding Drama Series before', verbFull: 'that won the Emmy for Outstanding Drama Series before', note: 'Year of a win (any of its wins counts)', scale: 10, min: 6, known: 4, w: 1,
       redlines: [1980, 1990, 2000, 2005, 2010, 2015, 2020],
       anchors: () => yearAnchors3(1960).concat(anchorsFrom('emmy', ['The Sopranos', 'Breaking Bad', 'Game of Thrones', 'Mad Men', 'The West Wing'], e => [Math.min(...e.v)], n => `${n} first won`)) }),
-    numQ({ id: 'broadway2', ds: 'broadway2', group: 'tv', fam: 'broadway', title: 'Broadway', icon: 'star', color: '#f8bbd0', fmt: 'perf', noun: 'Broadway show', how: 'with fewer than {R}', howA: 'with fewer performances than {A} ({R})', qual: 'longest-running, 1,000+ performances',
+    numQ({ id: 'broadway2', lead: "a Broadway show that ran for over 1,000 performances", ds: 'broadway2', group: 'tv', fam: 'broadway', title: 'Broadway', icon: 'star', color: '#f8bbd0', fmt: 'perf', noun: 'Broadway show', how: "but fewer than {R}", howA: "but fewer than {A} ({R})", 
       note: 'Performances of its longest Broadway run', better: 'More = closer', min: 8, known: 4, w: 0.8, letters: false, margin: R => R * 0.005,
       redlines: [1500, 2000, 2400, 3000, 4000, 5000, 6000, 7100, 8600, 11000],
       anchors: () => anchorsFrom('broadway2', ['Cats', 'Les Misérables', 'Wicked', 'The Lion King', 'Hamilton', 'Mamma Mia!'], geoV) }),
@@ -793,50 +794,50 @@
     yearQ({ id: 'billboard', ds: 'billboard', group: 'music', fam: 'billboard', title: 'Song of the Year', icon: 'music', color: '#ffab91', noun: 'song', verb: "that was Billboard's No. 1 song of the year before", verbFull: "that was Billboard's No. 1 song of the year before", note: 'Billboard Year-End Hot 100 No. 1 (US)', scale: 10, min: 8, known: 4, w: 0.8,
       redlines: [1970, 1980, 1990, 2000, 2005, 2010, 2015, 2020],
       anchors: () => yearAnchors3(1950).concat(anchorsFrom('billboard', ['Uptown Funk', 'Old Town Road', 'Blinding Lights', 'Hey Jude', 'Macarena'], geoV, n => `“${n}” topped it`)) }),
-    numQ({ id: 'spotify', ds: 'spotify', group: 'music', fam: 'spotify', title: 'Spotify Hits', icon: 'music', color: '#69f0ae', fmt: 'bn', noun: 'song', how: 'with fewer than {R}', howA: 'streamed less than {A} ({R})', qual: 'top 100 most-streamed on Spotify',
+    numQ({ id: 'spotify', lead: "one of Spotify's 100 most-streamed songs", ds: 'spotify', group: 'music', fam: 'spotify', title: 'Spotify Hits', icon: 'music', color: '#69f0ae', fmt: 'bn', noun: 'song', how: 'with fewer than {R}', howA: 'streamed less than {A} ({R})', 
       note: 'Spotify streams (Wikipedia list of the most-streamed songs)', better: 'More = closer', min: 8, known: 4, w: 1, letters: false, margin: () => 0.01,
       redlines: [3.57, 3.7, 4, 4.25, 4.5, 5],
       anchors: () => anchorsFrom('spotify', ['Blinding Lights', 'Shape of You', 'Someone You Loved', 'Sunflower', 'As It Was'], geoV, n => `“${n}”`) }),
-    numQ({ id: 'albums2', ds: 'albums2', group: 'music', fam: 'albums2', title: 'Best-Selling Albums', icon: 'disc', color: '#ffcc80', fmt: 'mcop', noun: 'album', how: 'that sold fewer than {R}', howA: 'that sold fewer copies than {A} ({R})', qual: '20 million+ copies sold',
+    numQ({ id: 'albums2', lead: "an album that sold over 20 million copies", ds: 'albums2', group: 'music', fam: 'albums2', title: 'Best-Selling Albums', icon: 'disc', color: '#ffcc80', fmt: 'mcop', noun: 'album', how: "but fewer than {R}", howA: "but fewer than {A} ({R})", 
       note: 'Claimed sales (Wikipedia list of best-selling albums; any listed figure counts)', better: 'More = closer', min: 8, known: 4, w: 1, letters: false, margin: () => 0,
       redlines: [22, 25, 30, 35, 40, 45, 50],
       anchors: () => anchorsFrom('albums2', ['Thriller', 'Back in Black', 'Bad', 'Rumours', 'Abbey Road'], geoV) }),
-    numQ({ id: 'tours', ds: 'tours', group: 'music', fam: 'tours', title: 'Mega Tours', icon: 'music', color: '#ea80fc', fmt: 'usdm', noun: 'artist', how: 'with a tour that grossed less than {R}', howA: 'with a tour that grossed less than {A} ({R})', qual: 'top 20 highest-grossing concert tours',
+    numQ({ id: 'tours', lead: "an artist with one of the 20 highest-grossing tours", ds: 'tours', group: 'music', fam: 'tours', title: 'Mega Tours', icon: 'music', color: '#ea80fc', fmt: 'usdm', noun: 'artist', how: "that made less than {R}", howA: "that made less than {A} ({R})", 
       note: 'Box office of their tours in the top 20 (any of them counts)', better: 'More = closer', min: 5, known: 3, w: 0.6, letters: false, margin: R => R * 0.005,
       redlines: [590, 600, 625, 650, 700, 750, 800, 900, 1000] }),
     // football
-    numQ({ id: 'intgoals', ds: 'intgoals', group: 'football', fam: 'intgoals', title: 'International Goals', icon: 'trophy', color: '#a5d6a7', fmt: 'goals', noun: 'footballer', how: 'with fewer than {R} for his country', howA: 'with fewer international goals than {A} ({R})', qual: "men's, 50+ international goals",
+    numQ({ id: 'intgoals', lead: "a footballer with 50+ goals for his country", ds: 'intgoals', group: 'football', fam: 'intgoals', title: 'International Goals', icon: 'trophy', color: '#a5d6a7', fmt: 'goals', noun: 'footballer', how: "but fewer than {R}", howA: "but fewer than {A} ({R})", 
       note: "Men's international goals (Wikipedia list, players with 50 or more)", better: 'More = closer', min: 8, known: 4, w: 1, letters: false,
       redlines: [55, 60, 65, 70, 75, 80, 90, 100, 110, 126],
       anchors: () => anchorsFrom('intgoals', ['Pelé', 'Romelu Lukaku', 'Robert Lewandowski', 'Miroslav Klose', 'Harry Kane'], geoV) }),
-    numQ({ id: 'plgoals', ds: 'plgoals', group: 'football', fam: 'plgoals', title: 'Premier League Goals', icon: 'trophy', color: '#b39ddb', fmt: 'goals', noun: 'Premier League player', how: 'with fewer than {R} in the Premier League', howA: 'with fewer Premier League goals than {A} ({R})', qual: '100+ Premier League goals',
+    numQ({ id: 'plgoals', lead: "a player with 100+ Premier League goals", ds: 'plgoals', group: 'football', fam: 'plgoals', title: 'Premier League Goals', icon: 'trophy', color: '#b39ddb', fmt: 'goals', noun: 'Premier League player', how: "but fewer than {R}", howA: "but fewer than {A} ({R})", 
       note: 'Premier League goals (since 1992)', better: 'More = closer', min: 6, known: 4, w: 0.9, letters: false,
       redlines: [112, 120, 125, 130, 150, 160, 170, 180, 190, 200, 210],
       anchors: () => anchorsFrom('plgoals', ['Thierry Henry', 'Wayne Rooney', 'Frank Lampard', 'Sergio Agüero', 'Alan Shearer'], geoV) }),
-    numQ({ id: 'wcgoals', ds: 'wcgoals', group: 'football', fam: 'wcgoals', title: 'World Cup Scorers', icon: 'trophy', color: '#ffe082', fmt: 'goals', noun: 'footballer', how: 'with fewer than {R} at World Cups', howA: 'with fewer World Cup goals than {A} ({R})', qual: "5+ goals at men's World Cups",
+    numQ({ id: 'wcgoals', lead: "a player with 5+ goals at men's World Cups", ds: 'wcgoals', group: 'football', fam: 'wcgoals', title: 'World Cup Scorers', icon: 'trophy', color: '#ffe082', fmt: 'goals', noun: 'footballer', how: "but fewer than {R}", howA: "but fewer than {A} ({R})", 
       note: "Goals at men's FIFA World Cup finals tournaments", better: 'More = closer', min: 8, known: 4, w: 1, letters: false,
       redlines: [6, 7, 8, 9, 10, 11, 13, 16],
       anchors: () => anchorsFrom('wcgoals', ['Pelé', 'Diego Maradona', 'Ronaldo', 'Lionel Messi', 'Thomas Müller'], geoV) }),
-    numQ({ id: 'transfers', ds: 'transfers', group: 'football', fam: 'transfers', title: 'Record Transfers', icon: 'trophy', color: '#80deea', fmt: 'eurm', noun: 'footballer', how: 'whose transfer fee was under {R}', howA: 'who cost less than {A} ({R})', qual: 'top 50 most expensive transfers ever',
+    numQ({ id: 'transfers', lead: "a player from the 50 most expensive transfers ever", ds: 'transfers', group: 'football', fam: 'transfers', title: 'Record Transfers', icon: 'trophy', color: '#80deea', fmt: 'eurm', noun: 'footballer', how: "whose fee was under {R}", howA: "who cost less than {A} ({R})", 
       note: 'Transfer fee in euros (any of his transfers in the top 50 counts)', better: 'Pricier = closer', min: 6, known: 4, w: 1, letters: false, margin: () => 0.5,
       redlines: [83, 86, 89, 96, 101, 104, 110, 114, 119, 124, 130, 140, 143] }),
-    numQ({ id: 'engch', ds: 'engch', group: 'football', fam: 'engch', title: 'English Champions', icon: 'trophy', color: '#ef9a9a', fmt: 'titles', noun: 'club', how: 'with fewer than {R} in the English top flight', howA: 'with fewer league titles than {A} ({R})', qual: 'has won the English top division',
+    numQ({ id: 'engch', lead: "an English league-winning club", ds: 'engch', group: 'football', fam: 'engch', title: 'English Champions', icon: 'trophy', color: '#ef9a9a', fmt: 'titles', noun: 'club', how: "with fewer than {R}", howA: "with fewer titles than {A} ({R})", 
       note: 'English top-flight titles since 1888 (old First Division and Premier League)', better: 'More = closer', min: 4, known: 3, w: 0.6, letters: false,
       redlines: [5, 6, 7, 8, 9, 10, 14, 15, 20] }),
-    numQ({ id: 'stadiums2', ds: 'stadiums2', group: 'football', fam: 'stadiums', title: 'Big Stadiums', icon: 'tower', color: '#c5e1a5', fmt: 'seats', noun: 'stadium in Europe', how: 'with fewer than {R}', howA: 'smaller than {A} ({R})', qual: '30,000+ seats',
+    numQ({ id: 'stadiums2', lead: "a European stadium with over 30,000 seats", ds: 'stadiums2', group: 'football', fam: 'stadiums', title: 'Big Stadiums', icon: 'tower', color: '#c5e1a5', fmt: 'seats', noun: 'stadium in Europe', how: "but fewer than {R}", howA: "but smaller than {A} ({R})", 
       note: 'Capacity (Wikipedia list of European stadiums by capacity)', better: 'Bigger = closer', min: 10, known: 4, w: 1, letters: false, margin: R => R * 0.003,
       redlines: [37000, 39000, 41000, 44000, 46000, 49000, 57000, 60000, 65000, 77000, 80000, 86000],
       anchors: () => anchorsFrom('stadiums2', ['Wembley Stadium', 'Santiago Bernabéu', 'San Siro', 'Allianz Arena', 'Anfield', 'Old Trafford'], geoV) }),
-    numQ({ id: 'wcapps', ds: 'wcapps', group: 'football', fam: 'wcapps', title: 'World Cup Regulars', icon: 'flag', color: '#ffcc80', fmt: 'wcs', noun: 'national team', how: 'that has played at fewer than {R}', howA: 'with fewer World Cups than {A} ({R})', qual: "men's, at least one World Cup",
+    numQ({ id: 'wcapps', lead: "a national team", qualNote: "Men's FIFA World Cup; never qualified counts as 0", ds: 'wcapps', group: 'football', fam: 'wcapps', title: 'World Cup Regulars', icon: 'flag', color: '#ffcc80', fmt: 'wcs', noun: 'national team', how: "that has played at fewer than {R}", howA: "that has played at fewer World Cups than {A} ({R})", 
       note: "Men's World Cups played, up to and including 2026", better: 'More = closer', min: 6, known: 4, w: 1, letters: false,
       redlines: [2, 3, 4, 5, 6, 8, 10, 12, 15, 18, 20],
       anchors: () => anchorsFrom('wcapps', ['Belgium', 'Netherlands', 'France', 'Spain', 'England'], geoV, theC) }),
     // other sports
-    numQ({ id: 'tennis', ds: 'tennis', group: 'sports', fam: 'tennis', title: 'Grand Slam Champions', icon: 'trophy', color: '#dce775', fmt: 'titles', noun: 'tennis player', how: 'with fewer than {R} in Grand Slam singles', howA: 'with fewer Grand Slam titles than {A} ({R})', qual: '4+ Grand Slam singles titles',
+    numQ({ id: 'tennis', lead: "a tennis player with 4+ Grand Slam singles titles", ds: 'tennis', group: 'sports', fam: 'tennis', title: 'Grand Slam Champions', icon: 'trophy', color: '#dce775', fmt: 'titles', noun: 'tennis player', how: "but fewer than {R}", howA: "but fewer than {A} ({R})", 
       note: "Men's and women's Grand Slam singles titles, all eras", better: 'More = closer', min: 6, known: 4, w: 1.1, letters: false,
       redlines: [5, 6, 7, 8, 10, 12, 15, 19, 21, 23],
       anchors: () => anchorsFrom('tennis', ['Roger Federer', 'Serena Williams', 'Pete Sampras', 'Björn Borg', 'Steffi Graf'], geoV) }),
-    numQ({ id: 'golf', ds: 'golf', group: 'sports', fam: 'golf', title: 'Major Winners', icon: 'flag', color: '#a5d6a7', fmt: 'titles', noun: 'golfer', how: "with fewer than {R} in men's majors", howA: 'with fewer majors than {A} ({R})', qual: 'won at least one major',
+    numQ({ id: 'golf', lead: "a golfer with at least one men's major", ds: 'golf', group: 'sports', fam: 'golf', title: 'Major Winners', icon: 'flag', color: '#a5d6a7', fmt: 'titles', noun: 'golfer', how: "but fewer than {R}", howA: "but fewer than {A} ({R})", 
       note: "Men's major championships: Masters, US Open, The Open, PGA Championship", better: 'More = closer', min: 8, known: 4, w: 0.6, letters: false,
       redlines: [2, 3, 4, 5, 6, 7, 9, 11, 15] }),
     yearQ({ id: 'masters', ds: 'masters', group: 'sports', fam: 'golf', title: 'The Masters', icon: 'flag', color: '#a5d6a7', noun: 'golfer', verb: 'who first won the Masters before', verbFull: 'who first won the Masters before', note: 'Year of their first Masters win', scale: 12, min: 6, known: 4, w: 0.5,
@@ -850,24 +851,24 @@
       redlines: [5, 10, 20, 30, 50, 75, 100, 150, 200, 300],
       anchors: () => anchorsFrom('olympgold', ['Belgium', 'Netherlands', 'Spain', 'Jamaica', 'Kenya', 'Australia'], geoV, theC) }),
     // games
-    numQ({ id: 'franch', ds: 'franch', group: 'games', fam: 'franch', title: 'Game Series', icon: 'game', color: '#b39ddb', fmt: 'msold', noun: 'video game series', how: 'with fewer than {R} copies sold', howA: 'that sold fewer copies than {A} ({R})', qual: '50 million+ sold',
+    numQ({ id: 'franch', lead: "a video game series with over 50 million copies sold", ds: 'franch', group: 'games', fam: 'franch', title: 'Game Series', icon: 'game', color: '#b39ddb', fmt: 'msold', noun: 'video game series', how: "but fewer than {R}", howA: "but fewer than {A} ({R})", 
       note: 'Copies sold across the whole series (Wikipedia list of best-selling video game franchises)', better: 'More = closer', min: 8, known: 4, w: 1, letters: false, margin: R => R * 0.005,
       redlines: [67, 71, 85, 95, 110, 125, 130, 160, 170, 190, 240, 300, 350, 450, 490],
       anchors: () => anchorsFrom('franch', ['Minecraft', 'The Sims', 'The Legend of Zelda', 'Tetris', 'Call of Duty'], geoV) }),
-    numQ({ id: 'pokemon', ds: 'pokemon', group: 'games', fam: 'pokemon', title: 'Pokédex', icon: 'game', color: '#ffee58', fmt: 'dex', noun: 'Pokémon', how: 'with a Pokédex number below {R}', howA: 'that comes before {A} in the Pokédex ({R})', qual: 'one of the original 151',
+    numQ({ id: 'pokemon', lead: "one of the original 151 Pokémon", ds: 'pokemon', group: 'games', fam: 'pokemon', title: 'Pokédex', icon: 'game', color: '#ffee58', fmt: 'dex', noun: 'Pokémon', how: 'with a Pokédex number below {R}', howA: 'that comes before {A} in the Pokédex ({R})', 
       note: 'National Pokédex number', better: 'Higher = closer', min: 6, known: 4, w: 0.8, letters: false,
       redlines: [10, 20, 30, 40, 50, 60, 75, 100, 130, 150],
       anchors: () => anchorsFrom('pokemon', ['Pikachu', 'Charizard', 'Mewtwo', 'Snorlax', 'Eevee', 'Gengar'], geoV) }),
     // books
-    numQ({ id: 'books', ds: 'books', group: 'books', fam: 'bestsellers', title: 'Best-Selling Books', icon: 'book', color: '#bcaaa4', fmt: 'mcop', noun: 'book', how: 'that sold fewer than {R}', howA: 'that sold fewer copies than {A} ({R})', qual: 'single volume, 20 million+ copies',
+    numQ({ id: 'books', lead: "a single book that sold over 20 million copies", ds: 'books', group: 'books', fam: 'bestsellers', title: 'Best-Selling Books', icon: 'book', color: '#bcaaa4', fmt: 'mcop', noun: 'book', how: "but fewer than {R}", howA: "but fewer than {A} ({R})", 
       note: 'Approximate sales (Wikipedia list of best-selling books)', better: 'More = closer', min: 8, known: 4, w: 1, letters: false,
       redlines: [25, 30, 40, 50, 60, 80, 100, 120, 150, 200],
       anchors: () => anchorsFrom('books', ["Harry Potter and the Philosopher's Stone", 'The Hobbit', 'The Da Vinci Code', 'The Little Prince', 'The Alchemist'], geoV) }),
-    numQ({ id: 'series', ds: 'series', group: 'books', fam: 'bestsellers', title: 'Book Series', icon: 'book', color: '#bcaaa4', fmt: 'mcop', noun: 'book series', how: 'that sold fewer than {R}', howA: 'that sold fewer copies than {A} ({R})', qual: '50 million+ copies',
+    numQ({ id: 'series', lead: "a book series that sold over 50 million copies", ds: 'series', group: 'books', fam: 'bestsellers', title: 'Book Series', icon: 'book', color: '#bcaaa4', fmt: 'mcop', noun: 'book series', how: "but fewer than {R}", howA: "but fewer than {A} ({R})", 
       note: 'Approximate sales of the whole series (Wikipedia list of best-selling books)', better: 'More = closer', min: 8, known: 4, w: 0.9, letters: false,
       redlines: [75, 100, 125, 150, 200, 250, 300, 400],
       anchors: () => anchorsFrom('series', ['Harry Potter', 'Goosebumps', 'Diary of a Wimpy Kid', 'The Hunger Games', 'Twilight'], geoV) }),
-    numQ({ id: 'authors', ds: 'authors', group: 'books', fam: 'authors', title: 'Best-Selling Authors', icon: 'book', color: '#d7ccc8', fmt: 'mcop', noun: 'fiction author', how: 'with fewer than {R} sold', howA: 'who sold fewer books than {A} ({R})', qual: 'best-selling, 40 million+ copies',
+    numQ({ id: 'authors', lead: "a fiction author with over 40 million copies sold", ds: 'authors', group: 'books', fam: 'authors', title: 'Best-Selling Authors', icon: 'book', color: '#d7ccc8', fmt: 'mcop', noun: 'fiction author', how: "but fewer than {R}", howA: "but fewer than {A} ({R})", 
       note: 'Estimated sales (Wikipedia list of best-selling fiction authors; the low and the high estimate both count)', better: 'More = closer', min: 8, known: 4, w: 1, letters: false,
       redlines: [101, 150, 200, 300, 400, 500, 750, 1000, 2000],
       anchors: () => anchorsFrom('authors', ['Stephen King', 'J. K. Rowling', 'Dan Brown', 'Roald Dahl', 'Agatha Christie'], e => [Math.min(...e.v)]) }),
@@ -875,10 +876,10 @@
       redlines: [1930, 1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020],
       anchors: () => yearAnchors3(1901).concat(anchorsFrom('nobellit', ['Ernest Hemingway', 'Albert Camus', 'Bob Dylan', 'Gabriel García Márquez'], geoV, n => `${n} won`)) }),
     // history & science
-    yearQ({ id: 'peace', ds: 'peace', group: 'history', fam: 'nobel', title: 'Nobel Peace Prize', icon: 'seal', color: '#b2dfdb', noun: 'Nobel Peace Prize winner', verb: 'who won it before', verbFull: 'who won it before', qual: 'person or organisation', note: 'Year of the Peace Prize (any of its wins counts)', scale: 15, min: 8, known: 4, w: 1,
+    yearQ({ id: 'peace', lead: "a person or organisation", ds: 'peace', group: 'history', fam: 'nobel', title: 'Nobel Peace Prize', icon: 'seal', color: '#b2dfdb', noun: 'Nobel Peace Prize winner', verb: "that won the Nobel Peace Prize before", verbFull: "that won the Nobel Peace Prize before", note: 'Year of the Peace Prize (any of its wins counts)', scale: 15, min: 8, known: 4, w: 1,
       redlines: [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020],
       anchors: () => yearAnchors3(1901).concat(anchorsFrom('peace', ['Nelson Mandela', 'Barack Obama', 'Malala Yousafzai', 'Martin Luther King Jr.', 'Mother Teresa'], e => [Math.min(...e.v)], n => `${n} won it`)) }),
-    numQ({ id: 'nobelc', ds: 'nobelc', group: 'history', fam: 'nobel', title: 'Nobel Countries', icon: 'seal', color: '#b2dfdb', fmt: 'laur', noun: 'country', how: 'with fewer than {R}', howA: 'with fewer Nobel laureates than {A} ({R})', qual: 'at least one Nobel laureate',
+    numQ({ id: 'nobelc', lead: "a country", qualNote: "Countries without a laureate count as 0", ds: 'nobelc', group: 'history', fam: 'nobel', title: 'Nobel Countries', icon: 'seal', color: '#b2dfdb', fmt: 'laur', noun: 'country', how: 'with fewer than {R}', howA: 'with fewer Nobel laureates than {A} ({R})', 
       note: 'Nobel laureates per country (Wikipedia list; dual nationals count for both)', better: 'More = closer', min: 8, known: 4, w: 0.8, regions: true, letters: false,
       redlines: [3, 5, 10, 15, 20, 30, 50, 80, 120, 143],
       anchors: () => anchorsFrom('nobelc', ['Belgium', 'Netherlands', 'Italy', 'Japan', 'Sweden', 'Germany'], geoV, theC) }),
@@ -901,34 +902,34 @@
       note: 'Mean diameter (NASA)', better: 'Bigger = closer', min: 2, known: 2, w: 0.5, letters: false, margin: R => R * 0.01,
       redlines: [7000, 10000, 13000, 50000, 55000, 100000] }),
     // internet, business & culture
-    numQ({ id: 'insta', ds: 'insta', group: 'internet', fam: 'insta', title: 'Instagram', icon: 'star', color: '#f48fb1', fmt: 'mfol', noun: 'Instagram account', how: 'with fewer than {R}', howA: 'with fewer followers than {A} ({R})', qual: 'top 50 most-followed',
+    numQ({ id: 'insta', lead: "one of the 50 most-followed Instagram accounts", ds: 'insta', group: 'internet', fam: 'insta', title: 'Instagram', icon: 'star', color: '#f48fb1', fmt: 'mfol', noun: 'Instagram account', how: 'with fewer than {R}', howA: 'with fewer followers than {A} ({R})', 
       note: 'Followers (Wikipedia list of the most-followed Instagram accounts)', better: 'More = closer', min: 8, known: 4, w: 1, letters: false, margin: R => R * 0.005,
       redlines: [125, 150, 175, 200, 250, 300, 350, 400, 500, 650] }),
-    numQ({ id: 'ytch', ds: 'ytch', group: 'internet', fam: 'ytch', title: 'YouTube Channels', icon: 'star', color: '#ef5350', fmt: 'msub', noun: 'YouTube channel', how: 'with fewer than {R}', howA: 'with fewer subscribers than {A} ({R})', qual: 'top 100 most-subscribed',
+    numQ({ id: 'ytch', lead: "one of the 100 most-subscribed YouTube channels", ds: 'ytch', group: 'internet', fam: 'ytch', title: 'YouTube Channels', icon: 'star', color: '#ef5350', fmt: 'msub', noun: 'YouTube channel', how: 'with fewer than {R}', howA: 'with fewer subscribers than {A} ({R})', 
       note: 'Subscribers (Wikipedia list of the most-subscribed YouTube channels)', better: 'More = closer', min: 8, known: 4, w: 0.9, letters: false, margin: R => R * 0.005,
       redlines: [58, 65, 70, 79, 90, 95, 110, 125, 150, 200, 300] }),
-    numQ({ id: 'ytvid', ds: 'ytvid', group: 'internet', fam: 'ytvid', title: 'YouTube Videos', icon: 'star', color: '#ef5350', fmt: 'bnv', noun: 'YouTube video', how: 'with fewer than {R}', howA: 'with fewer views than {A} ({R})', qual: 'top 30 most-viewed',
+    numQ({ id: 'ytvid', lead: "one of the 30 most-viewed YouTube videos", ds: 'ytvid', group: 'internet', fam: 'ytvid', title: 'YouTube Videos', icon: 'star', color: '#ef5350', fmt: 'bnv', noun: 'YouTube video', how: 'with fewer than {R}', howA: 'with fewer views than {A} ({R})', 
       note: 'Views (Wikipedia list of the most-viewed YouTube videos)', better: 'More = closer', min: 5, known: 3, w: 0.8, letters: false, margin: () => 0.02,
       redlines: [4.25, 4.5, 5, 5.2, 5.8, 6, 6.5, 7, 8.4, 9] }),
-    numQ({ id: 'social', ds: 'social', group: 'internet', fam: 'social', title: 'Social Apps', icon: 'star', color: '#4fc3f7', fmt: 'musr', noun: 'social or messaging app', how: 'with fewer than {R} a month', howA: 'with fewer users than {A} ({R})', qual: '100 million+ monthly users',
+    numQ({ id: 'social', lead: "a social or messaging app with over 100 million users", ds: 'social', group: 'internet', fam: 'social', title: 'Social Apps', icon: 'star', color: '#4fc3f7', fmt: 'musr', noun: 'social or messaging app', how: "but fewer than {R} a month", howA: "but fewer than {A} ({R})", 
       note: 'Monthly active users (Wikipedia list of social platforms)', better: 'More = closer', min: 6, known: 4, w: 1, letters: false, margin: R => R * 0.005,
       redlines: [280, 380, 480, 600, 670, 800, 950, 1250, 1500, 1900, 2600, 2900] }),
-    numQ({ id: 'companies2', ds: 'companies2', group: 'business', fam: 'companies2', title: 'Giant Companies', icon: 'tower', color: '#b0bec5', fmt: 'usdbn', noun: 'company', how: 'with less than {R} in yearly revenue', howA: 'with less revenue than {A} ({R})', qual: 'top 50 by revenue',
+    numQ({ id: 'companies2', lead: "one of the world's 50 biggest companies by revenue", ds: 'companies2', group: 'business', fam: 'companies2', title: 'Giant Companies', icon: 'tower', color: '#b0bec5', fmt: 'usdbn', noun: 'company', how: 'with less than {R} in yearly revenue', howA: 'with less revenue than {A} ({R})', 
       note: 'Yearly revenue in US dollars (Fortune Global 500, via Wikipedia)', better: 'More = closer', min: 8, known: 4, w: 1, letters: false, margin: R => R * 0.005,
       redlines: [190, 200, 225, 250, 270, 300, 350, 400, 430, 500, 600, 700],
       anchors: () => anchorsFrom('companies2', ['Apple', 'Volkswagen Group', 'Toyota', 'Microsoft', 'Shell'], geoV) }),
-    numQ({ id: 'fastfood', ds: 'fastfood', group: 'business', fam: 'fastfood', title: 'Fast Food', icon: 'star', color: '#ffb74d', fmt: 'locs', noun: 'fast-food or coffee chain', how: 'with fewer than {R}', howA: 'with fewer locations than {A} ({R})', qual: '500+ locations',
+    numQ({ id: 'fastfood', lead: "a fast-food or coffee chain with over 500 locations", ds: 'fastfood', group: 'business', fam: 'fastfood', title: 'Fast Food', icon: 'star', color: '#ffb74d', fmt: 'locs', noun: 'fast-food or coffee chain', how: "but fewer than {R}", howA: "but fewer than {A} ({R})", 
       note: 'Number of locations worldwide (Wikipedia list of the largest fast food chains)', better: 'More = closer', min: 10, known: 4, w: 1.1, letters: false, margin: R => R * 0.005,
       redlines: [750, 950, 1430, 1900, 3000, 4200, 5000, 7100, 9500, 15000, 19000, 25000, 30000, 40000, 45000],
       anchors: () => anchorsFrom('fastfood', ["McDonald's", 'Starbucks', 'Burger King', 'KFC', 'Subway'], geoV) }),
-    numQ({ id: 'museums', ds: 'museums', group: 'culture', fam: 'museums', title: 'Museums', icon: 'star', color: '#ce93d8', fmt: 'mvis', noun: 'museum', how: 'with fewer than {R} a year', howA: 'with fewer visitors than {A} ({R})', qual: 'top 100 most-visited',
+    numQ({ id: 'museums', lead: "one of the 100 most-visited museums", ds: 'museums', group: 'culture', fam: 'museums', title: 'Museums', icon: 'star', color: '#ce93d8', fmt: 'mvis', noun: 'museum', how: 'with fewer than {R} a year', howA: 'with fewer visitors than {A} ({R})', 
       note: 'Visitors per year (Wikipedia list of the most-visited museums)', better: 'More = closer', min: 10, known: 4, w: 1, letters: false, margin: R => R * 0.005,
       redlines: [1.25, 1.5, 1.75, 1.9, 2.8, 3, 3.3, 4, 5, 5.7, 6.6],
       anchors: () => anchorsFrom('museums', ['Louvre', 'British Museum', 'Rijksmuseum', 'Van Gogh Museum', 'Vatican Museums'], geoV, theName) }),
-    numQ({ id: 'themeparks', ds: 'themeparks', group: 'culture', fam: 'themeparks', title: 'Theme Parks', icon: 'star', color: '#ffab91', fmt: 'mvis', noun: 'theme park', how: 'with fewer than {R} a year', howA: 'with fewer visitors than {A} ({R})', qual: 'top 25 most-visited',
+    numQ({ id: 'themeparks', lead: "one of the 25 most-visited theme parks", ds: 'themeparks', group: 'culture', fam: 'themeparks', title: 'Theme Parks', icon: 'star', color: '#ffab91', fmt: 'mvis', noun: 'theme park', how: 'with fewer than {R} a year', howA: 'with fewer visitors than {A} ({R})', 
       note: 'Visitors in 2024 (TEA / AECOM report, via Wikipedia)', better: 'More = closer', min: 5, known: 3, w: 0.8, letters: false, margin: R => R * 0.005,
       redlines: [6.5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17] }),
-    numQ({ id: 'langs', ds: 'langs', group: 'culture', fam: 'langs', title: 'Languages', icon: 'globe', color: '#9fa8da', fmt: 'mspk', noun: 'language', how: 'with fewer than {R}', howA: 'with fewer speakers than {A} ({R})', qual: '50 million+ speakers',
+    numQ({ id: 'langs', lead: "a language with over 50 million speakers", ds: 'langs', group: 'culture', fam: 'langs', title: 'Languages', icon: 'globe', color: '#9fa8da', fmt: 'mspk', noun: 'language', how: "but fewer than {R}", howA: "but fewer than {A} ({R})", 
       note: 'Total speakers, native plus second language (Ethnologue, via Wikipedia)', better: 'More = closer', min: 6, known: 4, w: 1, letters: false, margin: R => R * 0.01,
       redlines: [63, 75, 85, 100, 130, 150, 175, 200, 250, 300, 400, 600, 1000, 1150] }),
   ];
