@@ -107,7 +107,7 @@
     const arc = (a0, a1, rad) => { const [x0, y0] = P(a0, rad), [x1, y1] = P(a1, rad); return `M${f1(x0)} ${f1(y0)}A${rad} ${rad} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${f1(x1)} ${f1(y1)}`; };
     const ang = v => A0 + (A1 - A0) * (v - st.r.F) / (st.r.M - st.r.F);
     const valAt = th => st.r.F + (th - A0) / (A1 - A0) * (st.r.M - st.r.F);
-    const UNIT = { pop: 'people', cpop: 'people', area: 'km²', km: 'km', len: 'km', m: 'metres', year: 'year', c: '°C', deg: 'degrees from equator', cap: 'people', dens: 'people per km²', kmh: 'km/h', msold: 'units sold', perf: 'performances' };
+    const UNIT = { pop: 'people', cpop: 'people', area: 'km²', km: 'km', len: 'km', m: 'metres', year: 'year', c: '°C', deg: 'degrees from equator', cap: 'people', dens: 'people per km²', kmh: 'km/h', msold: 'units sold', perf: 'performances', inh: 'inhabitants', usdbn: 'US dollars worldwide', usdm: 'US dollars worldwide', age: 'years old' };
     let needle = null, markG = null;
     const niceStep = (span, n) => { const raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; };
     function markSvg(m) {
