@@ -965,13 +965,17 @@
   // 'well known' = in the top 40% of its list by how many Wikipedia languages cover it
   const FAME = {};
   function fameCut(ds) { if (FAME[ds] == null) { const s = ents(ds).map(e => e.sl || 0).sort((a, b) => b - a); FAME[ds] = s.length ? s[Math.floor(s.length * 0.4)] : 0; } return FAME[ds]; }
-  function genRound(tid, r, slot, avoid, anchorOk) {
+  function genRound(tid, r, slot, avoid, anchorOk, force) {
     const tpl = TPL[tid], E = ents(tpl.ds);
-    for (let t = 0; t < 150; t++) {
+    for (let t = 0; t < (force ? 3000 : 150); t++) {
       const cfg = tpl.config(r);
       let R, anchor = null;
       const as = (cfg.anchors ? cfg.anchors() : []).filter(a => !anchorOk || anchorOk(a));
-      if (cfg.R != null) R = cfg.R; // the twist fixed its own line
+      if (force) { // a frozen race: find the same wording, then use the fixed limit
+        anchor = force.a ? as.find(a => a.text === force.a) || null : null;
+        if ((force.a && !anchor) || cfg.prompt(anchor) !== force.p) continue;
+        R = cfg.R != null ? cfg.R : force.R; if (R !== force.R) continue;
+      } else if (cfg.R != null) R = cfg.R; // the twist fixed its own line
       else if (slot != null && t < 4) {
         const cands = tpl.redlines.map(v => ({ v, plain: true })).concat(as), pr = rng('perm-' + tid), ord = cands.map((_, i) => i);
         for (let i = ord.length - 1; i > 0; i--) { const j = Math.floor(pr() * (i + 1)); [ord[i], ord[j]] = [ord[j], ord[i]]; }
@@ -1076,6 +1080,7 @@
   const shapeOf = t => (t.flip || /(More|After|Flip)$/.test(t.id) ? 'flip' : /Letter$|^(dist|citydist|citylat|dens|melt)$/.test(t.id) ? 'other' : t.fmt === 'year' ? 'year' : 'less');
   function pickDay(n) {
     if (PINNED[n]) return PINNED[n].map(id => TPL[id]);
+    if (FREEZE[n]) return FREEZE[n].map(f => TPL[f.t]);
     const r = rng('redline5-daily-' + n);
     const recent = new Map(), yGroups = new Set(), y2Groups = new Set(), dsAge = new Map(), yShapes = {};
     for (let k = 1; k <= 60; k++) { const p = dayMemo[n - 1 - k]; if (!p) continue;
@@ -1109,12 +1114,15 @@
   // how many times this question type already ran in the daily race (from day 4, when the rotating limits started)
   function slotOf(n, t) { let k = 0; for (let d = 3; d < n; d++) if (dailyTemplates(d).chosen.includes(t)) k++; return k; }
   const roundMemo = new Map();
+  // checked races are frozen so later engine changes can't alter them (or the videos made for them): t = template, R = limit, a = reference text, p = wording
+  const FREEZE = /*FREEZE*/{"3":[{"t":"caplat","R":30.04,"a":null,"p":"Name a capital city closer to the equator than Cairo ({R})."},{"t":"fastfood","R":45000,"a":null,"p":"Name a fast-food or coffee chain with over 500 locations but fewer than {R}."},{"t":"transfers","R":130,"a":null,"p":"Name a player from the 50 most expensive transfers ever whose fee was under {R}."},{"t":"authors","R":500,"a":null,"p":"Name a fiction author with over 40 million copies sold but fewer than {R}."},{"t":"metro","R":1976,"a":"Brussels got its metro","p":"Name a city whose metro opened before Brussels got its metro ({R})."}],"4":[{"t":"spotify","R":3.57,"a":null,"p":"Name one of Spotify's 100 most-streamed songs with fewer than {R}."},{"t":"planets","R":50000,"a":null,"p":"Name a planet with a diameter under {R}."},{"t":"grossyear","R":2014,"a":null,"p":"Name one of the 50 highest-grossing movies ever that came out before {R}."},{"t":"stcap","R":150000,"a":null,"p":"Name a US state capital with fewer than {R} people."},{"t":"pop","R":200,"a":null,"p":"Name a country with fewer than {R} people."}],"5":[{"t":"bestpic","R":1991,"a":"the World Wide Web went public","p":"Name a Best Picture winner released before the World Wide Web went public ({R})."},{"t":"cappop","R":3,"a":null,"p":"Name a capital city in Asia with fewer than {R}."},{"t":"lake2","R":40000,"a":null,"p":"Name a lake over 3,000 km² that is smaller than {R}."},{"t":"nobellit","R":2000,"a":null,"p":"Name a writer who won the Nobel Prize in Literature before {R}."},{"t":"tennis","R":20,"a":"Roger Federer","p":"Name a tennis player with 4+ Grand Slam singles titles but fewer than Roger Federer ({R})."}],"6":[{"t":"insta","R":500,"a":null,"p":"Name one of the 50 most-followed Instagram accounts with fewer than {R}."},{"t":"airports","R":86,"a":null,"p":"Name one of the 50 busiest airports with fewer than {R} a year."},{"t":"tours","R":700,"a":null,"p":"Name an artist with one of the 20 highest-grossing tours that made less than {R}."},{"t":"wcapps","R":2,"a":null,"p":"Name a national team that has played at fewer than {R}."},{"t":"natojoin","R":1985,"a":null,"p":"Name a NATO member that joined before {R}."}],"7":[{"t":"escc","R":1970,"a":null,"p":"Name a country that first won Eurovision before {R}."},{"t":"emmy","R":2020,"a":null,"p":"Name a TV drama that won the Emmy for Outstanding Drama Series before {R}."},{"t":"popLetter","R":50,"a":null,"p":"Name a country starting with “C” with fewer than {R} people."},{"t":"tall2","R":550,"a":null,"p":"Name a skyscraper over 350 m tall that is shorter than {R}."},{"t":"series","R":100,"a":"The Hunger Games","p":"Name a book series that sold over 50 million copies but fewer than The Hunger Games ({R})."}],"8":[{"t":"area","R":400000,"a":null,"p":"Name a North American country smaller than {R}."},{"t":"pokemon","R":40,"a":null,"p":"Name one of the original 151 Pokémon with a Pokédex number below {R}."},{"t":"museums","R":5,"a":null,"p":"Name one of the 100 most-visited museums with fewer than {R} a year."},{"t":"tdf","R":2010,"a":null,"p":"Name a cyclist who first won the Tour de France before {R}."},{"t":"ecoc","R":2013,"a":"Marseille had its turn","p":"Name a European Capital of Culture from before Marseille had its turn ({R})."}],"9":[{"t":"console","R":30,"a":null,"p":"Name a game console that sold over 1 million units but fewer than {R}."},{"t":"deserts2","R":250000,"a":null,"p":"Name a desert smaller than {R}."},{"t":"dens","R":75,"a":null,"p":"Name a European country with fewer than {R}."},{"t":"engch","R":5,"a":null,"p":"Name an English league-winning club with fewer than {R}."},{"t":"presh","R":186,"a":null,"p":"Name a US president shorter than {R}."}],"10":[{"t":"wchost","R":1965,"a":null,"p":"Name a country that first hosted the men's FIFA World Cup before {R}."},{"t":"albums2","R":40,"a":"Rumours","p":"Name an album that sold over 20 million copies but fewer than Rumours ({R})."},{"t":"companies2","R":282,"a":"Microsoft","p":"Name one of the world's 50 biggest companies by revenue with less revenue than Microsoft ({R})."},{"t":"spop","R":9,"a":null,"p":"Name a US state with fewer than {R} people."},{"t":"ytch","R":125,"a":null,"p":"Name one of the 100 most-subscribed YouTube channels with fewer than {R}."}]}/*END*/;
   let CNAMES = null;
   const hstr = t => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
   const EARLY_EV = new Set(['the Berlin Wall fell', 'the first Moon landing', 'World War I began']); // reference events already used in Daily #1-#3
   function dayRound(n, i, depth = 7) {
     const key = n + ':' + i + ':' + depth; if (roundMemo.has(key)) return roundMemo.get(key);
     const t = dailyTemplates(n).chosen[i];
+    if (FREEZE[n] && FREEZE[n][i]) { const f = FREEZE[n][i]; const fr = genRound(t.id, rng(`frz-${n}:${i}`), undefined, undefined, undefined, f); if (fr) { roundMemo.set(key, fr); return fr; } }
     let slot, avoid;
     if (n > 2) {
       slot = slotOf(n, t);
