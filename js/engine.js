@@ -29,7 +29,7 @@
     const h = Math.sin(dLat / 2) ** 2 + Math.cos(a * t) * Math.cos(c * t) * Math.sin(dLon / 2) ** 2;
     return 2 * R * Math.asin(Math.sqrt(h));
   }
-  const an = w => (/^(eu|uni|use|one)/i.test(w) ? 'a' : /^[aeiou]/i.test(w) ? 'an' : 'a');
+  const an = w => (/^(eu|uni|use|one|us )/i.test(w) ? 'a' : /^[aeiou]/i.test(w) ? 'an' : 'a');
 
   /* ---------- answer keys (what a player may type) ---------- */
   const MTN_WORDS = /\b(mount|mt|mountain|mountains|peak|pk|volcano|volcan|monte|mont|mt|pic|pico|piz|pizzo|cerro|nevado|nevados|gunung|jebel|jabal|djebel|jbel|dag|dagi|shan|san|zan|yama|dake|massif|hill|the)\b/g;
@@ -40,24 +40,25 @@
       const k = norm(s); if (!k) continue;
       if (kind === 'mountains') { const b = k.replace(MTN_WORDS, ' ').replace(/\s+/g, ' ').trim(); if (b.length >= 3) out.add(b); }
       if (kind === 'lakes' || kind === 'rivers' || kind === 'islands' || kind === 'rivers1000' || kind === 'biglakes' || kind === 'bigislands') { const b = k.replace(/\b(lake|lakes|lago|lac|loch|lough|river|rio|riviere|fluss|island|islands|isle|isla|ile|the)\b/g, ' ').replace(/\s+/g, ' ').trim(); if (b.length >= 3) out.add(b); }
-      if (kind === 'clubs' || kind === 'clwinners') { const b = k.replace(/\b(f ?c|c ?f|a ?f ?c|s ?c|s ?v|f ?k|club|de|futbol|football|calcio|fussball|association|athletic|ac|as|cd|ss|sl|ca|cr|se|kv|rsc|vfl|vfb|tsg|bv|afc|cf|fc)\b/g, ' ').replace(/\s+/g, ' ').trim(); if (b.length >= 3) out.add(b); }
-      if (kind === 'albums' || kind === 'games' || kind === 'bands' || kind === 'companies') { const b = k.replace(/^the /, '').replace(/\b(inc|ltd|plc|corporation|corp|company|co|group|ag|sa|gmbh|llc|holdings)\b/g, kind === 'companies' ? ' ' : '$&').replace(/\s+/g, ' ').trim(); if (b.length >= 2 && b !== k) out.add(b); }
+      if (kind === 'clubs' || kind === 'clwinners' || kind === 'engch') { const b = k.replace(/\b(f ?c|c ?f|a ?f ?c|s ?c|s ?v|f ?k|club|de|futbol|football|calcio|fussball|association|athletic|ac|as|cd|ss|sl|ca|cr|se|kv|rsc|vfl|vfb|tsg|bv|afc|cf|fc)\b/g, ' ').replace(/\s+/g, ' ').trim(); if (b.length >= 3) out.add(b); }
+      if (kind === 'albums' || kind === 'games' || kind === 'bands' || kind === 'companies' || kind === 'companies2' || kind === 'albums2') { const b = k.replace(/^the /, '').replace(/\b(inc|ltd|plc|corporation|corp|company|co|group|ag|sa|gmbh|llc|holdings)\b/g, kind === 'companies' || kind === 'companies2' ? ' ' : '$&').replace(/\s+/g, ' ').trim(); if (b.length >= 2 && b !== k) out.add(b); }
       if (kind === 'volcanoes') { const b = k.replace(MTN_WORDS, ' ').replace(/\b(volcano|volcan|vulcano)\b/g, ' ').replace(/\s+/g, ' ').trim(); if (b.length >= 3) out.add(b); }
       const STRIP = { waterfalls: /\b(falls|fall|waterfall|cascade|cascada|chutes|the)\b/g, deserts: /\b(desert|the)\b/g, bridges: /\b(bridge|viaduct|the)\b/g, castles: /\b(castle|chateau|schloss|burg|castillo|castello|the)\b/g,
-        battles: /\b(battle|siege|of|the)\b/g, broadway: /\b(the|musical)\b/g, food: /\b(the|restaurants?|inc|co|company)\b/g };
+        battles: /\b(battle|siege|of|the)\b/g, broadway: /\b(the|musical)\b/g, food: /\b(the|restaurants?|inc|co|company)\b/g,
+        deserts2: /\b(desert|the)\b/g, broadway2: /\b(the|musical)\b/g, stadiums2: /\b(stadium|stadion|stadio|estadio|stade|arena|the)\b/g, natparks: /\b(national|park|the)\b/g, airports: /\b(international|airport|the)\b/g, museums: /\b(museum|the|of|national)\b/g, fastfood: /\b(the|restaurants?|inc|co|company|pizza|coffee)\b/g, themeparks: /\b(the|park|theme)\b/g };
       if (STRIP[kind]) { const b = k.replace(STRIP[kind], ' ').replace(/\s+/g, ' ').trim(); if (b.length >= 3) out.add(b); }
-      if (['films', 'songs', 'novels', 'tvseries', 'broadway', 'boardgames', 'gamesales', 'booksales', 'landmarks', 'pixarbox', 'bondbox', 'bestpic', 'topgross', 'topgrossyear', 'pixar', 'disney', 'bond', 'mcu', 'eurovision', 'grammy', 'tallbuildings'].includes(kind)) {
+      if (['films', 'songs', 'novels', 'tvseries', 'broadway', 'boardgames', 'gamesales', 'booksales', 'landmarks', 'pixarbox', 'bondbox', 'bestpic', 'topgross', 'topgrossyear', 'pixar', 'disney', 'bond', 'mcu', 'eurovision', 'grammy', 'tallbuildings', 'anim', 'emmy', 'billboard', 'spotify', 'albums2', 'books', 'series', 'ytvid', 'franch', 'broadway2'].includes(kind)) {
         const b = k.replace(/^(the|a|an) /, ''); if (b.length >= 2) out.add(b);
         const c = norm(String(s).split(/[:–—]/)[0]); if (c.length >= 3 && c !== k) out.add(c);
       }
-      if (kind === 'people' || kind === 'athletes' || kind === 'f1champs' || kind === 'ballondor') {
+      if (['people', 'athletes', 'f1champs', 'ballondor', 'insta', 'intgoals', 'plgoals', 'wcgoals', 'transfers', 'tennis', 'golf', 'masters', 'tour', 'actor', 'actress', 'authors', 'presh', 'ukpm', 'peace', 'nobellit'].includes(kind)) {
         const w = k.split(' '); if (w.length > 1) {
           const last = w[w.length - 1];
           if (last.length >= 3 && !/^(ii|iii|jr|sr)$/.test(last)) out.add(last);
           if (w.length > 2 && /^(van|von|de|da|di|du|del|la|le|ter|ten)$/.test(w[w.length - 2])) out.add(w.slice(-2).join(' '));
         }
       }
-      if (['countries', 'states', 'elements', 'highpoints', 'eu', 'nato', 'wchosts', 'esccountries'].includes(kind)) { const b = k.replace(/^(the|republic of|kingdom of|state of) /, ''); if (b) out.add(b); }
+      if (['countries', 'states', 'elements', 'highpoints', 'eu', 'nato', 'wchosts', 'esccountries', 'lifeexp', 'gdppc', 'olympgold', 'nobelc', 'wcapps'].includes(kind)) { const b = k.replace(/^(the|republic of|kingdom of|state of) /, ''); if (b) out.add(b); }
     }
     for (const k of prim) out.delete(k);
     return { prim: [...prim], der: [...out] };
@@ -65,7 +66,9 @@
 
   /* ---------- datasets ---------- */
   // big datasets load on demand; RL_CONFIG.DATA can point them elsewhere (e.g. artifact asset URLs)
-  const FILES = Object.assign({ mountains: 'data/mountains.json', people: 'data/people.json', films: 'data/films.json', lakes: 'data/lakes.json', rivers: 'data/rivers.json', islands: 'data/islands.json', buildings: 'data/buildings.json', cities: 'data/cities.json', stadiums: 'data/stadiums.json', clubs: 'data/clubs.json', albums: 'data/albums.json', bands: 'data/bands.json', spacecraft: 'data/spacecraft.json', companies: 'data/companies.json', games: 'data/games.json',
+  // third wave of closed lists (Dec 2026): all share the generic row shape
+  const WAVE3 = ['lifeexp', 'gdppc', 'olympgold', 'nobelc', 'capelev', 'metro', 'deserts2', 'ecoc', 'stcap', 'natparks', 'airports', 'museums', 'themeparks', 'companies2', 'fastfood', 'social', 'langs', 'insta', 'ytch', 'ytvid', 'intgoals', 'plgoals', 'wcgoals', 'transfers', 'engch', 'stadiums2', 'wcapps', 'tennis', 'golf', 'masters', 'tour', 'actor', 'actress', 'anim', 'emmy', 'broadway2', 'billboard', 'spotify', 'albums2', 'tours', 'franch', 'pokemon', 'books', 'series', 'authors', 'elemz', 'elemdens', 'planets', 'presh', 'ukpm', 'peace', 'nobellit'];
+  const FILES = Object.assign(Object.fromEntries(WAVE3.map(k => [k, 'data/' + k + '.json'])), { mountains: 'data/mountains.json', people: 'data/people.json', films: 'data/films.json', lakes: 'data/lakes.json', rivers: 'data/rivers.json', islands: 'data/islands.json', buildings: 'data/buildings.json', cities: 'data/cities.json', stadiums: 'data/stadiums.json', clubs: 'data/clubs.json', albums: 'data/albums.json', bands: 'data/bands.json', spacecraft: 'data/spacecraft.json', companies: 'data/companies.json', games: 'data/games.json',
     athletes: 'data/athletes.json', songs: 'data/songs.json', moons: 'data/moons.json', discovery: 'data/discovery.json', proglangs: 'data/proglangs.json', consoles: 'data/consoles.json', volcanoes: 'data/volcanoes.json', waterfalls: 'data/waterfalls.json', deserts: 'data/deserts.json', bridges: 'data/bridges.json', novels: 'data/novels.json', tvseries: 'data/tvseries.json', animals: 'data/animals.json', characters: 'data/characters.json', carbrands: 'data/carbrands.json', highpoints: 'data/highpoints.json', capitals: 'data/capitals.json', eu: 'data/eu.json', nato: 'data/nato.json', wchosts: 'data/wchosts.json', rivers1000: 'data/rivers1000.json', biglakes: 'data/biglakes.json', bigislands: 'data/bigislands.json', tallbuildings: 'data/tallbuildings.json', bestpic: 'data/bestpic.json', topgross: 'data/topgross.json', topgrossyear: 'data/topgrossyear.json', pixar: 'data/pixar.json', disney: 'data/disney.json', bond: 'data/bond.json', mcu: 'data/mcu.json', eurovision: 'data/eurovision.json', esccountries: 'data/esccountries.json', grammy: 'data/grammy.json', f1champs: 'data/f1champs.json', clwinners: 'data/clwinners.json', ballondor: 'data/ballondor.json', pixarbox: 'data/pixarbox.json', bondbox: 'data/bondbox.json', food: 'data/food.json', boardgames: 'data/boardgames.json', artists: 'data/artists.json', gamesales: 'data/gamesales.json', booksales: 'data/booksales.json', broadway: 'data/broadway.json', castles: 'data/castles.json', battles: 'data/battles.json', hosts: 'data/hosts.json' }, (G.RL_CONFIG && G.RL_CONFIG.DATA) || {});
   const REGION_OF_CONT = { Europe: 'EU', Asia: 'AS', Africa: 'AF', 'North America': 'NA', 'South America': 'SA', Oceania: 'OC', 'Australian continent': 'OC', Australia: 'OC', Antarctica: 'AN', 'Insular Oceania': 'OC', Zealandia: 'OC' };
   const BUILD = {
@@ -85,6 +88,7 @@
     stadiums: j => geo(j), clubs: j => geo(j), albums: j => geo(j), bands: j => geo(j), spacecraft: j => geo(j), companies: j => geo(j), games: j => geo(j),
     athletes: j => geo(j), songs: j => geo(j), moons: j => geo(j), discovery: j => geo(j), proglangs: j => geo(j), consoles: j => geo(j), volcanoes: j => geo(j), waterfalls: j => geo(j), deserts: j => geo(j), bridges: j => geo(j), novels: j => geo(j), tvseries: j => geo(j), animals: j => geo(j), characters: j => geo(j), carbrands: j => geo(j), highpoints: j => geo(j), capitals: j => geo(j), eu: j => geo(j), nato: j => geo(j), wchosts: j => geo(j), rivers1000: j => geo(j), biglakes: j => geo(j), bigislands: j => geo(j), tallbuildings: j => geo(j), bestpic: j => geo(j), topgross: j => geo(j), topgrossyear: j => geo(j), pixar: j => geo(j), disney: j => geo(j), bond: j => geo(j), mcu: j => geo(j), eurovision: j => geo(j), esccountries: j => geo(j), grammy: j => geo(j), f1champs: j => geo(j), clwinners: j => geo(j), ballondor: j => geo(j), pixarbox: j => geo(j), bondbox: j => geo(j), food: j => geo(j), boardgames: j => geo(j), artists: j => geo(j), gamesales: j => geo(j), booksales: j => geo(j), broadway: j => geo(j), castles: j => geo(j), battles: j => geo(j), hosts: j => geo(j)
   };
+  WAVE3.forEach(k => { BUILD[k] = j => geo(j); });
   function geo(j) { return j.r.map(r => ({ name: r[0], al: splitAl(r[1]), v: arr(r[2]), sl: r[3], note: r[4] >= 0 ? j.c[r[4]] : '', reg: (r[5] || '').split(' ').filter(Boolean), lat: r[6] == null ? null : r[6], lon: r[7] == null ? null : r[7] })); }
   const DS = {};
   let loader = async path => { const res = await fetch(path); if (!res.ok) throw new Error('load ' + path); return res.json(); };
@@ -186,6 +190,18 @@
   FMT.msold = v => nf(v, 2) + ' million'; FMT.msoldTick = v => nf(v, 0) + 'M';
   FMT.perf = v => nf(v, 0) + ' performances'; FMT.perfTick = v => (v >= 1000 ? nf(v / 1000, 1) + 'K' : nf(v, 0));
   FMT.mtx = v => nf(v, v < 10 ? 1 : 0) + ' m'; FMT.mtxTick = v => nf(v, 0);
+  { const U = (k, f, t) => { FMT[k] = f; FMT[k + 'Tick'] = t; };
+    const big = (v, w) => (v >= 1000 ? nf(v / 1000, 2) + ' billion ' : nf(v, v < 10 ? 2 : v < 100 ? 1 : 0) + ' million ') + w;
+    const bigT = v => (v >= 1000 ? nf(v / 1000, 1) + 'B' : nf(v, 0) + 'M');
+    const cnt = w => v => nf(v, 0) + ' ' + (v === 1 ? w.replace(/s$/, '') : w), plain = v => nf(v, 0), kT = v => (v >= 1000 ? nf(v / 1000, 0) + 'K' : nf(v, 0));
+    U('yrs', v => nf(v, 1) + ' years', v => nf(v, 0)); U('usd', v => '$' + nf(v, 0), v => (v >= 1000 ? '$' + nf(v / 1000, 0) + 'K' : '$' + nf(v, 0)));
+    U('mpax', v => nf(v, 1) + ' million passengers', v => nf(v, 0) + 'M'); U('bn', v => nf(v, 2) + ' billion streams', v => nf(v, 1) + 'B');
+    U('mcop', v => big(v, 'copies'), bigT); U('goals', cnt('goals'), plain); U('eurm', v => '€' + nf(v, 1) + ' million', v => '€' + nf(v, 0) + 'M');
+    U('titles', cnt('titles'), plain); U('seats', cnt('seats'), kT); U('wcs', cnt('World Cups'), plain); U('golds', cnt('gold medals'), plain);
+    U('dex', v => '#' + nf(v, 0), plain); U('laur', cnt('laureates'), plain); U('cm', v => nf(v, 0) + ' cm', plain); U('z', v => nf(v, 0), plain);
+    U('gcm', v => (v < 0.01 ? nf(v, 5) : nf(v, 2)) + ' g/cm³', v => nf(v, v < 1 ? 1 : 0)); U('mfol', v => big(v, 'followers'), bigT); U('msub', v => big(v, 'subscribers'), bigT);
+    U('bnv', v => nf(v, 2) + ' billion views', v => nf(v, 1) + 'B'); U('musr', v => big(v, 'users'), bigT); U('locs', cnt('locations'), kT);
+    U('mvis', v => nf(v, 2) + ' million visitors', v => nf(v, v < 10 ? 1 : 0) + 'M'); U('mspk', v => big(v, 'speakers'), bigT); }
   // "more than X" laps run on negated values internally; these formats show the real (positive) numbers
   Object.keys(FMT).forEach(k => { if (k.endsWith('Tick')) { const b = k.slice(0, -4); FMT[b + 'RTick'] = v => FMT[k](-v); } else FMT[k + 'R'] = v => FMT[k](-v); });
   const fmt = (k, v) => FMT[k](v);
@@ -196,6 +212,7 @@
     if (k === 'year') { const y = Math.round(d); return y === 0 ? 'same year' : `${y} year${y === 1 ? '' : 's'}`; }
     if (k === 'c') return nf(d, 1) + ' °C';
     if (k === 'deg') return nf(d, 2) + '°';
+    if (k === 'z' || k === 'dex') return nf(d, 0);
     return fmt(k, d);
   }
 
@@ -228,14 +245,19 @@
     ['the World Wide Web went public', 1991], ['the first iPhone', 2007], ['Mozart died', 1791], ['Shakespeare died', 1616], ['Columbus reached the Americas', 1492]];
   // extra reference events, used only by the newer question types (the older ones keep their exact draws for Daily #1-#3)
   const EVENTS2 = [['the euro coins and notes arrived', 2002], ['Facebook was founded', 2004], ['YouTube launched', 2005], ['the first Harry Potter book', 1997], ['the Beatles split up', 1970], ['Elvis Presley died', 1977], ['the Soviet Union broke up', 1991], ['the COVID-19 pandemic began', 2020], ['the 2008 financial crisis', 2008]];
-  const yearAnchors2 = lo => EVENTS.concat(EVENTS2).filter(e => e[1] >= lo).map(([t, v]) => ({ text: t, v }));
-  const yearAnchors = lo => EVENTS.filter(e => e[1] >= lo).map(([t, v]) => ({ text: t, v }));
+  const EVENTS3 = [['the first modern Olympic Games', 1896], ['the Wall Street Crash', 1929], ['the first FIFA World Cup', 1930], ['Queen Elizabeth II was crowned', 1953], ['the Chernobyl disaster', 1986],
+    ['Nelson Mandela walked free', 1990], ['the Channel Tunnel opened', 1994], ['Google was founded', 1998], ['Wikipedia launched', 2001], ['Instagram launched', 2010], ['the first Star Wars movie came out', 1977], ['Pac-Man arrived in arcades', 1980]];
+  // ev: a general reference event (as opposed to one from the question's own list); these are rationed across days, see dayRound
+  const yearAnchors2 = lo => EVENTS.concat(EVENTS2).filter(e => e[1] >= lo).map(([t, v]) => ({ text: t, v, ev: true }));
+  const yearAnchors3 = lo => EVENTS.concat(EVENTS2, EVENTS3).filter(e => e[1] >= lo).map(([t, v]) => ({ text: t, v, ev: true }));
+  const yearAnchors = lo => EVENTS.filter(e => e[1] >= lo).map(([t, v]) => ({ text: t, v, ev: true }));
   const BIG_C = ['Tokyo', 'Paris', 'London', 'New York City', 'Mexico City', 'Cairo', 'Lagos', 'Mumbai', 'Istanbul', 'Moscow', 'Berlin', 'Madrid', 'Rome', 'Seoul', 'Bangkok', 'Sydney', 'Toronto', 'Buenos Aires', 'Amsterdam', 'Dubai'];
   const FAMOUS_C = ['Canada', 'France', 'Germany', 'Italy', 'Spain', 'Japan', 'Brazil', 'Mexico', 'United Kingdom', 'Australia', 'Argentina', 'Egypt', 'South Korea', 'Netherlands',
     'Sweden', 'Greece', 'Portugal', 'Poland', 'Turkey', 'Nigeria', 'Kenya', 'Thailand', 'Vietnam', 'Peru', 'Chile', 'Norway', 'Ireland', 'New Zealand', 'Switzerland', 'Belgium',
     'Iran', 'Saudi Arabia', 'Colombia', 'South Africa', 'Ethiopia', 'Philippines', 'Indonesia', 'Morocco', 'Cuba', 'Austria', 'Denmark', 'Finland', 'Iceland', 'Jamaica', 'Luxembourg', 'Estonia', 'Malta'];
   const cPop = e => e.pop, cArea = e => [e.area].concat(e.x.aa || []);
   const geoV = e => e.v;
+  const theC = n => (/^(United States|United Kingdom|Netherlands|Philippines|Czech Republic|United Arab Emirates|Bahamas|Gambia|Maldives|Dominican Republic)$/.test(n) ? 'the ' + n : n);
   const theName = n => (/^(Big Ben|Taipei 101|Burj Khalifa|Tokyo Skytree|Loch Ness|Lake |Manhattan|Sicily|Ireland|Iceland|Great Britain|Tasmania|Bali|Majorca|Corsica|Crete|Jamaica|Cyprus|Long Island|Sri Lanka|Taiwan)/.test(n) ? n : 'the ' + n);
   const where = { all: '', EU: ' in Europe', AS: ' in Asia', AF: ' in Africa', AM: ' in the Americas', OC: ' in Oceania' };
   const whereTest = { all: () => true, EU: e => e.reg.includes('EU'), AS: e => e.reg.includes('AS'), AF: e => e.reg.includes('AF'), AM: e => e.reg.includes('NA') || e.reg.includes('SA'), OC: e => e.reg.includes('OC') };
@@ -283,7 +305,7 @@
           const span = (o.scale || 25) >= 60 ? 100 : 10;
           const ok = o.redlines.filter(x => x % span === 0 && x - span >= (o.windowMin || -1e9));
           if (ok.length) {
-            const R = pick(r, ok), lo = R - span, inVerb = o.verb.replace(/before$/, 'in');
+            const R = pick(r, ok), lo = R - span, inVerb = o.verb === 'from before' ? 'from' : o.verb.replace(/before$/, 'in');
             const ord = c => c + (c % 100 >= 11 && c % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][c % 10] || 'th');
             const when = span === 10 ? `the ${lo}s` : `the ${ord(lo / 100 + 1)} century (${lo}–${lo + 99})`;
             return { R, elig: e => base(e) && e.v.some(x => x >= lo), vals: geoV, minUnder: 12, note: `Only ${lo} or later counts`,
@@ -637,13 +659,13 @@
           prompt: () => `Name a capital city less than {R} from ${hub.name}.` }; } },
     yearQ({ id: 'eujoin', ds: 'eu', group: 'world', fam: 'eu', title: 'EU Members', icon: 'globe', color: '#64b5f6', noun: 'European Union member', verb: 'that joined before', note: 'Year it joined the EU (the six founders count from 1957/58, as the EEC)', scale: 12, min: 6, known: 3, w: 1.1, windows: false,
       redlines: [1960, 1975, 1985, 1990, 2000, 2005, 2010, 2015],
-      anchors: () => yearAnchors2(1957).concat(anchorsFrom('eu', ['Spain', 'Denmark', 'Austria', 'Poland', 'Greece'], geoV, n => `${n} joined`)) }),
+      anchors: () => yearAnchors2(1957).concat(anchorsFrom('eu', ['Spain', 'Denmark', 'Austria', 'Poland', 'Greece'], geoV, n => `${theC(n)} joined`)) }),
     yearQ({ id: 'natojoin', ds: 'nato', group: 'world', fam: 'nato', title: 'NATO Members', icon: 'globe', color: '#64b5f6', noun: 'NATO member', verb: 'that joined before', note: 'Year it joined NATO (the 12 founders count from 1949)', scale: 12, min: 6, known: 3, w: 1, windows: false,
       redlines: [1950, 1955, 1960, 1985, 2000, 2005, 2010, 2020, 2024],
-      anchors: () => yearAnchors2(1949).concat(anchorsFrom('nato', ['Germany', 'Spain', 'Poland', 'Finland', 'Turkey'], geoV, n => `${n} joined`)) }),
+      anchors: () => yearAnchors2(1949).concat(anchorsFrom('nato', ['Germany', 'Spain', 'Poland', 'Finland', 'Turkey'], geoV, n => `${theC(n)} joined`)) }),
     yearQ({ id: 'wchost', ds: 'wchosts', group: 'world', fam: 'wch', title: 'World Cup Hosts', icon: 'flag', color: '#a5d6a7', noun: 'country', verb: 'that first hosted the men\'s FIFA World Cup before', verbFull: 'that first hosted the men\'s FIFA World Cup before', note: 'Year of its first men\'s World Cup as host (co-hosts count)', scale: 15, min: 5, known: 3, w: 0.9,
       redlines: [1955, 1965, 1975, 1985, 1995, 2005, 2015, 2025],
-      anchors: () => yearAnchors2(1930).concat(anchorsFrom('wchosts', ['Brazil', 'Germany', 'United States', 'Spain', 'Mexico'], geoV, n => `${n} first hosted`)) }),
+      anchors: () => yearAnchors2(1930).concat(anchorsFrom('wchosts', ['Brazil', 'Germany', 'United States', 'Spain', 'Mexico'], geoV, n => `${theC(n)} first hosted`)) }),
     numQ({ id: 'river2', ds: 'rivers1000', group: 'nature', fam: 'rivers', title: 'Long Rivers', icon: 'wave', color: '#4fc3f7', fmt: 'len', noun: 'river', how: 'shorter than {R}', howA: 'shorter than the {A} ({R})', qual: 'over 1,000 km long',
       note: 'Length of the whole river system; where sources differ, any listed length counts', better: 'Longer = closer', min: 15, known: 4, w: 1.4, letters: false,
       redlines: [1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000, 6000, 6500],
@@ -699,7 +721,7 @@
       anchors: () => yearAnchors2(1956).concat(anchorsFrom('eurovision', ['Waterloo', 'Ne partez pas sans moi', 'Hard Rock Hallelujah', 'Euphoria', 'Arcade'], geoV, n => `“${n}” won`)) }),
     yearQ({ id: 'escc', ds: 'esccountries', group: 'music', title: 'Eurovision Countries', icon: 'music', color: '#f48fb1', noun: 'country', verb: 'that first won Eurovision before', verbFull: 'that first won Eurovision before', note: 'Year of its first Eurovision win', scale: 15, min: 6, known: 3, w: 1,
       redlines: [1965, 1970, 1975, 1980, 1990, 2000, 2010, 2020],
-      anchors: () => yearAnchors2(1956).concat(anchorsFrom('esccountries', ['Sweden', 'Ireland', 'United Kingdom', 'Netherlands', 'Israel'], geoV, n => `${n} first won`)) }),
+      anchors: () => yearAnchors2(1956).concat(anchorsFrom('esccountries', ['Sweden', 'Ireland', 'United Kingdom', 'Netherlands', 'Israel'], geoV, n => `${theC(n)} first won`)) }),
     yearQ({ id: 'grammy', ds: 'grammy', group: 'music', title: 'Album of the Year', icon: 'disc', color: '#ffab91', noun: 'album', verb: 'that won the Grammy for Album of the Year before', verbFull: 'that won the Grammy for Album of the Year before', note: 'Year of the Grammy ceremony', scale: 12, min: 8, known: 4, w: 1,
       redlines: [1970, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020],
       anchors: () => yearAnchors2(1959).concat(anchorsFrom('grammy', ['Thriller', 'Rumours', '21', 'Fearless', 'The Joshua Tree'], geoV, n => `${n} won`)) }),
@@ -712,6 +734,203 @@
     yearQ({ id: 'bdo', ds: 'ballondor', group: 'sports', title: 'Ballon d\'Or', icon: 'trophy', color: '#ffd54f', noun: 'Ballon d\'Or winner', verb: 'who first won it before', verbFull: 'who first won it before', note: 'Year of their first Ballon d\'Or', scale: 10, min: 8, known: 4, w: 1,
       redlines: [1965, 1975, 1985, 1990, 1995, 2000, 2005, 2010, 2020],
       anchors: () => yearAnchors2(1956).concat(anchorsFrom('ballondor', ['Johan Cruyff', 'Michel Platini', 'Zinedine Zidane', 'Lionel Messi', 'Cristiano Ronaldo'], geoV, n => `${n} first won it`)) }),
+    /* ===== wave 3 (Dec 2026): many more themes, each from one complete Wikipedia list ===== */
+    // geography: countries & capitals
+    numQ({ id: 'lifeexp', ds: 'lifeexp', group: 'world', fam: 'c-life', title: 'Life Expectancy', icon: 'globe', color: '#80cbc4', fmt: 'yrs', noun: 'country', how: 'where life expectancy is under {R}', howA: 'where people live shorter lives than in {A} ({R})',
+      note: 'Life expectancy at birth, 2023 (UN figures, via Wikipedia)', better: 'Longer lives = closer', min: 8, known: 4, w: 1.4, regions: true, margin: () => 0.15,
+      redlines: [63, 68, 74, 75, 76, 77, 80, 81, 82, 83, 84],
+      anchors: () => anchorsFrom('lifeexp', ['Japan', 'Belgium', 'United States', 'France', 'China', 'India', 'Brazil', 'Russia', 'Germany', 'Mexico'], geoV, theC) }),
+    numQ({ id: 'gdppc', ds: 'gdppc', group: 'world', fam: 'c-gdp', title: 'Rich & Poor', icon: 'globe', color: '#c5e1a5', fmt: 'usd', noun: 'country', how: 'with a GDP per person below {R}', howA: 'that is poorer per person than {A} ({R})',
+      note: 'GDP per person in US dollars (IMF 2026 or World Bank 2025: either figure counts)', better: 'Richer = closer', min: 8, known: 4, w: 1.3, regions: true, margin: R => R * 0.02,
+      redlines: [1000, 2100, 3300, 4800, 6800, 10000, 15000, 18000, 25000, 30000, 38000, 50000, 54000, 88000, 110000],
+      anchors: () => anchorsFrom('gdppc', ['Belgium', 'United States', 'Germany', 'Japan', 'China', 'India', 'Brazil', 'Spain', 'Poland', 'Turkey'], geoV, theC) }),
+    numQ({ id: 'capelev', ds: 'capelev', group: 'world', fam: 'cap-elev', title: 'Capitals up High', icon: 'peak', color: '#b39ddb', fmt: 'm', noun: 'capital city', how: 'that lies lower than {R} above sea level', howA: 'that lies lower than {A} ({R})',
+      note: 'Elevation of the capital above sea level (Bolivia: both La Paz and Sucre count)', better: 'Higher = closer', min: 8, known: 4, w: 1.2, regions: true, margin: R => Math.max(5, R * 0.02),
+      redlines: [50, 100, 200, 300, 500, 750, 1000, 1250, 1500, 2000, 2300, 2500],
+      anchors: () => anchorsFrom('capelev', ['Madrid', 'Mexico City', 'Nairobi', 'Bogotá', 'Quito', 'Addis Ababa', 'Andorra la Vella', 'Kabul'], geoV) }),
+    // geography: places
+    yearQ({ id: 'metro', ds: 'metro', group: 'urban', fam: 'metro', title: 'Metro Cities', icon: 'city', color: '#90caf9', noun: 'city', verb: 'whose metro opened before', verbFull: 'whose metro opened before',
+      note: 'Year its first metro (subway / underground) line opened; for London 1863 and 1890 both count', scale: 25, min: 10, known: 4, w: 1.2,
+      redlines: [1910, 1925, 1950, 1960, 1970, 1980, 1990, 2000, 2010],
+      anchors: () => yearAnchors3(1863).concat(anchorsFrom('metro', ['Paris', 'Moscow', 'Madrid', 'Brussels', 'Rome', 'Amsterdam'], geoV, n => `${n} got its metro`)) }),
+    numQ({ id: 'deserts2', ds: 'deserts2', deps: ['countries'], group: 'nature', fam: 'deserts', title: 'Deserts', icon: 'map', color: '#ffcc80', fmt: 'area', noun: 'desert', how: 'smaller than {R}', howA: 'smaller than {A} ({R})', qual: 'over 50,000 km²',
+      note: 'Area (Wikipedia list of deserts by area; the polar deserts count)', better: 'Bigger = closer', min: 6, known: 3, w: 1, margin: R => R * 0.01,
+      redlines: [84000, 100000, 120000, 160000, 190000, 250000, 290000, 400000, 480000, 750000, 1000000, 1500000, 2500000, 10000000],
+      anchors: () => anchorsFrom('countries', ['France', 'Germany', 'Spain', 'Italy', 'United Kingdom', 'Egypt', 'Morocco'], cArea) }),
+    yearQ({ id: 'ecoc', ds: 'ecoc', group: 'urban', fam: 'ecoc', title: 'Capitals of Culture', icon: 'city', color: '#f48fb1', noun: 'European Capital of Culture', verb: 'from before', note: 'The year it was European Capital of Culture (any of its years counts)', scale: 10, min: 8, known: 4, w: 1, windows: false,
+      redlines: [1995, 2000, 2005, 2010, 2015, 2020, 2025],
+      anchors: () => yearAnchors3(1985).concat(anchorsFrom('ecoc', ['Antwerp', 'Brussels', 'Bruges', 'Liverpool', 'Istanbul', 'Porto', 'Marseille'], geoV, n => `${n} had its turn`)) }),
+    numQ({ id: 'stcap', ds: 'stcap', group: 'us', fam: 'stcap', title: 'State Capitals', icon: 'star', color: '#ff8a65', fmt: 'cpop', noun: 'US state capital', how: 'with fewer than {R} people', howA: 'smaller than {A} ({R})',
+      note: 'City population at the 2020 US census', better: 'Bigger = closer', min: 8, known: 4, w: 0.9, margin: R => R * 0.01,
+      redlines: [125000, 150000, 210000, 250000, 300000, 400000, 480000, 750000, 950000],
+      anchors: () => anchorsFrom('stcap', ['Boston', 'Denver', 'Sacramento', 'Atlanta', 'Austin', 'Nashville'], geoV) }),
+    yearQ({ id: 'natparks', ds: 'natparks', group: 'nature', fam: 'natparks', title: 'National Parks', icon: 'peak', color: '#a5d6a7', noun: 'US national park', verb: 'established before', note: 'Year it became a national park', scale: 20, min: 6, known: 4, w: 0.9, windows: false,
+      redlines: [1910, 1920, 1930, 1940, 1960, 1980, 2000],
+      anchors: () => yearAnchors3(1872).concat(anchorsFrom('natparks', ['Yellowstone', 'Yosemite', 'Grand Canyon', 'Zion'], geoV, n => `${n} became one`)) }),
+    numQ({ id: 'airports', ds: 'airports', group: 'urban', fam: 'airports', title: 'Busy Airports', icon: 'compass', color: '#b0bec5', fmt: 'mpax', noun: 'airport', how: 'with fewer than {R} a year', howA: 'quieter than {A} ({R})', qual: 'top 50 busiest',
+      note: 'Passengers in 2024 (Airports Council International, via Wikipedia)', better: 'Busier = closer', min: 8, known: 3, w: 1, margin: R => R * 0.003,
+      redlines: [65, 71, 75, 80, 83, 86, 90, 92],
+      anchors: () => anchorsFrom('airports', ['Heathrow Airport', 'Charles de Gaulle Airport', 'Amsterdam Airport Schiphol', 'Frankfurt Airport', 'Dubai International Airport'], geoV, n => n.replace(/ International Airport$/, ' Airport')) }),
+    // movies, TV & stage
+    yearQ({ id: 'actor', ds: 'actor', group: 'movies', fam: 'oscars', title: 'Best Actor', icon: 'film', color: '#ffd54f', noun: 'actor', verb: 'who first won the Best Actor Oscar before', verbFull: 'who first won the Best Actor Oscar before', note: 'Film year of their first Best Actor Oscar', scale: 15, min: 8, known: 4, w: 0.7,
+      redlines: [1950, 1960, 1970, 1980, 1990, 2000, 2005, 2010, 2015, 2020],
+      anchors: () => yearAnchors3(1930).concat(anchorsFrom('actor', ['Tom Hanks', 'Leonardo DiCaprio', 'Marlon Brando', 'Anthony Hopkins', 'Daniel Day-Lewis'], geoV, n => `${n}'s first win`)) }),
+    yearQ({ id: 'actress', ds: 'actress', group: 'movies', fam: 'oscars', title: 'Best Actress', icon: 'film', color: '#ffd54f', noun: 'actress', verb: 'who first won the Best Actress Oscar before', verbFull: 'who first won the Best Actress Oscar before', note: 'Film year of their first Best Actress Oscar', scale: 15, min: 8, known: 4, w: 0.7,
+      redlines: [1950, 1960, 1970, 1980, 1990, 2000, 2005, 2010, 2015, 2020],
+      anchors: () => yearAnchors3(1930).concat(anchorsFrom('actress', ['Meryl Streep', 'Julia Roberts', 'Audrey Hepburn', 'Nicole Kidman', 'Emma Stone'], geoV, n => `${n}'s first win`)) }),
+    numQ({ id: 'anim', ds: 'anim', group: 'movies', fam: 'anim', title: 'Animated Hits', icon: 'film', color: '#81d4fa', fmt: 'usdm', noun: 'animated movie', how: 'that made less than {R} worldwide', howA: 'that made less than {A} ({R})', qual: 'top 50 highest-grossing',
+      note: 'Worldwide box office (Wikipedia list of highest-grossing animated films)', better: 'More = closer', min: 8, known: 4, w: 1, letters: false, margin: R => R * 0.005,
+      redlines: [640, 650, 700, 710, 800, 900, 1000, 1100, 1200, 1300, 1500, 1600],
+      anchors: () => anchorsFrom('anim', ['Frozen', 'Toy Story 3', 'Shrek 2', 'Inside Out 2', 'Zootopia', 'Despicable Me 3'], geoV) }),
+    yearQ({ id: 'emmy', ds: 'emmy', group: 'tv', fam: 'emmy', title: 'Emmy Dramas', icon: 'film', color: '#ce93d8', noun: 'TV drama', verb: 'that won the Emmy for Outstanding Drama Series before', verbFull: 'that won the Emmy for Outstanding Drama Series before', note: 'Year of a win (any of its wins counts)', scale: 10, min: 6, known: 4, w: 1,
+      redlines: [1980, 1990, 2000, 2005, 2010, 2015, 2020],
+      anchors: () => yearAnchors3(1960).concat(anchorsFrom('emmy', ['The Sopranos', 'Breaking Bad', 'Game of Thrones', 'Mad Men', 'The West Wing'], e => [Math.min(...e.v)], n => `${n} first won`)) }),
+    numQ({ id: 'broadway2', ds: 'broadway2', group: 'tv', fam: 'broadway', title: 'Broadway', icon: 'star', color: '#f8bbd0', fmt: 'perf', noun: 'Broadway show', how: 'with fewer than {R}', howA: 'with fewer performances than {A} ({R})', qual: 'longest-running, 1,000+ performances',
+      note: 'Performances of its longest Broadway run', better: 'More = closer', min: 8, known: 4, w: 0.8, letters: false, margin: R => R * 0.005,
+      redlines: [1500, 2000, 2400, 3000, 4000, 5000, 6000, 7100, 8600, 11000],
+      anchors: () => anchorsFrom('broadway2', ['Cats', 'Les Misérables', 'Wicked', 'The Lion King', 'Hamilton', 'Mamma Mia!'], geoV) }),
+    // music
+    yearQ({ id: 'billboard', ds: 'billboard', group: 'music', fam: 'billboard', title: 'Song of the Year', icon: 'music', color: '#ffab91', noun: 'song', verb: "that was Billboard's No. 1 song of the year before", verbFull: "that was Billboard's No. 1 song of the year before", note: 'Billboard Year-End Hot 100 No. 1 (US)', scale: 10, min: 8, known: 4, w: 0.8,
+      redlines: [1970, 1980, 1990, 2000, 2005, 2010, 2015, 2020],
+      anchors: () => yearAnchors3(1950).concat(anchorsFrom('billboard', ['Uptown Funk', 'Old Town Road', 'Blinding Lights', 'Hey Jude', 'Macarena'], geoV, n => `“${n}” topped it`)) }),
+    numQ({ id: 'spotify', ds: 'spotify', group: 'music', fam: 'spotify', title: 'Spotify Hits', icon: 'music', color: '#69f0ae', fmt: 'bn', noun: 'song', how: 'with fewer than {R}', howA: 'streamed less than {A} ({R})', qual: 'top 100 most-streamed on Spotify',
+      note: 'Spotify streams (Wikipedia list of the most-streamed songs)', better: 'More = closer', min: 8, known: 4, w: 1, letters: false, margin: () => 0.01,
+      redlines: [3.57, 3.7, 4, 4.25, 4.5, 5],
+      anchors: () => anchorsFrom('spotify', ['Blinding Lights', 'Shape of You', 'Someone You Loved', 'Sunflower', 'As It Was'], geoV, n => `“${n}”`) }),
+    numQ({ id: 'albums2', ds: 'albums2', group: 'music', fam: 'albums2', title: 'Best-Selling Albums', icon: 'disc', color: '#ffcc80', fmt: 'mcop', noun: 'album', how: 'that sold fewer than {R}', howA: 'that sold fewer copies than {A} ({R})', qual: '20 million+ copies sold',
+      note: 'Claimed sales (Wikipedia list of best-selling albums; any listed figure counts)', better: 'More = closer', min: 8, known: 4, w: 1, letters: false, margin: () => 0,
+      redlines: [22, 25, 30, 35, 40, 45, 50],
+      anchors: () => anchorsFrom('albums2', ['Thriller', 'Back in Black', 'Bad', 'Rumours', 'Abbey Road'], geoV) }),
+    numQ({ id: 'tours', ds: 'tours', group: 'music', fam: 'tours', title: 'Mega Tours', icon: 'music', color: '#ea80fc', fmt: 'usdm', noun: 'artist', how: 'with a tour that grossed less than {R}', howA: 'with a tour that grossed less than {A} ({R})', qual: 'top 20 highest-grossing concert tours',
+      note: 'Box office of their tours in the top 20 (any of them counts)', better: 'More = closer', min: 5, known: 3, w: 0.6, letters: false, margin: R => R * 0.005,
+      redlines: [590, 600, 625, 650, 700, 750, 800, 900, 1000] }),
+    // football
+    numQ({ id: 'intgoals', ds: 'intgoals', group: 'football', fam: 'intgoals', title: 'International Goals', icon: 'trophy', color: '#a5d6a7', fmt: 'goals', noun: 'footballer', how: 'with fewer than {R} for his country', howA: 'with fewer international goals than {A} ({R})', qual: "men's, 50+ international goals",
+      note: "Men's international goals (Wikipedia list, players with 50 or more)", better: 'More = closer', min: 8, known: 4, w: 1, letters: false,
+      redlines: [55, 60, 65, 70, 75, 80, 90, 100, 110, 126],
+      anchors: () => anchorsFrom('intgoals', ['Pelé', 'Romelu Lukaku', 'Robert Lewandowski', 'Miroslav Klose', 'Harry Kane'], geoV) }),
+    numQ({ id: 'plgoals', ds: 'plgoals', group: 'football', fam: 'plgoals', title: 'Premier League Goals', icon: 'trophy', color: '#b39ddb', fmt: 'goals', noun: 'Premier League player', how: 'with fewer than {R} in the Premier League', howA: 'with fewer Premier League goals than {A} ({R})', qual: '100+ Premier League goals',
+      note: 'Premier League goals (since 1992)', better: 'More = closer', min: 6, known: 4, w: 0.9, letters: false,
+      redlines: [112, 120, 125, 130, 150, 160, 170, 180, 190, 200, 210],
+      anchors: () => anchorsFrom('plgoals', ['Thierry Henry', 'Wayne Rooney', 'Frank Lampard', 'Sergio Agüero', 'Alan Shearer'], geoV) }),
+    numQ({ id: 'wcgoals', ds: 'wcgoals', group: 'football', fam: 'wcgoals', title: 'World Cup Scorers', icon: 'trophy', color: '#ffe082', fmt: 'goals', noun: 'footballer', how: 'with fewer than {R} at World Cups', howA: 'with fewer World Cup goals than {A} ({R})', qual: "5+ goals at men's World Cups",
+      note: "Goals at men's FIFA World Cup finals tournaments", better: 'More = closer', min: 8, known: 4, w: 1, letters: false,
+      redlines: [6, 7, 8, 9, 10, 11, 13, 16],
+      anchors: () => anchorsFrom('wcgoals', ['Pelé', 'Diego Maradona', 'Ronaldo', 'Lionel Messi', 'Thomas Müller'], geoV) }),
+    numQ({ id: 'transfers', ds: 'transfers', group: 'football', fam: 'transfers', title: 'Record Transfers', icon: 'trophy', color: '#80deea', fmt: 'eurm', noun: 'footballer', how: 'whose transfer fee was under {R}', howA: 'who cost less than {A} ({R})', qual: 'top 50 most expensive transfers ever',
+      note: 'Transfer fee in euros (any of his transfers in the top 50 counts)', better: 'Pricier = closer', min: 6, known: 4, w: 1, letters: false, margin: () => 0.5,
+      redlines: [83, 86, 89, 96, 101, 104, 110, 114, 119, 124, 130, 140, 143] }),
+    numQ({ id: 'engch', ds: 'engch', group: 'football', fam: 'engch', title: 'English Champions', icon: 'trophy', color: '#ef9a9a', fmt: 'titles', noun: 'club', how: 'with fewer than {R} in the English top flight', howA: 'with fewer league titles than {A} ({R})', qual: 'has won the English top division',
+      note: 'English top-flight titles since 1888 (old First Division and Premier League)', better: 'More = closer', min: 4, known: 3, w: 0.6, letters: false,
+      redlines: [5, 6, 7, 8, 9, 10, 14, 15, 20] }),
+    numQ({ id: 'stadiums2', ds: 'stadiums2', group: 'football', fam: 'stadiums', title: 'Big Stadiums', icon: 'tower', color: '#c5e1a5', fmt: 'seats', noun: 'stadium in Europe', how: 'with fewer than {R}', howA: 'smaller than {A} ({R})', qual: '30,000+ seats',
+      note: 'Capacity (Wikipedia list of European stadiums by capacity)', better: 'Bigger = closer', min: 10, known: 4, w: 1, letters: false, margin: R => R * 0.003,
+      redlines: [37000, 39000, 41000, 44000, 46000, 49000, 57000, 60000, 65000, 77000, 80000, 86000],
+      anchors: () => anchorsFrom('stadiums2', ['Wembley Stadium', 'Santiago Bernabéu', 'San Siro', 'Allianz Arena', 'Anfield', 'Old Trafford'], geoV) }),
+    numQ({ id: 'wcapps', ds: 'wcapps', group: 'football', fam: 'wcapps', title: 'World Cup Regulars', icon: 'flag', color: '#ffcc80', fmt: 'wcs', noun: 'national team', how: 'that has played at fewer than {R}', howA: 'with fewer World Cups than {A} ({R})', qual: "men's, at least one World Cup",
+      note: "Men's World Cups played, up to and including 2026", better: 'More = closer', min: 6, known: 4, w: 1, letters: false,
+      redlines: [2, 3, 4, 5, 6, 8, 10, 12, 15, 18, 20],
+      anchors: () => anchorsFrom('wcapps', ['Belgium', 'Netherlands', 'France', 'Spain', 'England'], geoV, theC) }),
+    // other sports
+    numQ({ id: 'tennis', ds: 'tennis', group: 'sports', fam: 'tennis', title: 'Grand Slam Champions', icon: 'trophy', color: '#dce775', fmt: 'titles', noun: 'tennis player', how: 'with fewer than {R} in Grand Slam singles', howA: 'with fewer Grand Slam titles than {A} ({R})', qual: '4+ Grand Slam singles titles',
+      note: "Men's and women's Grand Slam singles titles, all eras", better: 'More = closer', min: 6, known: 4, w: 1.1, letters: false,
+      redlines: [5, 6, 7, 8, 10, 12, 15, 19, 21, 23],
+      anchors: () => anchorsFrom('tennis', ['Roger Federer', 'Serena Williams', 'Pete Sampras', 'Björn Borg', 'Steffi Graf'], geoV) }),
+    numQ({ id: 'golf', ds: 'golf', group: 'sports', fam: 'golf', title: 'Major Winners', icon: 'flag', color: '#a5d6a7', fmt: 'titles', noun: 'golfer', how: "with fewer than {R} in men's majors", howA: 'with fewer majors than {A} ({R})', qual: 'won at least one major',
+      note: "Men's major championships: Masters, US Open, The Open, PGA Championship", better: 'More = closer', min: 8, known: 4, w: 0.6, letters: false,
+      redlines: [2, 3, 4, 5, 6, 7, 9, 11, 15] }),
+    yearQ({ id: 'masters', ds: 'masters', group: 'sports', fam: 'golf', title: 'The Masters', icon: 'flag', color: '#a5d6a7', noun: 'golfer', verb: 'who first won the Masters before', verbFull: 'who first won the Masters before', note: 'Year of their first Masters win', scale: 12, min: 6, known: 4, w: 0.5,
+      redlines: [1960, 1970, 1980, 1990, 2000, 2010, 2015, 2020],
+      anchors: () => yearAnchors3(1934).concat(anchorsFrom('masters', ['Tiger Woods', 'Jack Nicklaus', 'Seve Ballesteros', 'Arnold Palmer'], geoV, n => `${n}'s first win`)) }),
+    yearQ({ id: 'tdf', ds: 'tour', group: 'sports', fam: 'tdf', title: 'Tour de France', icon: 'flag', color: '#fff176', noun: 'cyclist', verb: 'who first won the Tour de France before', verbFull: 'who first won the Tour de France before', note: 'Year of their first overall Tour de France win (stripped titles do not count)', scale: 12, min: 6, known: 4, w: 1,
+      redlines: [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020],
+      anchors: () => yearAnchors3(1903).concat(anchorsFrom('tour', ['Eddy Merckx', 'Bernard Hinault', 'Miguel Induráin', 'Tadej Pogačar', 'Chris Froome'], geoV, n => `${n}'s first win`)) }),
+    numQ({ id: 'olympgold', ds: 'olympgold', group: 'sports', fam: 'olympgold', title: 'Olympic Gold', icon: 'trophy', color: '#ffd54f', fmt: 'golds', noun: 'country', how: 'that has won fewer than {R} at the Summer Olympics', howA: 'with fewer Summer golds than {A} ({R})',
+      note: "All-time Summer Olympic golds (Wikipedia all-time medal table; old teams like the Soviet Union are listed on their own)", better: 'More = closer', min: 8, known: 4, w: 1.1, regions: true, letters: false,
+      redlines: [5, 10, 20, 30, 50, 75, 100, 150, 200, 300],
+      anchors: () => anchorsFrom('olympgold', ['Belgium', 'Netherlands', 'Spain', 'Jamaica', 'Kenya', 'Australia'], geoV, theC) }),
+    // games
+    numQ({ id: 'franch', ds: 'franch', group: 'games', fam: 'franch', title: 'Game Series', icon: 'game', color: '#b39ddb', fmt: 'msold', noun: 'video game series', how: 'with fewer than {R} copies sold', howA: 'that sold fewer copies than {A} ({R})', qual: '50 million+ sold',
+      note: 'Copies sold across the whole series (Wikipedia list of best-selling video game franchises)', better: 'More = closer', min: 8, known: 4, w: 1, letters: false, margin: R => R * 0.005,
+      redlines: [67, 71, 85, 95, 110, 125, 130, 160, 170, 190, 240, 300, 350, 450, 490],
+      anchors: () => anchorsFrom('franch', ['Minecraft', 'The Sims', 'The Legend of Zelda', 'Tetris', 'Call of Duty'], geoV) }),
+    numQ({ id: 'pokemon', ds: 'pokemon', group: 'games', fam: 'pokemon', title: 'Pokédex', icon: 'game', color: '#ffee58', fmt: 'dex', noun: 'Pokémon', how: 'with a Pokédex number below {R}', howA: 'that comes before {A} in the Pokédex ({R})', qual: 'one of the original 151',
+      note: 'National Pokédex number', better: 'Higher = closer', min: 6, known: 4, w: 0.8, letters: false,
+      redlines: [10, 20, 30, 40, 50, 60, 75, 100, 130, 150],
+      anchors: () => anchorsFrom('pokemon', ['Pikachu', 'Charizard', 'Mewtwo', 'Snorlax', 'Eevee', 'Gengar'], geoV) }),
+    // books
+    numQ({ id: 'books', ds: 'books', group: 'books', fam: 'bestsellers', title: 'Best-Selling Books', icon: 'book', color: '#bcaaa4', fmt: 'mcop', noun: 'book', how: 'that sold fewer than {R}', howA: 'that sold fewer copies than {A} ({R})', qual: 'single volume, 20 million+ copies',
+      note: 'Approximate sales (Wikipedia list of best-selling books)', better: 'More = closer', min: 8, known: 4, w: 1, letters: false,
+      redlines: [25, 30, 40, 50, 60, 80, 100, 120, 150, 200],
+      anchors: () => anchorsFrom('books', ["Harry Potter and the Philosopher's Stone", 'The Hobbit', 'The Da Vinci Code', 'The Little Prince', 'The Alchemist'], geoV) }),
+    numQ({ id: 'series', ds: 'series', group: 'books', fam: 'bestsellers', title: 'Book Series', icon: 'book', color: '#bcaaa4', fmt: 'mcop', noun: 'book series', how: 'that sold fewer than {R}', howA: 'that sold fewer copies than {A} ({R})', qual: '50 million+ copies',
+      note: 'Approximate sales of the whole series (Wikipedia list of best-selling books)', better: 'More = closer', min: 8, known: 4, w: 0.9, letters: false,
+      redlines: [75, 100, 125, 150, 200, 250, 300, 400],
+      anchors: () => anchorsFrom('series', ['Harry Potter', 'Goosebumps', 'Diary of a Wimpy Kid', 'The Hunger Games', 'Twilight'], geoV) }),
+    numQ({ id: 'authors', ds: 'authors', group: 'books', fam: 'authors', title: 'Best-Selling Authors', icon: 'book', color: '#d7ccc8', fmt: 'mcop', noun: 'fiction author', how: 'with fewer than {R} sold', howA: 'who sold fewer books than {A} ({R})', qual: 'best-selling, 40 million+ copies',
+      note: 'Estimated sales (Wikipedia list of best-selling fiction authors; the low and the high estimate both count)', better: 'More = closer', min: 8, known: 4, w: 1, letters: false,
+      redlines: [101, 150, 200, 300, 400, 500, 750, 1000, 2000],
+      anchors: () => anchorsFrom('authors', ['Stephen King', 'J. K. Rowling', 'Dan Brown', 'Roald Dahl', 'Agatha Christie'], e => [Math.min(...e.v)]) }),
+    yearQ({ id: 'nobellit', ds: 'nobellit', group: 'books', fam: 'nobel', title: 'Nobel Literature', icon: 'book', color: '#ffe0b2', noun: 'writer', verb: 'who won the Nobel Prize in Literature before', verbFull: 'who won the Nobel Prize in Literature before', note: 'Year of their Nobel Prize in Literature', scale: 15, min: 8, known: 4, w: 0.8,
+      redlines: [1930, 1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020],
+      anchors: () => yearAnchors3(1901).concat(anchorsFrom('nobellit', ['Ernest Hemingway', 'Albert Camus', 'Bob Dylan', 'Gabriel García Márquez'], geoV, n => `${n} won`)) }),
+    // history & science
+    yearQ({ id: 'peace', ds: 'peace', group: 'history', fam: 'nobel', title: 'Nobel Peace Prize', icon: 'seal', color: '#b2dfdb', noun: 'Nobel Peace Prize winner', verb: 'who won it before', verbFull: 'who won it before', qual: 'person or organisation', note: 'Year of the Peace Prize (any of its wins counts)', scale: 15, min: 8, known: 4, w: 1,
+      redlines: [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020],
+      anchors: () => yearAnchors3(1901).concat(anchorsFrom('peace', ['Nelson Mandela', 'Barack Obama', 'Malala Yousafzai', 'Martin Luther King Jr.', 'Mother Teresa'], e => [Math.min(...e.v)], n => `${n} won it`)) }),
+    numQ({ id: 'nobelc', ds: 'nobelc', group: 'history', fam: 'nobel', title: 'Nobel Countries', icon: 'seal', color: '#b2dfdb', fmt: 'laur', noun: 'country', how: 'with fewer than {R}', howA: 'with fewer Nobel laureates than {A} ({R})', qual: 'at least one Nobel laureate',
+      note: 'Nobel laureates per country (Wikipedia list; dual nationals count for both)', better: 'More = closer', min: 8, known: 4, w: 0.8, regions: true, letters: false,
+      redlines: [3, 5, 10, 15, 20, 30, 50, 80, 120, 143],
+      anchors: () => anchorsFrom('nobelc', ['Belgium', 'Netherlands', 'Italy', 'Japan', 'Sweden', 'Germany'], geoV, theC) }),
+    yearQ({ id: 'ukpm', ds: 'ukpm', group: 'history', fam: 'ukpm', title: 'Prime Ministers', icon: 'seal', color: '#90caf9', noun: 'British prime minister', verb: 'who first took office before', verbFull: 'who first took office before', note: 'Year they first became prime minister', scale: 20, min: 6, known: 4, w: 0.9,
+      redlines: [1900, 1940, 1950, 1970, 1980, 1990, 2000, 2010, 2020],
+      anchors: () => yearAnchors3(1721).concat(anchorsFrom('ukpm', ['Winston Churchill', 'Margaret Thatcher', 'Tony Blair'], geoV, n => `${n} took office`)) }),
+    numQ({ id: 'presh', ds: 'presh', group: 'history', fam: 'presidents', title: 'Presidents\' Height', icon: 'seal', color: '#6c9cff', fmt: 'cm', noun: 'US president', how: 'shorter than {R}', howA: 'shorter than {A} ({R})',
+      note: 'Height in centimetres (Wikipedia list of US presidents by height)', better: 'Taller = closer', min: 6, known: 4, w: 0.7, letters: false, margin: () => 0.5,
+      redlines: [181, 184, 186, 190],
+      anchors: () => anchorsFrom('presh', ['Abraham Lincoln', 'Barack Obama', 'Donald Trump', 'John F. Kennedy'], geoV) }),
+    numQ({ id: 'elemz', ds: 'elemz', group: 'science', fam: 'elements', title: 'Periodic Table', icon: 'flask', color: '#80deea', fmt: 'z', noun: 'chemical element', how: 'with an atomic number below {R}', howA: 'that comes before {A} in the periodic table ({R})',
+      note: 'Atomic number (number of protons)', better: 'Higher = closer', min: 6, known: 4, w: 1, letters: false,
+      redlines: [10, 15, 20, 26, 30, 40, 50, 60, 80, 92],
+      anchors: () => anchorsFrom('elemz', ['Iron', 'Gold', 'Silver', 'Uranium', 'Oxygen', 'Lead', 'Copper'], geoV) }),
+    numQ({ id: 'elemdens', ds: 'elemdens', group: 'science', fam: 'elements', title: 'Heavy Metal', icon: 'flask', color: '#80deea', fmt: 'gcm', noun: 'chemical element', how: 'with a density below {R}', howA: 'that is less dense than {A} ({R})',
+      note: 'Density near room temperature (gases at 0 °C)', better: 'Denser = closer', min: 8, known: 4, w: 0.7, letters: false, margin: R => R * 0.01,
+      redlines: [1, 2, 2.8, 5, 8, 9.5, 13, 14.5, 18],
+      anchors: () => anchorsFrom('elemdens', ['Iron', 'Gold', 'Lead', 'Aluminium', 'Copper', 'Silver'], geoV) }),
+    numQ({ id: 'planets', ds: 'planets', group: 'science', fam: 'planets', title: 'Planets', icon: 'globe', color: '#ffab91', fmt: 'km', noun: 'planet', how: 'with a diameter under {R}', howA: 'smaller than {A} ({R})',
+      note: 'Mean diameter (NASA)', better: 'Bigger = closer', min: 2, known: 2, w: 0.5, letters: false, margin: R => R * 0.01,
+      redlines: [7000, 10000, 13000, 50000, 55000, 100000] }),
+    // internet, business & culture
+    numQ({ id: 'insta', ds: 'insta', group: 'internet', fam: 'insta', title: 'Instagram', icon: 'star', color: '#f48fb1', fmt: 'mfol', noun: 'Instagram account', how: 'with fewer than {R}', howA: 'with fewer followers than {A} ({R})', qual: 'top 50 most-followed',
+      note: 'Followers (Wikipedia list of the most-followed Instagram accounts)', better: 'More = closer', min: 8, known: 4, w: 1, letters: false, margin: R => R * 0.005,
+      redlines: [125, 150, 175, 200, 250, 300, 350, 400, 500, 650] }),
+    numQ({ id: 'ytch', ds: 'ytch', group: 'internet', fam: 'ytch', title: 'YouTube Channels', icon: 'star', color: '#ef5350', fmt: 'msub', noun: 'YouTube channel', how: 'with fewer than {R}', howA: 'with fewer subscribers than {A} ({R})', qual: 'top 100 most-subscribed',
+      note: 'Subscribers (Wikipedia list of the most-subscribed YouTube channels)', better: 'More = closer', min: 8, known: 4, w: 0.9, letters: false, margin: R => R * 0.005,
+      redlines: [58, 65, 70, 79, 90, 95, 110, 125, 150, 200, 300] }),
+    numQ({ id: 'ytvid', ds: 'ytvid', group: 'internet', fam: 'ytvid', title: 'YouTube Videos', icon: 'star', color: '#ef5350', fmt: 'bnv', noun: 'YouTube video', how: 'with fewer than {R}', howA: 'with fewer views than {A} ({R})', qual: 'top 30 most-viewed',
+      note: 'Views (Wikipedia list of the most-viewed YouTube videos)', better: 'More = closer', min: 5, known: 3, w: 0.8, letters: false, margin: () => 0.02,
+      redlines: [4.25, 4.5, 5, 5.2, 5.8, 6, 6.5, 7, 8.4, 9] }),
+    numQ({ id: 'social', ds: 'social', group: 'internet', fam: 'social', title: 'Social Apps', icon: 'star', color: '#4fc3f7', fmt: 'musr', noun: 'social or messaging app', how: 'with fewer than {R} a month', howA: 'with fewer users than {A} ({R})', qual: '100 million+ monthly users',
+      note: 'Monthly active users (Wikipedia list of social platforms)', better: 'More = closer', min: 6, known: 4, w: 1, letters: false, margin: R => R * 0.005,
+      redlines: [280, 380, 480, 600, 670, 800, 950, 1250, 1500, 1900, 2600, 2900] }),
+    numQ({ id: 'companies2', ds: 'companies2', group: 'business', fam: 'companies2', title: 'Giant Companies', icon: 'tower', color: '#b0bec5', fmt: 'usdbn', noun: 'company', how: 'with less than {R} in yearly revenue', howA: 'with less revenue than {A} ({R})', qual: 'top 50 by revenue',
+      note: 'Yearly revenue in US dollars (Fortune Global 500, via Wikipedia)', better: 'More = closer', min: 8, known: 4, w: 1, letters: false, margin: R => R * 0.005,
+      redlines: [190, 200, 225, 250, 270, 300, 350, 400, 430, 500, 600, 700],
+      anchors: () => anchorsFrom('companies2', ['Apple', 'Volkswagen Group', 'Toyota', 'Microsoft', 'Shell'], geoV) }),
+    numQ({ id: 'fastfood', ds: 'fastfood', group: 'business', fam: 'fastfood', title: 'Fast Food', icon: 'star', color: '#ffb74d', fmt: 'locs', noun: 'fast-food or coffee chain', how: 'with fewer than {R}', howA: 'with fewer locations than {A} ({R})', qual: '500+ locations',
+      note: 'Number of locations worldwide (Wikipedia list of the largest fast food chains)', better: 'More = closer', min: 10, known: 4, w: 1.1, letters: false, margin: R => R * 0.005,
+      redlines: [750, 950, 1430, 1900, 3000, 4200, 5000, 7100, 9500, 15000, 19000, 25000, 30000, 40000, 45000],
+      anchors: () => anchorsFrom('fastfood', ["McDonald's", 'Starbucks', 'Burger King', 'KFC', 'Subway'], geoV) }),
+    numQ({ id: 'museums', ds: 'museums', group: 'culture', fam: 'museums', title: 'Museums', icon: 'star', color: '#ce93d8', fmt: 'mvis', noun: 'museum', how: 'with fewer than {R} a year', howA: 'with fewer visitors than {A} ({R})', qual: 'top 100 most-visited',
+      note: 'Visitors per year (Wikipedia list of the most-visited museums)', better: 'More = closer', min: 10, known: 4, w: 1, letters: false, margin: R => R * 0.005,
+      redlines: [1.25, 1.5, 1.75, 1.9, 2.8, 3, 3.3, 4, 5, 5.7, 6.6],
+      anchors: () => anchorsFrom('museums', ['Louvre', 'British Museum', 'Rijksmuseum', 'Van Gogh Museum', 'Vatican Museums'], geoV, theName) }),
+    numQ({ id: 'themeparks', ds: 'themeparks', group: 'culture', fam: 'themeparks', title: 'Theme Parks', icon: 'star', color: '#ffab91', fmt: 'mvis', noun: 'theme park', how: 'with fewer than {R} a year', howA: 'with fewer visitors than {A} ({R})', qual: 'top 25 most-visited',
+      note: 'Visitors in 2024 (TEA / AECOM report, via Wikipedia)', better: 'More = closer', min: 5, known: 3, w: 0.8, letters: false, margin: R => R * 0.005,
+      redlines: [6.5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17] }),
+    numQ({ id: 'langs', ds: 'langs', group: 'culture', fam: 'langs', title: 'Languages', icon: 'globe', color: '#9fa8da', fmt: 'mspk', noun: 'language', how: 'with fewer than {R}', howA: 'with fewer speakers than {A} ({R})', qual: '50 million+ speakers',
+      note: 'Total speakers, native plus second language (Ethnologue, via Wikipedia)', better: 'More = closer', min: 6, known: 4, w: 1, letters: false, margin: R => R * 0.01,
+      redlines: [63, 75, 85, 100, 130, 150, 175, 200, 250, 300, 400, 600, 1000, 1150] }),
   ];
   // (flipped laps, where going UNDER the line blew the engine, were taken out: every lap now works the same way)
   // minimum number of valid answers per question type (big lists need plenty; country-sized lists are small by nature)
@@ -723,10 +942,16 @@
   // Daily #1-#3, which were already played, keep exactly their laps.
   const LIVE = new Set(['pop', 'area', 'dens', 'dist', 'popLetter', 'spop', 'syear', 'poff', 'melt', 'hostcity', 'console', 'artist', 'gamesale',
     'highpt', 'cappop', 'caplat', 'capdist', 'eujoin', 'natojoin', 'wchost', 'river2', 'lake2', 'island2', 'tall2',
-    'bestpic', 'gross', 'grossyear', 'pixar', 'disney', 'bond', 'mcu', 'esc', 'escc', 'grammy', 'f1', 'clwin', 'bdo', 'pixarbox', 'bondbox', 'page']);
+    'bestpic', 'gross', 'grossyear', 'pixar', 'disney', 'bond', 'mcu', 'esc', 'escc', 'grammy', 'f1', 'clwin', 'bdo', 'pixarbox', 'bondbox', 'page',
+    'lifeexp', 'gdppc', 'capelev', 'metro', 'deserts2', 'ecoc', 'stcap', 'natparks', 'airports', 'actor', 'actress', 'anim', 'emmy', 'broadway2', 'billboard', 'spotify', 'albums2', 'tours',
+    'intgoals', 'plgoals', 'wcgoals', 'transfers', 'engch', 'stadiums2', 'wcapps', 'tennis', 'golf', 'masters', 'tdf', 'olympgold', 'franch', 'pokemon', 'books', 'series', 'authors', 'nobellit',
+    'peace', 'nobelc', 'ukpm', 'presh', 'elemz', 'elemdens', 'planets', 'insta', 'ytch', 'ytvid', 'social', 'companies2', 'fastfood', 'museums', 'themeparks', 'langs']);
   T.forEach(t => { if (!LIVE.has(t.id)) t.retired = true; });
   Object.assign(T.find(t => t.id === 'pop'), { fam: 'c-pop' }); Object.assign(T.find(t => t.id === 'area'), { fam: 'c-area' });
   Object.assign(T.find(t => t.id === 'dens'), { fam: 'c-dens' }); Object.assign(T.find(t => t.id === 'dist'), { fam: 'dist' }); Object.assign(T.find(t => t.id === 'poff'), { fam: 'presidents' }); Object.assign(T.find(t => t.id === 'popLetter'), { fam: 'c-letter' });
+  // the Oscars share one rest period; a few themes that came up a lot are made rarer
+  Object.assign(T.find(t => t.id === 'bestpic'), { fam: 'oscars' });
+  [['pop', 1.6], ['area', 1.3], ['lifeexp', 1.1], ['bondbox', 0.4], ['pixarbox', 0.5], ['bond', 0.6], ['console', 0.6], ['f1', 0.7], ['gamesale', 0.8], ['grossyear', 0.7]].forEach(([id, w]) => { T.find(t => t.id === id).w = w; });
   const TPL = Object.fromEntries(T.map(t => [t.id, t]));
 
   /* ---------- rounds ---------- */
@@ -739,12 +964,12 @@
   // 'well known' = in the top 40% of its list by how many Wikipedia languages cover it
   const FAME = {};
   function fameCut(ds) { if (FAME[ds] == null) { const s = ents(ds).map(e => e.sl || 0).sort((a, b) => b - a); FAME[ds] = s.length ? s[Math.floor(s.length * 0.4)] : 0; } return FAME[ds]; }
-  function genRound(tid, r, slot, avoid) {
+  function genRound(tid, r, slot, avoid, anchorOk) {
     const tpl = TPL[tid], E = ents(tpl.ds);
     for (let t = 0; t < 150; t++) {
       const cfg = tpl.config(r);
       let R, anchor = null;
-      const as = cfg.anchors ? cfg.anchors() : [];
+      const as = (cfg.anchors ? cfg.anchors() : []).filter(a => !anchorOk || anchorOk(a));
       if (cfg.R != null) R = cfg.R; // the twist fixed its own line
       else if (slot != null && t < 4) {
         const cands = tpl.redlines.map(v => ({ v, plain: true })).concat(as), pr = rng('perm-' + tid), ord = cands.map((_, i) => i);
@@ -832,8 +1057,8 @@
   function dayDate(n) { const d = new Date(EPOCH[0], EPOCH[1], EPOCH[2]); d.setDate(d.getDate() + n - 1); return d; }
   const needs = t => [...new Set(['countries', t.ds, ...(t.deps || [])])];
   // geography vs everything else: each daily has 2 geography laps and 3 from other themes
-  const COUNTRYQ = new Set(['pop', 'area', 'dens', 'dist', 'popLetter', 'highpt', 'cappop', 'caplat', 'capdist', 'eujoin', 'natojoin', 'wchost']);
-  const GEO = new Set(['highpt', 'cappop', 'caplat', 'capdist', 'eujoin', 'natojoin', 'wchost', 'river2', 'lake2', 'island2', 'tall2', 'syear', 'pop', 'area', 'dist', 'peak', 'lake', 'river', 'island', 'tower', 'citypop', 'citylat', 'citydist', 'spop', 'volcano', 'waterfall', 'desert', 'bridge', 'popMore', 'cityMore', 'peakMore', 'riverMore', 'dens', 'popLetter', 'cityLetter', 'volcanoFlip', 'bridgeFlip', 'waterfallFlip']);
+  const COUNTRYQ = new Set(['pop', 'area', 'dens', 'dist', 'popLetter', 'highpt', 'cappop', 'caplat', 'capdist', 'eujoin', 'natojoin', 'wchost', 'lifeexp', 'gdppc', 'capelev']);
+  const GEO = new Set(['lifeexp', 'gdppc', 'capelev', 'metro', 'deserts2', 'ecoc', 'stcap', 'natparks', 'airports', 'highpt', 'cappop', 'caplat', 'capdist', 'eujoin', 'natojoin', 'wchost', 'river2', 'lake2', 'island2', 'tall2', 'syear', 'pop', 'area', 'dist', 'peak', 'lake', 'river', 'island', 'tower', 'citypop', 'citylat', 'citydist', 'spop', 'volcano', 'waterfall', 'desert', 'bridge', 'popMore', 'cityMore', 'peakMore', 'riverMore', 'dens', 'popLetter', 'cityLetter', 'volcanoFlip', 'bridgeFlip', 'waterfallFlip']);
   // Days are chosen in order from Daily #1, so each day can avoid what the previous days just had:
   // a question type from the last 3 days is much less likely, and so is a theme (group) from yesterday.
   const dayMemo = [];
@@ -851,22 +1076,24 @@
   function pickDay(n) {
     if (PINNED[n]) return PINNED[n].map(id => TPL[id]);
     const r = rng('redline5-daily-' + n);
-    const recent = new Map(), yGroups = new Set(), dsAge = new Map(), yShapes = {};
-    for (let k = 1; k <= 9; k++) { const p = dayMemo[n - 1 - k]; if (!p) continue;
-      p.forEach(t => { const f = famOf(t); if (!dsAge.has(f)) dsAge.set(f, k); if (!recent.has(t.id)) recent.set(t.id, k); });
-      if (k === 1) p.forEach(t => { yGroups.add(t.group); yShapes[shapeOf(t)] = (yShapes[shapeOf(t)] || 0) + 1; }); }
+    const recent = new Map(), yGroups = new Set(), y2Groups = new Set(), dsAge = new Map(), yShapes = {};
+    for (let k = 1; k <= 60; k++) { const p = dayMemo[n - 1 - k]; if (!p) continue;
+      p.forEach(t => { const f = famOf(t); if (k <= 21 && !dsAge.has(f)) dsAge.set(f, k); if (!recent.has(t.id)) recent.set(t.id, k); });
+      if (k === 1) p.forEach(t => { yGroups.add(t.group); yShapes[shapeOf(t)] = (yShapes[shapeOf(t)] || 0) + 1; });
+      if (k === 2) p.forEach(t => y2Groups.add(t.group)); }
     // the same kind of thing (same answer list, or a close cousin like volcanoes/mountains) needs a few days' rest: 4 days for geography, 5 for the rest
-    const rested = t => { const a = dsAge.get(famOf(t)); return a === undefined || a > (GEO.has(t.id) ? 3 : 5); };
+    // with ~100 question types there is room for long rests: a theme comes back after a week (geography) or three weeks (everything else)
+    const rested = t => { const a = dsAge.get(famOf(t)); return a === undefined || a > (GEO.has(t.id) ? 6 : 20); };
     const chosen = [], groups = {};
     // and the same SHAPE of question ("before 1990", "fewer than X") shouldn't fill the day
-    const shapeW = t => { const sh = shapeOf(t), c = chosen.filter(x => shapeOf(x) === sh).length; return (sh === 'flip' ? [1, 0.4, 0.1] : [1, 0.45, 0.12, 0.03])[Math.min(c, 3)] * (yShapes[sh] >= 3 ? 0.7 : 1); };
-    const weight = t => t.w * (recent.has(t.id) ? Math.min(1, 0.06 + (recent.get(t.id) - 1) * 0.12) : 1) * (yGroups.has(t.group) ? 0.6 : 1) * shapeW(t);
+    const shapeW = t => { const sh = shapeOf(t), c = chosen.filter(x => shapeOf(x) === sh).length; return (sh === 'flip' ? [1, 0.4, 0.1] : sh === 'less' ? [1, 0.9, 0.75, 0.5, 0.05] : [1, 0.45, 0.12, 0.03])[Math.min(c, sh === 'less' ? 4 : 3)] * (yShapes[sh] >= 3 ? 0.7 : 1); };
+    const weight = t => (COUNTRYQ.has(t.id) && chosen.some(c => COUNTRYQ.has(c.id)) ? 0.35 : 1) * t.w * (recent.has(t.id) ? Math.min(1, 0.06 + (recent.get(t.id) - 1) * 0.02) : 1) * (yGroups.has(t.group) ? 0.25 : y2Groups.has(t.group) ? 0.6 : 1) * shapeW(t);
     const take = (geo, k, only) => { for (let j = 0; j < k; j++) {
       let base = T.filter(t => !t.retired && GEO.has(t.id) === geo && (!only || only.has(t.id)) && !chosen.includes(t) && (geo || !groups[t.group]) && !chosen.some(c => famOf(c) === famOf(t)));
       const age = t => (dsAge.has(famOf(t)) ? dsAge.get(famOf(t)) : 99);
       const oldest = base.length ? Math.max(...base.map(age)) : 0;
       let pool = base.filter(rested).length ? base.filter(rested) : base.filter(t => age(t) === oldest); // the rest period comes first; if nothing is rested, use what rested longest
-      const shapeOk = t => chosen.filter(x => shapeOf(x) === shapeOf(t)).length < 2;
+      const shapeOk = t => chosen.filter(x => shapeOf(x) === shapeOf(t)).length < (shapeOf(t) === 'less' ? 4 : 2); // at most 2 'before year' laps
       const capped = pool.filter(shapeOk);
       if (capped.length) pool = capped; // then: never 3 laps of the same shape...
       else { // a third lap of the same shape only if nothing else has rested at least 4 days; a fourth never
@@ -881,6 +1108,9 @@
   // how many times this question type already ran in the daily race (from day 4, when the rotating limits started)
   function slotOf(n, t) { let k = 0; for (let d = 4; d < n; d++) if (dailyTemplates(d).chosen.includes(t)) k++; return k; }
   const roundMemo = new Map();
+  let CNAMES = null;
+  const hstr = t => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+  const EARLY_EV = new Set(['the Berlin Wall fell', 'the first Moon landing', 'World War I began']); // reference events already used in Daily #1-#3
   function dayRound(n, i, depth = 7) {
     const key = n + ':' + i + ':' + depth; if (roundMemo.has(key)) return roundMemo.get(key);
     const t = dailyTemplates(n).chosen[i];
@@ -893,7 +1123,15 @@
         if (used.size) avoid = R => used.has(R);
       }
     }
-    const round = genRound(t.id, rng(`d3-${n}:${i}`), slot, avoid) || (avoid && genRound(t.id, rng(`d3-${n}:${i}a`), undefined, avoid)) || genRound(t.id, rng(`d3-${n}:${i}b`)) || genRound('pop', rng(`d3-${n}:${i}c`));
+    let aok;
+    if (n > 3) { // reference events ("before the Berlin Wall fell") are rationed: each one only on its own day of the week, never twice in a day, and not again soon after Daily #1-#3
+      // (only for the real round of the day: the shorter look-backs must not depend on which other answer lists happen to be loaded)
+      const used = new Set(); if (depth === 7) for (let j = 0; j < i; j++) { const p = dayRound(n, j, depth); if (p && p.anchor) used.add(p.anchor); }
+      if (!CNAMES) CNAMES = new Set(ents('countries').flatMap(e => [e.name, 'the ' + e.name]));
+      // countries are used as a yardstick by many question types, so they are rationed the same way
+      aok = a => !used.has(a.text) && (!(a.ev || CNAMES.has(a.text)) || (hstr(a.text.replace(/^the /, '')) % 7 === n % 7 && !(n <= 12 && EARLY_EV.has(a.text))));
+    }
+    const round = genRound(t.id, rng(`d3-${n}:${i}`), slot, avoid, aok) || (avoid && genRound(t.id, rng(`d3-${n}:${i}a`), undefined, avoid, aok)) || genRound(t.id, rng(`d3-${n}:${i}b`), undefined, undefined, aok) || genRound('pop', rng(`d3-${n}:${i}c`));
     roundMemo.set(key, round);
     return round;
   }
