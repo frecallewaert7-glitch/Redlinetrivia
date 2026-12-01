@@ -439,7 +439,7 @@
     el.lapN.textContent = `Lap ${A.cur + 1}${A.mode === 'daily' ? ' of 5' : ''}`;
     el.tag.textContent = r.tag || ''; el.tag.className = 'chip';
     el.prompt.innerHTML = esc(r.prompt).replace('{R}', `<span class="rl">${esc(r.Rtext)}</span>`);
-    el.note.textContent = r.note;
+    el.note.innerHTML = `${esc(r.note)}<span class="nvalid">${nf(r.nUnder || r.under.length)} valid answer${(r.nUnder || r.under.length) === 1 ? '' : 's'}</span>`;
     race.build(r);
     const E = RL.ents(r.ds);
     for (const a of lap.answers) race.mark(a.v, a.over ? 'over' : 'safe');
