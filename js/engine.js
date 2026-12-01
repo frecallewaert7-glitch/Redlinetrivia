@@ -1035,7 +1035,7 @@
     if (a.pts >= 600) return { k: 't3', label: 'Good', emoji: '🟨' };
     return { k: 't4', label: 'Safe', emoji: '🟧' };
   }
-  const lapTier = lap => (lap.status === 'blown' ? tier(null) : tier(bestAnswer(lap)));
+  const lapTier = lap => (lap.status === 'skipped' ? { k: 'tx', label: 'Skipped', emoji: '⬛' } : lap.status === 'blown' ? tier(null) : tier(bestAnswer(lap)));
 
   /* ---------- schedules ---------- */
   const EPOCH = [2026, 10, 29]; // 29 Nov 2026 (the day Redline was built) = Daily #1
@@ -1068,7 +1068,7 @@
     return { chosen: dayMemo[n - 1] };
   }
   // days that were already published under the previous rules keep exactly the same laps
-  const PINNED = { 1: ['launch', 'citypop', 'film', 'peak', 'album'], 2: ['band', 'stadium', 'dist', 'born', 'river'], 3: ['tower', 'launch', 'poff', 'company', 'peak'] };
+  const PINNED = { 1: ['launch', 'citypop', 'film', 'peak', 'album'], 2: ['band', 'stadium', 'dist', 'born', 'river'] }; // Daily #3 was replaced by the new question set
   // close cousins share a rest period: a volcano day counts as a mountain day, an athlete day as a birth-year day
   const FAMILY = { volcanoes: 'mountains', athletes: 'people', discovery: 'elements', hosts: 'cities', bridges: 'buildings', carbrands: 'companies', gamesales: 'games', booksales: 'novels', artists: 'bands', food: 'companies' };
   const famOf = t => t.fam || FAMILY[t.ds] || t.ds;
@@ -1087,7 +1087,7 @@
     const chosen = [], groups = {};
     // and the same SHAPE of question ("before 1990", "fewer than X") shouldn't fill the day
     const shapeW = t => { const sh = shapeOf(t), c = chosen.filter(x => shapeOf(x) === sh).length; return (sh === 'flip' ? [1, 0.4, 0.1] : sh === 'less' ? [1, 0.9, 0.75, 0.5, 0.05] : [1, 0.45, 0.12, 0.03])[Math.min(c, sh === 'less' ? 4 : 3)] * (yShapes[sh] >= 3 ? 0.7 : 1); };
-    const weight = t => (COUNTRYQ.has(t.id) && chosen.some(c => COUNTRYQ.has(c.id)) ? 0.35 : 1) * t.w * (recent.has(t.id) ? Math.min(1, 0.06 + (recent.get(t.id) - 1) * 0.02) : 1) * (yGroups.has(t.group) ? 0.25 : y2Groups.has(t.group) ? 0.6 : 1) * shapeW(t);
+    const weight = t => (COUNTRYQ.has(t.id) && chosen.some(c => COUNTRYQ.has(c.id)) ? 0.03 : 1) * t.w * (recent.has(t.id) ? Math.min(1, 0.06 + (recent.get(t.id) - 1) * 0.02) : 1) * (yGroups.has(t.group) ? 0.25 : y2Groups.has(t.group) ? 0.6 : 1) * shapeW(t);
     const take = (geo, k, only) => { for (let j = 0; j < k; j++) {
       let base = T.filter(t => !t.retired && GEO.has(t.id) === geo && (!only || only.has(t.id)) && !chosen.includes(t) && (geo || !groups[t.group]) && !chosen.some(c => famOf(c) === famOf(t)));
       const age = t => (dsAge.has(famOf(t)) ? dsAge.get(famOf(t)) : 99);
@@ -1106,7 +1106,7 @@
     return chosen;
   }
   // how many times this question type already ran in the daily race (from day 4, when the rotating limits started)
-  function slotOf(n, t) { let k = 0; for (let d = 4; d < n; d++) if (dailyTemplates(d).chosen.includes(t)) k++; return k; }
+  function slotOf(n, t) { let k = 0; for (let d = 3; d < n; d++) if (dailyTemplates(d).chosen.includes(t)) k++; return k; }
   const roundMemo = new Map();
   let CNAMES = null;
   const hstr = t => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
@@ -1115,16 +1115,16 @@
     const key = n + ':' + i + ':' + depth; if (roundMemo.has(key)) return roundMemo.get(key);
     const t = dailyTemplates(n).chosen[i];
     let slot, avoid;
-    if (n > 3) {
+    if (n > 2) {
       slot = slotOf(n, t);
       if (depth > 0) { // also skip the limits of the last two times, in case the rotation had to skip ahead (a short fixed look-back keeps it fast)
         const used = new Set();
-        for (let d = n - 1, c = 0; d > 3 && c < 2; d--) { const j = dailyTemplates(d).chosen.indexOf(t); if (j >= 0) { const p = dayRound(d, j, c === 0 ? depth - 1 : Math.max(0, depth - 2)); c++; if (p && p.tid === t.id) used.add(p.R); } }
+        for (let d = n - 1, c = 0; d > 2 && c < 2; d--) { const j = dailyTemplates(d).chosen.indexOf(t); if (j >= 0) { const p = dayRound(d, j, c === 0 ? depth - 1 : Math.max(0, depth - 2)); c++; if (p && p.tid === t.id) used.add(p.R); } }
         if (used.size) avoid = R => used.has(R);
       }
     }
     let aok;
-    if (n > 3) { // reference events ("before the Berlin Wall fell") are rationed: each one only on its own day of the week, never twice in a day, and not again soon after Daily #1-#3
+    if (n > 2) { // reference events ("before the Berlin Wall fell") are rationed: each one only on its own day of the week, never twice in a day, and not again soon after Daily #1-#3
       // (only for the real round of the day: the shorter look-backs must not depend on which other answer lists happen to be loaded)
       const used = new Set(); if (depth === 7) for (let j = 0; j < i; j++) { const p = dayRound(n, j, depth); if (p && p.anchor) used.add(p.anchor); }
       if (!CNAMES) CNAMES = new Set(ents('countries').flatMap(e => [e.name, 'the ' + e.name]));

@@ -15,6 +15,8 @@
     set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },
     del(k) { try { localStorage.removeItem(KEY + k); } catch (e) { /* */ } }
   };
+  // Daily #3 got a new set of questions on 1 Dec 2026: forget a saved run of the old one (once per device)
+  if (!store.get('new3', false)) { store.del('d3'); store.set('new3', true); }
   if (CONFIG.ADS) document.body.classList.add('ads-on');
 
   /* ================= sound (synthesised, no files) ================= */
@@ -397,7 +399,7 @@
   /* ================= cockpit rendering ================= */
   const el = { tower: $('#tower'), total: $('#total'), engines: $('#engines'), mode: $('#modeLabel'), cico: $('#cico'), catUse: $('#catUse'), catT: $('#catTitle'), lapN: $('#lapN'), tag: $('#catTag'),
     prompt: $('#prompt'), note: $('#note'), fuel: $('#fuel'), input: $('#ans'), form: $('#ansForm'), ask: $('#ask'), msg: $('#msg'), acts: $('#acts'),
-    bank: $('#bankBtn'), live: $('#live'), lapres: $('#lapres'), tele: $('#tele'), go: $('#goBtn') };
+    bank: $('#bankBtn'), skip: $('#skipBtn'), live: $('#live'), lapres: $('#lapres'), tele: $('#tele'), go: $('#goBtn') };
   let shownTotal = 0;
   function animateTotal(to) {
     const from = shownTotal; shownTotal = to;
@@ -547,6 +549,19 @@
     renderHud(); busy = false; showLapPanel(true);
   }
   el.bank.addEventListener('click', () => bank(false));
+  // "I don't know": keeps the best safe answer if there is one, otherwise the lap scores zero (in Endurance it costs an engine)
+  async function skipLap() {
+    if (!A || busy) return;
+    const lap = A.laps[A.cur]; if (!lap || lap.status !== 'live') return;
+    if (lap.answers.some(a => !a.over)) return bank(false);
+    busy = true; hideAsk(); setMsg(''); el.input.disabled = true; el.go.disabled = true; el.acts.hidden = true;
+    lap.status = 'skipped'; lap.score = 0;
+    if (A.mode === 'endurance') A.engines--;
+    save(); renderHud(); Snd.play('nogain');
+    await sleep(reduce ? 100 : 300);
+    busy = false; showLapPanel(true);
+  }
+  el.skip.addEventListener('click', skipLap);
 
   /* ================= lap result ================= */
   function trackHTML(r, lap) {
@@ -558,12 +573,12 @@
     if (showBest) h += `<div class="mk best" style="left:${pos(r.best)}%"></div>`;
     h += `<div class="mk lim" style="left:${pos(r.R)}%"></div>`;
     if (you) h += `<div class="mk you ${you.over ? 'bad' : ''}" style="left:${pos(you.v)}%"></div>`;
-    h += `</div><div class="legend"><span style="--c:${you && you.over ? '#ff7a7a' : 'var(--yel)'}"><i></i>You: ${esc(RL.fmt(r.fmt, you ? you.v : 0))}</span><span style="--c:#fff"><i></i>Limit: ${esc(RL.fmt(r.fmt, r.R))}</span>${showBest ? `<span style="--c:var(--purple)"><i></i>Closest possible: ${esc(RL.fmt(r.fmt, r.best))}</span>` : ''}</div>`;
+    h += `</div><div class="legend">${you ? `<span style="--c:${you.over ? '#ff7a7a' : 'var(--yel)'}"><i></i>You: ${esc(RL.fmt(r.fmt, you.v))}</span>` : ''}<span style="--c:#fff"><i></i>Limit: ${esc(RL.fmt(r.fmt, r.R))}</span>${showBest ? `<span style="--c:var(--purple)"><i></i>Closest possible: ${esc(RL.fmt(r.fmt, r.best))}</span>` : ''}</div>`;
     return h;
   }
   function showLapPanel(fresh) {
     const r = R(), lap = A.laps[A.cur], E = RL.ents(r.ds);
-    const blown = lap.status === 'blown', best = RL.bestAnswer(lap), t = RL.lapTier(lap), blownA = lap.answers.find(a => a.over);
+    const blown = lap.status === 'blown', skipped = lap.status === 'skipped', best = RL.bestAnswer(lap), t = RL.lapTier(lap), blownA = lap.answers.find(a => a.over);
     race.reveal(); race.clearFx();
     if (!lap.answers.some(a => a.i === r.under[0])) race.mark(r.best, 'pole');
     race.mark(Math.min(...r.cfg.vals(E[r.over[0]])), 'first');
@@ -571,10 +586,11 @@
     // headline sentence a first-time player understands
     let line;
     if (blown) line = `<b>${esc(E[blownA.i].name)}</b> is ${esc(RL.fmt(r.fmt, blownA.v))}: over the limit of <b>${esc(RL.fmt(r.fmt, r.R))}</b> by ${esc(RL.fmtGap(r.fmt, blownA.v - r.R))}. This lap scores zero.`;
+    else if (skipped) line = `No answer this lap. The closest possible was <b>${esc(E[r.under[0]].name)}</b> at ${esc(RL.fmt(r.fmt, r.best))}, just under the limit of ${esc(RL.fmt(r.fmt, r.R))}.`;
     else line = `<b>${esc(E[best.i].name)}</b> is ${esc(RL.fmt(r.fmt, best.v))}: just <b>${esc(RL.fmtGap(r.fmt, r.R - best.v))}</b> under the limit of ${esc(RL.fmt(r.fmt, r.R))}.` +
-      (best.perfect ? ' Nothing in our database gets closer!' : '') +
+      (best && best.perfect ? ' Nothing in our database gets closer!' : '') +
       (r.mult !== 1 ? ` Points ×${r.mult} this lap.` : '');
-    if (A.mode === 'endurance' && blown) line += A.engines > 0 ? ` ${plural(A.engines, 'engine')} left.` : ' That was your last engine.';
+    if (A.mode === 'endurance' && (blown || skipped)) line += A.engines > 0 ? ` ${plural(A.engines, 'engine')} left.` : ' That was your last engine.';
     // closest answers + first over the line
     const mine = new Set(lap.answers.map(a => a.i));
     const row = (i, over) => { const e = E[i], v = over ? Math.min(...r.cfg.vals(e)) : r.bu.get(i); return `<li class="${over ? 'over' : ''}"><span class="nm">${mine.has(i) ? '★ ' : ''}${esc(e.name)}${noteOf(e) ? `<small>${esc(noteOf(e))}</small>` : ''}</span><span class="v">${esc(RL.fmt(r.fmt, v))}</span></li>`; };
@@ -588,7 +604,7 @@
     }
     const last = A.mode === 'daily' ? A.cur === 4 : A.engines <= 0;
     el.live.hidden = true; el.tele.innerHTML = '';
-    el.lapres.innerHTML = `<div class="lr-head"><span class="tag ${t.k}" style="font-size:14px">${t.label}</span><h3>${blown ? 'Engine blown!' : best.perfect ? 'Perfect lap!' : 'Lap banked!'}</h3><span class="pts ${lap.score ? '' : 'zero'}">+${nf(lap.score)}</span></div>
+    el.lapres.innerHTML = `<div class="lr-head"><span class="tag ${t.k}" style="font-size:14px">${t.label}</span><h3>${blown ? 'Engine blown!' : skipped ? 'Lap skipped' : best.perfect ? 'Perfect lap!' : 'Lap banked!'}</h3><span class="pts ${lap.score ? '' : 'zero'}">+${nf(lap.score)}</span></div>
       <p class="lr-line">${line}</p>${trackHTML(r, lap)}${minis}${ghost}
       <button class="btn red wide" id="nextBtn">${last ? 'See results' : 'Next lap'} <svg class="ic"><use href="#i-go"/></svg></button>`;
     el.lapres.hidden = false;

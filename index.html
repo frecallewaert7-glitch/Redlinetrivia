@@ -188,6 +188,7 @@ main{width:100%;max-width:1080px;margin:0 auto;padding:0 max(4vw,14px) 48px}
 .ans .go{min-width:92px;font-size:23px}
 .ans.bad input{border-color:var(--red);animation:nudge .3s}
 @keyframes nudge{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.skip{justify-self:center;background:none;border:0;color:var(--soft);font:600 14.5px/1.2 inherit;font-family:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 10px;opacity:.85}.skip:hover{opacity:1;color:#fff}.skip:disabled{opacity:.35;cursor:default}
 .msg{margin:0;min-height:1.5em;font-size:15.5px;color:var(--soft);font-weight:500}
 .msg.err{color:#ff9d9d}.msg .nr{display:inline-block;background:#ff3b3b;color:#fff;font:800 12px/1 var(--body);letter-spacing:1.2px;padding:5px 8px;border-radius:6px;margin-right:6px;vertical-align:2px}.msg.ok{color:var(--green)}
 .ask{display:grid;gap:8px;padding:14px;border-radius:16px;background:#1a1533;border:2px solid var(--line2)}
@@ -476,6 +477,7 @@ body{padding-bottom:max(76px,env(safe-area-inset-bottom))}
               <input id="ans" placeholder="Type your answer…" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="go">
               <button class="btn red go" id="goBtn">Rev!</button>
             </form>
+            <button type="button" class="skip" id="skipBtn">I don't know: skip this lap</button>
             <div class="ask" id="ask" hidden></div>
             <p class="msg" id="msg" aria-live="polite"></p>
             <div class="acts" id="acts" hidden>
