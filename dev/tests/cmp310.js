@@ -1,0 +1,3 @@
+const vm=require('vm'),fs=require('fs');const R='/home/claude/redlinetrivia/';
+async function plan(eng){const ctx={console,TextEncoder,TextDecoder};ctx.globalThis=ctx;vm.createContext(ctx);vm.runInContext(fs.readFileSync(R+'js/data.js','utf8'),ctx);vm.runInContext(fs.readFileSync(eng,'utf8'),ctx);ctx.RL.setLoader(async p=>JSON.parse(fs.readFileSync(R+p,'utf8')));const o=[];for(let n=1;n<=10;n++){const p=await ctx.RL.dailyPlan(n);o.push(p.map(r=>r.prompt.replace('{R}',r.Rtext)+' #'+r.nUnder).join(' | '));}return o;}
+(async()=>{const a=await plan('/tmp/old_engine.js'),b=await plan(R+'js/engine.js');a.forEach((x,i)=>console.log('day',i+1,x===b[i]?'same':'CHANGED\n  old '+x+'\n  new '+b[i]));})();

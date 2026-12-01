@@ -1,0 +1,3 @@
+const vm=require('vm'),fs=require('fs');const R='/home/claude/redlinetrivia/';const ctx={console,TextEncoder,TextDecoder};ctx.globalThis=ctx;vm.createContext(ctx);for(const f of ['js/data.js','js/engine.js'])vm.runInContext(fs.readFileSync(R+f,'utf8'),ctx);
+ctx.RL.setLoader(async p=>JSON.parse(fs.readFileSync(R+p,'utf8')));
+(async()=>{const a=+process.argv[2],b=+process.argv[3];for(let n=a;n<=b;n++){const p=await ctx.RL.dailyPlan(n);console.log('#'+n);p.forEach(r=>console.log('  '+r.prompt.replace('{R}',r.Rtext)+' ['+r.nUnder+']'+(r.note&&r.note[1]?' {'+r.note[1]+'}':'')))}})().catch(e=>console.log('ERR',e));

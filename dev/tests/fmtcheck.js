@@ -1,0 +1,3 @@
+const vm=require('vm'),fs=require('fs');const R='/home/claude/redlinetrivia/';const ctx={console,TextEncoder,TextDecoder};ctx.globalThis=ctx;vm.createContext(ctx);for(const f of ['js/data.js','js/engine.js'])vm.runInContext(fs.readFileSync(R+f,'utf8'),ctx);
+const RL=ctx.RL; const bad=[]; for(const t of RL.T.filter(t=>!t.retired)){ for(const R0 of t.redlines.slice(0,3)){ try{ RL.fmt(t.fmt,R0); RL.fmtTick(t.fmt,R0); RL.fmtGap(t.fmt,R0/3);}catch(e){bad.push(t.id+':'+t.fmt+' '+e.message)} } }
+console.log(bad.length?bad:'fmt ok'); console.log(['mcop','musr','mspk','gcm','eurm','yrs','usd','dex','z'].map(k=>k+' '+RL.fmt(k,k==='gcm'?0.0012:k==='usd'?64773:k==='musr'?1582:k==='mcop'?2000:42)+' / tick '+RL.fmtTick(k,k==='usd'?64773:42)).join('\n'));

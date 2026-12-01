@@ -1,0 +1,113 @@
+# Redline Trivia: handoff for a new chat
+
+Read this first. It sums up the long first chat, so a new chat can pick up the work where it stopped. Last updated: 2 December 2026.
+
+## Who and what
+- The owner is a private person in Belgium. Keep their personal name off the site: the terms and privacy pages say "a private individual in Belgium".
+- **Site:** redlinetrivia.com. It's a daily trivia race. Each "lap" has a limit, and you name something as close as possible under it. Going over "blows the engine".
+- **Current modes:**
+  - Daily Grand Prix: 5 laps a day, new race at midnight Belgian time.
+  - Head-to-head: enter a friend's challenge code and race their ghost on the same laps.
+  - The Endurance mode was removed on the owner's request.
+- **Code:** GitHub repo `frecallewaert7-glitch/Redlinetrivia`, branch `main`. Push with `git -c push.negotiate=true push origin HEAD:main`.
+- **Hosting:** Netlify free plan (about 15 credits per deploy). The domain is registered at one.com.
+- **Owner's style:** writes casually in English and checks the questions every week.
+
+## Hard rules
+1. **Do not deploy to Netlify.** The owner has no credits left. Every commit message must contain `[skip netlify]` until the owner says otherwise.
+2. End commit messages with these attribution lines:
+   ```
+   Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+   Claude-Session: https://claude.ai/code/session_014XBEyDA92JqtLFSDNinZ3R
+   ```
+3. **Ask before downloading files** to the owner's computer. Say the file name, source and size.
+4. The private schedule artifact stays private: never publish or share it.
+5. Keep the privacy page accurate whenever tracking or features change.
+
+## What a good question must be
+- Answer lists must be **complete** (at least 95% of correct answers) and come from trustworthy sources: Wikipedia, Wikidata, UN, World Bank, IMF, the CIA Factbook, official bodies.
+- Questions must be doable, creative, fun and naturally worded: no brackets, no awkward phrasing, no pointless restrictions such as "but at least…".
+- Each day has 2 geography laps out of 5, and at least 1 country or capital question.
+- Don't repeat reference events such as the Berlin Wall as anchors.
+- The game shows the number of valid answers, for example "12 valid answers under 1990" or "before 1990", so players know blown answers aren't counted.
+- Avoid limits that create near-ties. For whole-number counts, the limit should be a value that actually occurs.
+
+## Three-level theme tree (owner's main request)
+- **Theme**, for example sports, music or world. The engine calls this `group`. A theme appears at most once a day.
+- **Sub-theme**, for example tennis, F1, bands, eurozone. The engine calls this `topic`. A sub-theme rests about 18 days (7 for geography).
+- **Specific question:** one template. It rests about 60 days (30 for geography). When nothing has fully rested, the engine picks what has rested longest compared with its target.
+- **Goal:** enough questions for 60–90 days without repeating a specific question. Broad geography such as countries and capitals may come back often, but with many different side branches, not always population or the equator.
+- **Status after wave 5** (commits 6b0f006 and c82c039):
+  - 213 live questions: 166 non-geography in 59 sub-themes, 47 geography in 38 sub-themes.
+  - In a 90-day simulation a specific question returns after at least 4 weeks (median about 6 weeks). Geography returns after about 3 weeks. A sub-theme returns after at least 10 days.
+- **Still needed:** about 100 more non-geography and about 50 more geography questions. Fill sub-themes that have only one question first: golf, TV, business, culture, YouTube, Instagram and similar.
+
+## Code map
+- `index.html`, `js/data.js` (country and capital data), `js/engine.js` (all logic and templates), `js/ui.js`. Data lives in `data/*.json`.
+- **Row format:** `[name, aliases ('|'), value or [values], sitelinks, noteIdx, regions, lat, lon]` plus a notes list `c`.
+- **Templates:**
+  - `yearQ({...})` builds "released before YEAR" questions.
+  - `numQ({...})` builds "fewer than X" questions.
+  - Main options: `id, ds, group, topic, lead, verb, how, howA, note, qualNote, fmt, min, known, margin, regions, variants, redlines, anchors, w`.
+- **Formats** are added with `U(key, formatter, tick)` in engine.js. Matching unit words go in the `UNIT` map in ui.js.
+- **Sets in engine.js:** `LIVE` (live template ids), `GEO` (geography laps), `COUNTRYQ` (country or capital laps), `TOPIC` (sub-theme for older templates), and `WAVE3`/`WAVE5` (data file lists).
+- **Daily schedule:**
+  - `pickDay(n)` chooses the laps.
+  - `PINNED` fixes days 1–2.
+  - `FREEZE` fixes days 3–10 (template, limit and anchor are frozen).
+  - Day 3 = 1 December 2026, so day n = 28 November + n.
+  - Never change a day that is already frozen or live.
+- **Weekly routine when the owner asks:**
+  - Check the next 7 days and the 2 weeks before them for repeats and odd questions.
+  - Freeze those days in `FREEZE`. `dev/tests/mkfreeze.js` generates the entries.
+  - Make videos and captions if wanted.
+- **Private schedule page:** a claude.ai artifact.
+  - URL: https://claude.ai/artifact/4aX5pDMockrdaKHHKNBGzR (slug `1cf97fec-2ef6-4bbf-8ad6-4bc26af06f3e`).
+  - Its `index.html` maps data to uploaded assets. All wave 5 data is one bundle asset, loaded through the custom loader keys `W5:*`.
+  - Republish `js/engine.js` there after engine changes.
+
+## Dev tools (in this `dev/` folder; they are not part of the site)
+- **`dev/build/`:** data builders.
+  - `b9.js` builds wave 5 from `dev/raw/wave5.js`, the hand-checked data with sources noted at the top of the file.
+  - It writes `data/*.json` and `wave5.gen.js`. Those templates are pasted after the comment "wave 5 (Dec 2026)" in engine.js.
+  - **Note:** the builders use absolute paths (`/home/claude/...`). Adjust the paths in a new workspace.
+- **`dev/tests/`:**
+  - `same.js`: days 1–2 must stay identical.
+  - `cmp310.js`: days 1–10 must be unchanged against the previous commit.
+  - `checks3.js`: geography and country-lap rules.
+  - `fails.js`: every template must generate.
+  - `deadrl.js <ids>`: limits that never produce a valid round.
+  - `tree.js 90`: rest gaps for the theme tree.
+  - `newq5.js`: preview the new questions' wording.
+  - `res5.js`: spot-checks that short answers are recognised.
+  - `stats.js`: counts of themes, sub-themes and questions.
+- **Data gathering:** the old chat used the owner's built-in browser on wikidata.org to fetch Wikipedia tables and SPARQL results. The container's own network is blocked except for GitHub.
+
+## Other context
+- Video ads and 7 daily videos were made in 1080×1920 without music, so the owner adds their own. There is also a profile picture and a bio.
+- Ko-fi/PayPal: the owner skipped it because PayPal couldn't verify them.
+- Visit tracking: GoatCounter was suggested. It needs the owner's site code, and the privacy page must be updated if it's added.
+- Google Search Console is verified and the sitemap has been submitted.
+
+## Next project: Staircase (owner's brief is attached separately)
+- **Plan for now:** add Staircase only, as a new mode on its own page with its own themed layout in the Redline style.
+  - The current game will later get a new name (Brake Point is the favourite) and a homepage that lists the modes, plus redirects so old links and challenge codes keep working.
+  - That move waits until the owner can deploy again.
+  - Make new ads per mode later.
+- **Game:** 7–8 steps a day. Step k's answer has k characters, shown as empty boxes (digits allowed).
+  - A right answer climbs a step.
+  - A wrong answer breaks the step and the stickman jumps over the gap.
+  - About 2 harder steps a day allow 2 guesses; a correct second guess earns half a point (suggested).
+  - A perfect climb gives a badge. There's an emoji share card. Streaks are saved in localStorage.
+  - New puzzle at midnight Belgian time.
+- **Answers, as agreed with the owner:** each question may have several correct answers, at most about 10, and only the ones whose length fits the step count.
+  - Example: "a country that has won the FIFA World Cup 2+ times" → Brazil 5, Germany 4, Italy 4, Argentina 3, France 2, Uruguay 2, Spain 2 (Spain won 2026).
+  - 5 letters: Italy, Spain. 6 letters: Brazil, France. 7 letters: Germany, Uruguay. Argentina has 9 letters.
+- **Answer checking:**
+  - Check every list against a source.
+  - Count only letters and digits as boxes; leave out spaces and punctuation.
+  - Accept listed alternative names (Holland, USA…) only if they fit the length.
+  - Don't use loose typo matching (Austria and Australia are one typo apart); offer the "reveal a letter" hint instead.
+  - Recheck lists that can change before each week goes live.
+- **Visuals:** 2D SVG/CSS, a stickman in a small racing helmet, animations under 1 second and skippable, a vertical layout on mobile.
+- **Future modes** (Domino, Tiles, Alphaburn, Gridlock, Sweet Spot): Domino's crowd check and Sweet Spot need a server or paid AI checks, because the site is static now. Tiles, Gridlock and Alphaburn can run without a server.

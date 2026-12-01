@@ -1,0 +1,3 @@
+const vm=require('vm'),fs=require('fs');const R='/home/claude/redlinetrivia/';
+(async()=>{for(const n of [4,30,120,365,730]){const ctx={console,TextEncoder,TextDecoder};ctx.globalThis=ctx;vm.createContext(ctx);for(const f of ['js/data.js','js/engine.js'])vm.runInContext(fs.readFileSync(R+f,'utf8'),ctx);
+ctx.RL.setLoader(async p=>JSON.parse(fs.readFileSync(R+p,'utf8')));const t0=Date.now();ctx.RL.dailyTemplates(n);const t1=Date.now();await Promise.all(ctx.RL.T.flatMap(t=>[t.ds,...(t.deps||[])]).map(ctx.RL.ensure));const t2=Date.now();await ctx.RL.dailyPlan(n);console.log('day',n,'templates',t1-t0,'ms; plan',Date.now()-t2,'ms')}})();

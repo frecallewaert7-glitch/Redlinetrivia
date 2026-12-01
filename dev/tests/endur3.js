@@ -1,0 +1,3 @@
+const vm=require('vm'),fs=require('fs');const R='/home/claude/redlinetrivia/';const ctx={console,TextEncoder,TextDecoder};ctx.globalThis=ctx;vm.createContext(ctx);for(const f of ['js/data.js','js/engine.js'])vm.runInContext(fs.readFileSync(R+f,'utf8'),ctx);
+ctx.RL.setLoader(async p=>JSON.parse(fs.readFileSync(R+p,'utf8')));
+(async()=>{let prev=null,bad=0;for(let s=0;s<6;s++)for(let i=0;i<40;i++){const r=await ctx.RL.enduranceLap('seed'+s,i,prev);prev=r.tid;if(!r||!r.under.length)bad++; for(const id of r.under.slice(0,3)){const e=ctx.RL.ents(r.ds)[id]; const j=ctx.RL.judge(r,e); if(!j.ok||j.over) bad++;}}console.log('endurance bad',bad)})().catch(e=>console.log('ERR',e));

@@ -1,0 +1,2 @@
+const vm=require('vm'),fs=require('fs');const R='/home/claude/redlinetrivia/';const ctx={console,TextEncoder,TextDecoder};ctx.globalThis=ctx;vm.createContext(ctx);for(const f of ['js/data.js','js/engine.js'])vm.runInContext(fs.readFileSync(R+f,'utf8'),ctx);
+const RL=ctx.RL; for (const id of ['melt','elemz','elemdens','poff','page','presh','nobelc','peace']) { const t=RL.TPL[id]; console.log(id, t.retired, t.fam, t.ds, t.group, t.w); }
