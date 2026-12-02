@@ -1,14 +1,15 @@
 # Redline Trivia: handoff for a new chat
 
-Read this first. It sums up the long first chat, so a new chat can pick up the work where it stopped. Last updated: 2 December 2026.
+Read this first. It sums up the long first chat, so a new chat can pick up the work where it stopped. Last updated: 2 December 2026 (second chat: game modes + Staircase).
 
 ## Who and what
 - The owner is a private person in Belgium. Keep their personal name off the site: the terms and privacy pages say "a private individual in Belgium".
 - **Site:** redlinetrivia.com. It's a daily trivia race. Each "lap" has a limit, and you name something as close as possible under it. Going over "blows the engine".
-- **Current modes:**
-  - Daily Grand Prix: 5 laps a day, new race at midnight Belgian time.
-  - Head-to-head: enter a friend's challenge code and race their ghost on the same laps.
-  - The Endurance mode was removed on the owner's request.
+- **Site layout (since 2 Dec 2026):** `index.html` is now a hub that lists the game modes (magnetic cards that lean toward the mouse, a midnight countdown).
+  - **Brake Point** (`brakepoint.html`, URL /brakepoint) is the original Redline game, renamed. Same engine, same localStorage key `redline4:`, so players keep their streaks. Inside it: Daily Grand Prix (5 laps a day) and head-to-head challenge codes. Endurance was removed earlier.
+  - **Staircase** (`staircase.html`, URL /staircase): see the Staircase section below.
+  - Old challenge links (`redlinetrivia.com/#vs-CODE`) are redirected by a small script at the top of `index.html` to `/brakepoint#vs-CODE`. New share links use SITE_URL `https://redlinetrivia.com/brakepoint`.
+  - `netlify.toml` maps /brakepoint and /staircase to the .html files.
 - **Code:** GitHub repo `frecallewaert7-glitch/Redlinetrivia`, branch `main`. Push with `git -c push.negotiate=true push origin HEAD:main`.
 - **Hosting:** Netlify free plan (about 15 credits per deploy). The domain is registered at one.com.
 - **Owner's style:** writes casually in English and checks the questions every week.
@@ -18,7 +19,7 @@ Read this first. It sums up the long first chat, so a new chat can pick up the w
 2. End commit messages with these attribution lines:
    ```
    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-   Claude-Session: https://claude.ai/code/session_014XBEyDA92JqtLFSDNinZ3R
+   Claude-Session: <this chat's session link, as given in the chat's system reminder>
    ```
 3. **Ask before downloading files** to the owner's computer. Say the file name, source and size.
 4. The private schedule artifact stays private: never publish or share it.
@@ -43,7 +44,7 @@ Read this first. It sums up the long first chat, so a new chat can pick up the w
 - **Still needed:** about 100 more non-geography and about 50 more geography questions. Fill sub-themes that have only one question first: golf, TV, business, culture, YouTube, Instagram and similar.
 
 ## Code map
-- `index.html`, `js/data.js` (country and capital data), `js/engine.js` (all logic and templates), `js/ui.js`. Data lives in `data/*.json`.
+- `brakepoint.html` (the Brake Point page; was `index.html`), `js/data.js` (country and capital data), `js/engine.js` (all logic and templates), `js/ui.js`. Data lives in `data/*.json`.
 - **Row format:** `[name, aliases ('|'), value or [values], sitelinks, noteIdx, regions, lat, lon]` plus a notes list `c`.
 - **Templates:**
   - `yearQ({...})` builds "released before YEAR" questions.
@@ -89,11 +90,15 @@ Read this first. It sums up the long first chat, so a new chat can pick up the w
 - Visit tracking: GoatCounter was suggested. It needs the owner's site code, and the privacy page must be updated if it's added.
 - Google Search Console is verified and the sitemap has been submitted.
 
-## Next project: Staircase (owner's brief is attached separately)
-- **Plan for now:** add Staircase only, as a new mode on its own page with its own themed layout in the Redline style.
-  - The current game will later get a new name (Brake Point is the favourite) and a homepage that lists the modes, plus redirects so old links and challenge codes keep working.
-  - That move waits until the owner can deploy again.
-  - Make new ads per mode later.
+## Staircase (built 2 December 2026, not deployed yet)
+- **Files:** `staircase.html` (layout and CSS), `js/staircase.js` (game), `data/staircase.json` (puzzles), `dev/tests/stair.js` (data check: lengths, 8 steps, exactly 2 hard steps, no brackets, no repeated questions).
+- **Before going live:** set `"start"` in `data/staircase.json` to the launch date (puzzle #1 = that day). It is `2026-12-05` now. After the last puzzle the list repeats, so keep adding puzzles: only 10 exist (#1–#10).
+- **Preview any puzzle** without saving: `/staircase?preview=3`.
+- **Data format:** `q` question, `a` every correct answer that fits (shown afterwards), `x` other accepted spellings (hidden), `hard: true` = two guesses, `src` = where the list was checked. Questions are open ("Name a continent.") and the box count does the filtering.
+- **Scoring:** clean step 1, hint or second guess ½, wrong or "I don't know" 0. All 8 clean = Clean Climb badge + confetti. Share card: `🪜 Staircase #n · 7½/8` plus a row of 🟩🟨🟥.
+- **Storage:** prefix `rlstair1:` (`p<n>` progress, `stats`, `today` read by the hub card, `seen`). The privacy page already lists it.
+- **Visual check:** `dev/tests/ui/cdp.js` drives headless Chrome (`google-chrome` is installed in the workspace): serve the repo with `python3 -m http.server 8765`, then `node dev/tests/ui/cdp.js <url> <width> <height> <mobile 0/1> dev/tests/ui/climb.js`.
+- **Still to do:** many more puzzles (aim for 60+ before launch), an archive of past staircases, new ads per mode, and the weekly Brake Point freeze before the next deploy (the live site still runs commit bfabc1a; days 1–10 are identical, later days will change when deployed).
 - **Game:** 7–8 steps a day. Step k's answer has k characters, shown as empty boxes (digits allowed).
   - A right answer climbs a step.
   - A wrong answer breaks the step and the stickman jumps over the gap.
