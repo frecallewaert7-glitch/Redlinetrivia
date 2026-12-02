@@ -1,0 +1,106 @@
+{
+  "about": "Staircase puzzles. Puzzle n is played on day n counted from 'start' (Belgian time). Step k needs an answer with k letters or digits; spaces and punctuation don't count. 'a' = every correct answer that fits (shown after the step), 'x' = other accepted spellings (not shown), 'hard' = two guesses allowed. Lists were checked against the source in 'src'; recheck lists that can change before each week goes live.",
+  "start": "2026-12-05",
+  "puzzles": [
+    [
+      {"q": "How many rings are on the Olympic flag?", "a": ["5"], "src": "Wikipedia: Olympic symbols"},
+      {"q": "What is the chemical symbol for gold?", "a": ["Au"], "src": "Wikipedia: Gold"},
+      {"q": "What is the currency of Japan?", "a": ["Yen"], "src": "Wikipedia: Japanese yen"},
+      {"q": "Name any country in the world.", "a": ["Chad", "Cuba", "Fiji", "Iran", "Iraq", "Laos", "Mali", "Oman", "Peru", "Togo"], "x": ["Niue"], "src": "Wikipedia: Member states of the United Nations"},
+      {"q": "Name a planet of the Solar System.", "a": ["Venus", "Earth"], "src": "Wikipedia: Solar System"},
+      {"q": "Name a country that has won the men's FIFA World Cup at least twice.", "a": ["Brazil", "France"], "hard": true, "src": "Wikipedia: List of FIFA World Cup finals"},
+      {"q": "What is the largest ocean on Earth?", "a": ["Pacific"], "src": "Wikipedia: Pacific Ocean"},
+      {"q": "Give the surname of one of the four Beatles.", "a": ["Harrison"], "hard": true, "src": "Wikipedia: The Beatles"}
+    ],
+    [
+      {"q": "How many players does an indoor volleyball team have on court?", "a": ["6"], "src": "Wikipedia: Volleyball"},
+      {"q": "What is the chemical symbol for iron?", "a": ["Fe"], "src": "Wikipedia: Iron"},
+      {"q": "Name a letter of the Greek alphabet.", "a": ["Eta", "Rho", "Tau", "Phi", "Chi", "Psi"], "hard": true, "src": "Wikipedia: Greek alphabet"},
+      {"q": "Name one of the seven colours of the rainbow.", "a": ["Blue"], "src": "Wikipedia: Rainbow"},
+      {"q": "Name one of North America's five Great Lakes.", "a": ["Huron"], "src": "Wikipedia: Great Lakes"},
+      {"q": "Name a continent.", "a": ["Africa", "Europe"], "src": "Wikipedia: Continent"},
+      {"q": "Name a noble gas.", "a": ["Krypton"], "src": "Wikipedia: Noble gas"},
+      {"q": "Name a country that borders Brazil.", "a": ["Colombia", "Paraguay", "Suriname"], "hard": true, "src": "Wikipedia: Borders of Brazil"}
+    ],
+    [
+      {"q": "What is 10 in Roman numerals?", "a": ["X"], "src": "Wikipedia: Roman numerals"},
+      {"q": "What are the two letters at the end of a Belgian website address?", "a": ["Be"], "src": "Wikipedia: .be"},
+      {"q": "Which sea lies between Egypt and Saudi Arabia?", "a": ["Red"], "src": "Wikipedia: Red Sea"},
+      {"q": "What is the longest river in Africa?", "a": ["Nile"], "src": "Wikipedia: Nile"},
+      {"q": "Name a member of the G7.", "a": ["Italy", "Japan"], "hard": true, "src": "Wikipedia: G7"},
+      {"q": "What is the capital of Austria?", "a": ["Vienna"], "src": "Wikipedia: Vienna"},
+      {"q": "Name one of the five Nordic countries.", "a": ["Denmark", "Finland", "Iceland"], "src": "Wikipedia: Nordic countries"},
+      {"q": "Name a tragedy by William Shakespeare.", "a": ["King Lear"], "hard": true, "src": "Wikipedia: Shakespearean tragedy"}
+    ],
+    [
+      {"q": "What is the chemical symbol for oxygen?", "a": ["O"], "src": "Wikipedia: Oxygen"},
+      {"q": "How many players does each football team have on the pitch?", "a": ["11"], "src": "Wikipedia: Association football"},
+      {"q": "Which large flightless bird appears on Australia's coat of arms?", "a": ["Emu"], "src": "Wikipedia: Coat of arms of Australia"},
+      {"q": "Give the first name of one of the four Beatles.", "a": ["John", "Paul"], "src": "Wikipedia: The Beatles"},
+      {"q": "Name a city that has hosted the Summer Olympics since the year 2000.", "a": ["Tokyo", "Paris"], "src": "Wikipedia: Summer Olympic Games"},
+      {"q": "Name a chess piece.", "a": ["Bishop", "Knight"], "src": "Wikipedia: Chess piece"},
+      {"q": "Name an EU country that uses the euro.", "a": ["Austria", "Belgium", "Croatia", "Estonia", "Finland", "Germany", "Ireland"], "hard": true, "src": "Wikipedia: Eurozone (21 members since Bulgaria joined on 1 January 2026)"},
+      {"q": "What is the capital of Australia?", "a": ["Canberra"], "hard": true, "src": "Wikipedia: Canberra"}
+    ],
+    [
+      {"q": "How many strings does a standard violin have?", "a": ["4"], "src": "Wikipedia: Violin"},
+      {"q": "What is the chemical symbol for silver?", "a": ["Ag"], "src": "Wikipedia: Silver"},
+      {"q": "Which tree grows acorns?", "a": ["Oak"], "src": "Wikipedia: Acorn"},
+      {"q": "Fill the gap with a Spice Girl's nickname: ___ Spice.", "a": ["Baby", "Posh"], "hard": true, "src": "Wikipedia: Spice Girls"},
+      {"q": "Name a Pixar feature film.", "a": ["Brave", "WALL-E", "Cars 2", "Cars 3"], "src": "Wikipedia: List of Pixar films"},
+      {"q": "Name a country that borders Germany.", "a": ["Poland", "France"], "src": "Wikipedia: Germany"},
+      {"q": "Which metal is liquid at room temperature?", "a": ["Mercury"], "src": "Wikipedia: Mercury (element)"},
+      {"q": "Name a woodwind instrument you'd find in a symphony orchestra.", "a": ["Clarinet"], "hard": true, "src": "Wikipedia: Orchestra"}
+    ],
+    [
+      {"q": "What is 50 in Roman numerals?", "a": ["L"], "src": "Wikipedia: Roman numerals"},
+      {"q": "How many minutes does each half of a football match last?", "a": ["45"], "src": "Wikipedia: Association football"},
+      {"q": "Which month has the shortest name?", "a": ["May"], "src": "Wikipedia: Month"},
+      {"q": "What colour medal does an Olympic champion receive?", "a": ["Gold"], "src": "Wikipedia: Olympic medal"},
+      {"q": "Name one of the Seven Dwarfs from Disney's Snow White.", "a": ["Happy", "Dopey"], "src": "Wikipedia: Seven Dwarfs"},
+      {"q": "Name a planet that has rings.", "a": ["Saturn", "Uranus"], "hard": true, "src": "Wikipedia: Ring system"},
+      {"q": "Name a sign of the zodiac.", "a": ["Scorpio"], "hard": true, "src": "Wikipedia: Astrological sign"},
+      {"q": "Name one of the four countries of the United Kingdom.", "a": ["Scotland"], "src": "Wikipedia: Countries of the United Kingdom"}
+    ],
+    [
+      {"q": "How many players does a basketball team have on court at once?", "a": ["5"], "src": "Wikipedia: Basketball"},
+      {"q": "What is the chemical symbol for sodium?", "a": ["Na"], "src": "Wikipedia: Sodium"},
+      {"q": "What is the unit of electrical resistance?", "a": ["Ohm"], "hard": true, "src": "Wikipedia: Ohm"},
+      {"q": "What is the name of Homer Simpson's son?", "a": ["Bart"], "src": "Wikipedia: Bart Simpson"},
+      {"q": "Name a US state.", "a": ["Idaho", "Maine", "Texas"], "src": "Wikipedia: U.S. state"},
+      {"q": "What is the longest river in South America?", "a": ["Amazon"], "src": "Wikipedia: Amazon River"},
+      {"q": "Which African country has the most people?", "a": ["Nigeria"], "src": "Wikipedia: List of African countries by population"},
+      {"q": "Name one of the seven SI base units.", "a": ["Kilogram"], "hard": true, "src": "Wikipedia: SI base unit"}
+    ],
+    [
+      {"q": "What is the chemical symbol for carbon?", "a": ["C"], "src": "Wikipedia: Carbon"},
+      {"q": "How many cards are in a standard deck, without jokers?", "a": ["52"], "src": "Wikipedia: Standard 52-card deck"},
+      {"q": "What do you call a female sheep?", "a": ["Ewe"], "src": "Wikipedia: Sheep"},
+      {"q": "What is the capital of Peru?", "a": ["Lima"], "src": "Wikipedia: Lima"},
+      {"q": "What is the name of Tintin's dog?", "a": ["Snowy", "Milou"], "src": "Wikipedia: Snowy (character)"},
+      {"q": "What is the capital of Turkey?", "a": ["Ankara"], "hard": true, "src": "Wikipedia: Ankara"},
+      {"q": "Name one of Africa's 'Big Five' game animals.", "a": ["Leopard", "Buffalo"], "hard": true, "src": "Wikipedia: Big five game"},
+      {"q": "Which gas makes up most of Earth's air?", "a": ["Nitrogen"], "src": "Wikipedia: Atmosphere of Earth"}
+    ],
+    [
+      {"q": "What is 1,000 in Roman numerals?", "a": ["M"], "src": "Wikipedia: Roman numerals"},
+      {"q": "What is the chemical symbol for tin?", "a": ["Sn"], "hard": true, "src": "Wikipedia: Tin"},
+      {"q": "What is the 'number of the beast' in the Book of Revelation?", "a": ["666"], "src": "Wikipedia: Number of the beast"},
+      {"q": "What is the capital of Italy?", "a": ["Rome"], "x": ["Roma"], "src": "Wikipedia: Rome"},
+      {"q": "What is the longest bone in the human body?", "a": ["Femur"], "src": "Wikipedia: Femur"},
+      {"q": "Name a suit in a standard deck of cards.", "a": ["Hearts", "Spades"], "src": "Wikipedia: Suit (cards)"},
+      {"q": "Name one of the Twelve Olympians of Greek mythology.", "a": ["Demeter", "Artemis"], "hard": true, "src": "Wikipedia: Twelve Olympians"},
+      {"q": "Name a country on the Iberian Peninsula.", "a": ["Portugal"], "src": "Wikipedia: Iberian Peninsula"}
+    ],
+    [
+      {"q": "How many points is a touchdown worth in American football?", "a": ["6"], "src": "Wikipedia: Touchdown"},
+      {"q": "What is the chemical symbol for lead?", "a": ["Pb"], "hard": true, "src": "Wikipedia: Lead"},
+      {"q": "Name an animal of the Chinese zodiac.", "a": ["Rat", "Dog", "Pig"], "x": ["Ram"], "src": "Wikipedia: Chinese zodiac"},
+      {"q": "What is the capital of Ukraine?", "a": ["Kyiv", "Kiev"], "src": "Wikipedia: Kyiv"},
+      {"q": "Which instrument has 88 keys?", "a": ["Piano"], "src": "Wikipedia: Piano"},
+      {"q": "What is the largest hot desert in the world?", "a": ["Sahara"], "src": "Wikipedia: Sahara"},
+      {"q": "What is the national animal of Scotland?", "a": ["Unicorn"], "src": "Wikipedia: National symbols of Scotland"},
+      {"q": "Which fish gives us true caviar?", "a": ["Sturgeon"], "hard": true, "src": "Wikipedia: Caviar"}
+    ]
+  ]
+}

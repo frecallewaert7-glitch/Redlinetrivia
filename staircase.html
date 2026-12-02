@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staircase · Redline Trivia</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#160f24">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Staircase · Redline Trivia">
+<meta property="og:description" content="A daily trivia climb: eight questions, and every answer is one letter longer than the last. Miss one and the step crumbles.">
+<meta property="og:image" content="https://redlinetrivia.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Staircase is a daily trivia climb from Redline Trivia: eight questions, and every answer is one letter longer than the last. Miss one and the step crumbles.">
+<link rel="canonical" href="https://redlinetrivia.com/staircase">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* VOICE  same night circuit as Brake Point, but vertical: a stickman racer climbing to the flag
+   PICTURE an eight-step staircase under the stars; each step's tread is a kerb, the summit has the chequered flag
+   LAYOUT  phone: scene on top, question card below; desktop: scene left, card right */
+:root{color-scheme:dark;
+  --bg:#130f24;--card:#231c42;--card2:#2b2350;--line:#3b3168;--line2:#4d4282;
+  --ink:#fff;--soft:#c9c2ea;--mute:#9890c2;--dim:#6f689a;
+  --red:#ff3b3b;--redd:#8e0d12;--yel:#ffd23f;--green:#3ee08b;--purple:#b77bff;
+  --head:'Lilita One','Arial Rounded MT Bold','Trebuchet MS',sans-serif;--body:Rubik,'Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:16px/1.5 var(--body);min-height:100vh;display:flex;flex-direction:column;overflow-x:clip;
+  background:radial-gradient(900px 420px at 20% -60px,rgba(183,123,255,.22),transparent 70%),radial-gradient(800px 420px at 85% -80px,rgba(255,210,63,.12),transparent 70%),linear-gradient(180deg,#1b1436 0,#130f24 520px) fixed,var(--bg)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.kerb{height:12px;flex:none;background:repeating-linear-gradient(90deg,var(--red) 0 36px,#fff 36px 72px);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.kerb.b{margin-top:auto}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+.top{display:flex;align-items:center;gap:12px;max-width:1080px;width:100%;margin:0 auto;padding:14px max(4vw,14px)}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;font:400 26px/1 var(--head);color:#fff;letter-spacing:.5px;transform:skewX(-8deg);text-shadow:0 3px 0 #0b0818}
+.logo b{color:var(--red);font-weight:400}
+.logo svg{width:30px;height:30px;transform:skewX(8deg)}
+.logo .wm{display:flex;flex-direction:column;line-height:.92}
+.logo .wm i{font:800 9.5px/1 var(--body);font-style:normal;letter-spacing:4.6px;color:var(--soft);margin-top:3px;text-shadow:none;padding-left:2px}
+.top nav{margin-left:auto;display:flex;gap:8px}
+.iconbtn{width:44px;height:44px;border-radius:14px;border:0;background:var(--card);display:grid;place-items:center;color:var(--soft);box-shadow:0 4px 0 #0d0a1c,inset 0 2px 0 rgba(255,255,255,.08)}
+.iconbtn:hover{color:#fff;background:var(--card2)}
+.iconbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #0d0a1c}
+
+main{width:100%;max-width:1080px;margin:0 auto;padding:0 max(4vw,14px) 36px}
+.title{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:2px 0 14px}
+.title h1{margin:0;font:400 clamp(38px,7vw,56px)/1 var(--head);letter-spacing:.5px;transform:skewX(-8deg);text-shadow:0 4px 0 #0b0818}
+.title h1 span{color:var(--yel)}
+.title .no{font:700 14px/1 var(--body);letter-spacing:2px;color:var(--mute);text-transform:uppercase}
+
+.play{display:grid;gap:18px;grid-template-columns:1fr}
+@media (min-width:900px){.play{grid-template-columns:1.1fr 1fr;align-items:start}}
+
+/* scene */
+.scene{position:relative;border-radius:24px;overflow:hidden;border:2px solid #0d0a1c;
+  background:radial-gradient(420px 220px at 88% 4%,rgba(255,210,63,.14),transparent 70%),linear-gradient(180deg,#1d1640,#141029);box-shadow:0 8px 0 #0d0a1c}
+.scene svg{display:block;width:100%;height:auto;max-height:44vh}
+@media (min-width:900px){.scene svg{max-height:none}}
+.score{position:absolute;top:12px;left:12px;font:400 20px/1 var(--head);background:rgba(13,10,28,.7);border:1px solid var(--line);border-radius:12px;padding:8px 11px}
+.score small{font:600 12px/1 var(--body);color:var(--mute);margin-left:2px}
+.step .body{fill:#2b2350;stroke:#0d0a1c;stroke-width:2}
+.step .cap{fill:#3b3168}
+.step .num{font:400 14px var(--head);fill:#fff;opacity:.35;text-anchor:middle}
+.step.cur .cap{fill:url(#kerbPat)}
+.step.cur .num{opacity:.95}
+.step.cur .body{fill:#352c62}
+.step.clean .cap{fill:var(--green)}
+.step.half .cap{fill:var(--yel)}
+.step.cur .glow{opacity:1}
+.glow{opacity:0;fill:none;stroke:var(--yel);stroke-width:2.5;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{stroke-opacity:.25}}
+.crack{opacity:0;fill:none;stroke:#0d0a1c;stroke-width:2.5;stroke-linejoin:round}
+.step.cracking .crack{opacity:1}
+.fall{transform-box:fill-box;transform-origin:50% 50%}
+.step.gone .fall{opacity:0}
+.gap{fill:none;stroke:var(--red);stroke-width:2;stroke-dasharray:5 5;opacity:0}
+.step.gone .gap{opacity:.55}
+.man .pose{display:none}
+.man[data-pose=stand] .stand,.man[data-pose=jump] .jump,.man[data-pose=cheer] .cheer{display:inline}
+.man path{fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.man .helm{fill:var(--red);stroke:#0d0a1c;stroke-width:2.2}
+.man .visor{fill:#130f24;stroke:none}
+.man .glint{stroke:#fff;stroke-width:1.2;opacity:.8}
+.man .stripe{stroke:#fff;stroke-width:1.8;stroke-linecap:butt}
+.man .idle{transform-box:view-box}
+.idle{animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-2px)}}
+
+/* card */
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:2px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 8px 0 #0d0a1c}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{font:800 11.5px/1 var(--body);letter-spacing:1.4px;text-transform:uppercase;padding:7px 10px;border-radius:9px;background:#1a1533;border:1px solid var(--line);color:var(--soft)}
+.chip.k{background:var(--yel);border-color:var(--yel);color:#2a1d00}
+.chip.hard{background:rgba(183,123,255,.18);border-color:var(--purple);color:#e2ccff}
+.q{margin:0 0 16px;font:600 clamp(20px,3.2vw,24px)/1.3 var(--body)}
+.boxwrap{position:relative;margin:0 0 8px}
+.boxes{display:flex;gap:6px;justify-content:center}
+.box{flex:0 1 50px;aspect-ratio:1/1.12;max-width:50px;border-radius:11px;background:#17122d;border:2px solid var(--line2);display:grid;place-items:center;
+  font:400 clamp(20px,5.4vw,28px)/1 var(--head);text-transform:uppercase;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25);transition:border-color .12s,transform .12s,background .12s}
+.box.on{border-color:var(--yel);box-shadow:0 0 0 3px rgba(255,210,63,.25),inset 0 -4px 0 rgba(0,0,0,.25)}
+.box.full{background:#221b40}
+.box .ghostl{color:var(--dim)}
+.boxes.ok .box{background:var(--green);border-color:var(--green);color:#06331c}
+.boxes.half .box{background:var(--yel);border-color:var(--yel);color:#2a1d00}
+.boxes.no .box{background:#3a1520;border-color:var(--red);color:#ffb3b3}
+.boxes.shake{animation:shake .38s}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+.boxes.pop .box{animation:pop .35s ease-out backwards}
+@keyframes pop{from{transform:scale(.85)}}
+#ans{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:0;cursor:text;caret-color:transparent}
+.hint{min-height:22px;margin:0 0 12px;text-align:center;color:var(--mute);font-size:14.5px}
+.hint b{color:var(--yel)}
+.msg{min-height:0;margin:4px 0 12px;text-align:center}
+.msg .v{display:block;font:400 24px/1.1 var(--head);letter-spacing:.3px}
+.msg .v.ok{color:var(--green)}.msg .v.half{color:var(--yel)}.msg .v.no{color:#ff7b7b}.msg .v.try{color:#e2ccff}
+.msg .s{display:block;color:var(--soft);font-size:15px;margin-top:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{--c:var(--card2);--d:#17122d;position:relative;min-height:52px;border:0;border-radius:16px;padding:12px 20px;background:var(--c);color:#fff;
+  font:400 20px/1 var(--head);letter-spacing:.4px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 6px 0 var(--d),inset 0 2px 0 rgba(255,255,255,.18);transition:transform .07s,box-shadow .07s,filter .15s;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--d)}
+.btn.red{--c:linear-gradient(180deg,#ff5a52,#e5262a);--d:var(--redd)}
+.btn.yel{--c:linear-gradient(180deg,#ffe26b,#ffc81f);--d:#a77c00;color:#2a1d00;text-shadow:none}
+.btn.ghost{--c:transparent;--d:transparent;box-shadow:inset 0 0 0 2px var(--line2);text-shadow:none;font-size:17px;min-height:46px}
+.btn.ghost:active{transform:translateY(2px)}
+.btn[disabled]{filter:grayscale(.7) brightness(.7);cursor:not-allowed;transform:none}
+.btn.grow{flex:1 1 160px}
+.link{background:none;border:0;color:var(--mute);text-decoration:underline;text-underline-offset:3px;font-size:14.5px;padding:10px 6px;margin-top:4px}
+.link:hover{color:#fff}
+
+/* finish */
+.fin h2{margin:0;font:400 34px/1.05 var(--head);letter-spacing:.4px}
+.fin .big{display:flex;align-items:center;gap:16px;margin:4px 0 14px}
+.fin .pts{font:400 54px/1 var(--head);color:var(--yel)}
+.fin .pts small{font-size:24px;color:var(--mute)}
+.emo{font-size:22px;letter-spacing:2px;margin:0 0 14px}
+.badge{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,rgba(255,210,63,.18),transparent);border:1px solid rgba(255,210,63,.45);border-radius:16px;padding:10px 14px;margin:0 0 16px}
+.badge svg{width:46px;height:46px;flex:none}
+.badge b{display:block;font:400 20px/1.1 var(--head);color:var(--yel)}
+.badge span{font-size:14px;color:var(--soft)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+.stat{background:#1a1533;border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.stat b{display:block;font:400 26px/1 var(--head)}
+.stat span{font-size:12px;color:var(--mute);line-height:1.2;display:block;margin-top:4px}
+.next{color:var(--mute);text-align:center;margin:14px 0 0;font-size:15px}
+.next b{color:var(--yel);font-variant-numeric:tabular-nums}
+.review{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px}
+.review li{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;background:#1a1533;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14.5px}
+.review .n{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font:400 16px/1 var(--head);color:#130f24}
+.review .clean .n{background:var(--green)}.review .half .n{background:var(--yel)}.review .broken .n{background:var(--red);color:#fff}
+.review q{quotes:none;color:var(--soft)}
+.review .a{display:block;margin-top:2px;color:var(--mute)}
+.review .a b{color:#fff;font-weight:600}
+.more{margin-top:18px;text-align:center;font-size:15px;color:var(--mute)}
+.more a{color:var(--yel)}
+
+dialog{max-width:min(520px,92vw);border:2px solid var(--line2);border-radius:22px;background:var(--card);color:var(--ink);padding:22px 22px 18px;box-shadow:0 30px 80px -20px #000}
+dialog::backdrop{background:rgba(8,6,18,.7)}
+dialog h2{margin:0 0 10px;font:400 30px/1 var(--head)}
+dialog ul{padding-left:20px;margin:8px 0 16px;color:var(--soft)}
+dialog li{margin:6px 0}
+dialog .x{position:absolute;top:12px;right:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;background:#fff;color:#130f24;font-weight:600;padding:10px 16px;border-radius:12px;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.loading{padding:40px 10px;text-align:center;color:var(--mute)}
+
+footer{max-width:1080px;width:100%;margin:0 auto;padding:20px max(4vw,14px);color:var(--dim);font-size:13.5px;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
+footer a{text-decoration:underline;text-underline-offset:2px}footer a:hover{color:var(--ink)}
+@media (max-width:520px){.card{padding:16px}.box{border-radius:9px}.boxes{gap:5px}.title{margin-bottom:10px}.stats{gap:6px}.stat b{font-size:22px}}
+@media (prefers-reduced-motion:reduce){.idle,.glow{animation:none}.boxes.shake,.boxes.pop .box{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 2-2.7 2.4-2.7 4.3"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></symbol>
+  <symbol id="i-stats" viewBox="0 0 24 24"><path d="M5 20V12M12 20V5M19 20v-9"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</svg>
+<div class="kerb"></div>
+<header class="top">
+  <a class="logo" href="/" aria-label="Redline Trivia: all game modes"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 22a11 11 0 1 1 22 0" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><path d="M23.6 13.4A11 11 0 0 1 27 22" fill="none" stroke="#ff3b3b" stroke-width="3.4" stroke-linecap="round"/><path d="M16 22 24 12" stroke="#ff3b3b" stroke-width="3.4" stroke-linecap="round"/><circle cx="16" cy="22" r="3" fill="#fff"/></svg><span class="wm"><span>RED<b>LINE</b></span><i>TRIVIA</i></span></a>
+  <nav>
+    <button class="iconbtn" id="statsBtn" aria-label="Your stats"><svg class="ic"><use href="#i-stats"/></svg></button>
+    <button class="iconbtn" id="helpBtn" aria-label="How to play"><svg class="ic"><use href="#i-help"/></svg></button>
+  </nav>
+</header>
+
+<main>
+  <div class="title"><h1>STAIR<span>CASE</span></h1><span class="no" id="no"></span></div>
+  <div class="play">
+    <div class="scene">
+      <svg id="scene" viewBox="0 0 400 300" role="img" aria-label="Your climb">
+        <defs>
+          <pattern id="kerbPat" width="16" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#ff3b3b"/><rect x="8" width="8" height="8" fill="#fff"/></pattern>
+        </defs>
+        <g fill="#fff" id="stars"></g>
+        <g id="steps"></g>
+        <g id="summit">
+          <rect x="340" y="58" width="56" height="236" fill="#2b2350" stroke="#0d0a1c" stroke-width="2"/>
+          <rect x="340" y="58" width="56" height="6" fill="url(#kerbPat)"/>
+          <path d="M393 58V14" stroke="#fff" stroke-width="3"/>
+          <g transform="translate(365 14)"><rect width="28" height="18" fill="#fff"/><path d="M0 0h7v4.5H0zM14 0h7v4.5h-7zM7 4.5h7V9H7zM21 4.5h7V9h-7zM0 9h7v4.5H0zM14 9h7v4.5h-7zM7 13.5h7V18H7zM21 13.5h7V18h-7z" fill="#130f24"/></g>
+          <text x="368" y="86" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="12" fill="#fff" opacity=".5">TOP</text>
+        </g>
+        <rect x="0" y="290" width="400" height="10" fill="url(#kerbPat)"/>
+        <g id="fx"></g>
+        <g class="man" id="man" data-pose="stand">
+          <g class="idle">
+            <g class="pose stand"><path d="M-5 0L0-12L5 0M0-12V-26M0-23L-7-15M0-23L7-15"/></g>
+            <g class="pose jump"><path d="M-6-5L0-12L7-7M0-12V-26M0-23L-9-31M0-23L9-30"/></g>
+            <g class="pose cheer"><path d="M-5 0L0-12L5 0M0-12V-26M0-23L-8-35M0-23L8-35"/></g>
+            <path class="helm" d="M-8-33a8.2 8.2 0 0 1 16.4-1.6V-28H-8z"/>
+            <path class="visor" d="M0.6-35.4h6.6v4.2H1.8a1.2 1.2 0 0 1-1.2-1.2z"/>
+            <path class="glint" d="M2.6-34.4h2.6"/>
+            <path class="stripe" d="M-7.6-31.2h7.4"/>
+          </g>
+        </g>
+      </svg>
+      <div class="score" id="score">0<small>/8</small></div>
+    </div>
+
+    <section class="card" id="card" aria-live="polite"><div class="loading">Loading today's staircase…</div></section>
+  </div>
+</main>
+
+<footer>
+  <span>Staircase by Redline Trivia · a new staircase every day at midnight (Belgian time) · <a href="/">All game modes</a></span>
+  <span><a href="terms.html">Terms of use &amp; legal notice</a> · <a href="privacy.html">Privacy &amp; cookies</a></span>
+</footer>
+<div class="kerb b"></div>
+
+<dialog id="help" aria-labelledby="hT">
+  <button class="iconbtn x" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  <h2 id="hT">How to climb</h2>
+  <ul>
+    <li>There are <b>8 steps</b>. On step 1 the answer has 1 letter or digit, on step 2 it has 2, and so on up to 8.</li>
+    <li>Only answers that fit the boxes count. Spaces and punctuation don't: <i>King Lear</i> fills 8 boxes.</li>
+    <li>Right answer: you climb. Wrong answer: the step crumbles and you leap over the gap.</li>
+    <li>A clean step is worth 1 point. <b>Reveal a letter</b> if you're stuck, but that step is then worth ½.</li>
+    <li><b>Hard steps</b> give you a second guess. A right second guess is worth ½.</li>
+    <li>Climb all 8 steps cleanly to earn the <b>Clean Climb</b> badge.</li>
+    <li>A new staircase appears every day at midnight, Belgian time.</li>
+  </ul>
+  <button class="btn yel" data-close style="width:100%">Let's climb</button>
+</dialog>
+<dialog id="statsD" aria-labelledby="sT">
+  <button class="iconbtn x" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  <h2 id="sT">Your climbs</h2>
+  <div id="statsBody"></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* SITE_URL: public address used in the share text. RESET_TZ: when a new staircase starts. */
+window.ST_CONFIG = { SITE_URL: 'redlinetrivia.com/staircase', RESET_TZ: 'Europe/Brussels' };
+</script>
+<script src="js/staircase.js"></script>
+</body>
+</html>
