@@ -50,12 +50,17 @@
       el('rect', { class: 'gap', x: x + 1, y: y + 1, width: 38, height: h - 2 }, g);
       const f = el('g', { class: 'fall' }, g);
       el('rect', { class: 'body', x, y, width: 40, height: h }, f);
+      el('rect', { x: x + 1, y: y + 6, width: 2.5, height: h - 7, fill: '#fff', opacity: 0.07 }, f);
+      for (let ly = y + 30; ly < 286; ly += 24) el('rect', { x: x + 1, y: ly, width: 38, height: 1, fill: '#0d0a1c', opacity: 0.35 }, f);
       el('rect', { class: 'cap', x, y, width: 40, height: 6 }, f);
       el('path', { class: 'crack', d: `M${x + 8} ${y + 6}l7 9-5 7 9 8-4 9 7 10` }, f);
       el('rect', { class: 'glow', x: x + 1.5, y: y + 1.5, width: 37, height: h - 3, rx: 2 }, f);
       const t = el('text', { class: 'num', x: x + 20, y: y + 24 }, f); t.textContent = i + 1;
       stepEls.push(g);
     }
+    const bun = $('#bunting'), q = t => [(1 - t) * (1 - t) * 0 + 2 * (1 - t) * t * 200 + t * t * 393, (1 - t) * (1 - t) * 112 + 2 * (1 - t) * t * 70 + t * t * 22];
+    el('path', { d: 'M0 112Q200 70 393 22', fill: 'none', stroke: '#c9c2ea', 'stroke-width': 1, opacity: 0.5 }, bun);
+    for (let k = 1; k < 20; k++) { const [a, b] = q(k / 20), [c, d] = q((k + 0.45) / 20); el('path', { d: `M${a.toFixed(1)} ${b.toFixed(1)}L${c.toFixed(1)} ${d.toFixed(1)}L${((a + c) / 2).toFixed(1)} ${((b + d) / 2 + 9).toFixed(1)}z`, fill: ['#ff3b3b', '#fff', '#ffd23f'][k % 3], opacity: 0.85 }, bun); }
     const city = $('#city'); let cx = -4;
     while (cx < 400) {
       const w = 16 + Math.floor(rnd() * 20), h = 34 + Math.floor(rnd() * 80), y = 290 - h;
@@ -202,7 +207,11 @@
       num.textContent = Math.ceil(left);
       pe.textContent = fmt(pointsFor(e, st.tries || st.hint ? 'half' : 'clean')) + ' pts';
       box.classList.toggle('low', left <= 10);
-      if (left <= 0 && !pausedAt) { clearInterval(tickT); finishStep('broken', '', true); }
+      if (left <= 0 && !pausedAt) {
+        clearInterval(tickT);
+        const s = P[st.r.length], v = ($('#ans') || {}).value || '', ok = s.a.concat(s.x || []).map(norm);
+        if (ok.includes(v)) finishStep(st.tries || st.hint ? 'half' : 'clean', v); else finishStep('broken', v.length === st.r.length + 1 ? v : '', true);
+      }
     };
     tick(); tickT = setInterval(tick, 100);
   }
