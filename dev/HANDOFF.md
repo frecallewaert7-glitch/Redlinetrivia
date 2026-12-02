@@ -43,6 +43,19 @@ Read this first. It sums up the long first chat, so a new chat can pick up the w
   - In a 90-day simulation a specific question returns after at least 4 weeks (median about 6 weeks). Geography returns after about 3 weeks. A sub-theme returns after at least 10 days.
 - **Still needed:** about 100 more non-geography and about 50 more geography questions. Fill sub-themes that have only one question first: golf, TV, business, culture, YouTube, Instagram and similar.
 
+## Owner's taste and decisions (from the 2 Dec 2026 chat). Read this before changing anything
+- **How to work:** the owner has a small weekly usage budget. Be efficient: do exactly what was asked, test it (headless Chrome screenshots), show screenshots, keep replies short. Casual English is fine.
+- **Testing:** the owner tries everything in the private preview artifact first (https://claude.ai/artifact/3r73CEEwMYPArgWuQZdmxS). After each change: copy `index.html`, `staircase.html`, `js/staircase.js` to a preview folder, point `/brakepoint` links to https://redlinetrivia.com/, `/staircase` to `staircase.html`, `/` to `index.html`, terms/privacy to the live site, set `REPLAY: true` in ST_CONFIG, then republish with publish_files (slug `170d7167-bb82-4225-a0c3-b62d0b688a3f`). Family members play it via the Play again button.
+- **Branding:** the name stays Redline Trivia (redlinetrivia.com). The top-left logo is the REDLINE TRIVIA lettering only, with no symbol (the owner looked at 4 icon ideas and preferred none). The browser-tab favicon is still the old gauge; changing it is optional.
+- **Homepage:** a list of game modes with subtly magnetic cards (not overdone). Cards show only "5 questions a day" / "8 questions a day"; labels DAILY (Brake Point) and DAILY + NEW (Staircase). The look is playful but not childish or bubbly, and not sharp either: medium-rounded corners, flat shadows.
+- **Brake Point:** the original game renamed ("Redline" became the site name). Leave it alone unless asked.
+- **Staircase (the owner loves it):**
+  - Timer: 30 s a step. Full 1,000 points within 5 s, then down to 300 at 30 s. A right answer that is typed but not submitted when time runs out still scores.
+  - Likes lively animation: crouch/squash jumps with dust, steps that shake, split into chunks and fall with a red flash and screen shake, point pop-ups, flip-in letters, confetti.
+  - Likes a detailed night scene: moon, drifting clouds, racing bunting, hills, a skyline with lit windows, twinkling stars and a shooting star. NO floodlights (the owner called them "UFOs"). It should never look "too simple".
+  - The owner praised the questions; keep the same style (open questions, boxes filter the length, 2 hard steps a day).
+- **Next ideas:** many more Staircase puzzles (60+), set the launch date, the weekly Brake Point freeze before deploying, new ads per mode, more modes later (see below), maybe a new favicon. Deploying waits for Netlify credits: keep `[skip netlify]`.
+
 ## Code map
 - `brakepoint.html` (the Brake Point page; was `index.html`), `js/data.js` (country and capital data), `js/engine.js` (all logic and templates), `js/ui.js`. Data lives in `data/*.json`.
 - **Row format:** `[name, aliases ('|'), value or [values], sitelinks, noteIdx, regions, lat, lon]` plus a notes list `c`.
