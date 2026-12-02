@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redline Trivia: daily trivia games</title>
+<script>
+/* Old Brake Point challenge links (redlinetrivia.com/#vs-CODE) still work: send them to the game's own page. */
+(function () { try { var h = location.hash; if (h && h.indexOf('#vs-') === 0) location.replace('/brakepoint' + location.search + h); } catch (e) {} })();
+</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#160f24">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Redline Trivia: daily trivia games">
+<meta property="og:description" content="Free daily trivia games. Brake Point: get as close to the limit as you dare. Staircase: climb eight steps, one letter longer each time.">
+<meta property="og:image" content="https://redlinetrivia.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Redline Trivia: free daily trivia games. Brake Point: get as close to the limit as you dare. Staircase: climb eight steps, one letter longer each time.">
+<link rel="canonical" href="https://redlinetrivia.com/">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:dark;
+  --bg:#130f24;--card:#231c42;--card2:#2b2350;--line:#3b3168;--line2:#4d4282;
+  --ink:#fff;--soft:#c9c2ea;--mute:#9890c2;--dim:#6f689a;
+  --red:#ff3b3b;--redd:#8e0d12;--yel:#ffd23f;--green:#3ee08b;--purple:#b77bff;
+  --head:'Lilita One','Arial Rounded MT Bold','Trebuchet MS',sans-serif;--body:Rubik,'Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.5 var(--body);min-height:100vh;display:flex;flex-direction:column;overflow-x:clip;
+  background:radial-gradient(900px 420px at 20% -60px,rgba(183,123,255,.22),transparent 70%),radial-gradient(800px 420px at 85% -80px,rgba(255,59,59,.18),transparent 70%),linear-gradient(180deg,#1b1436 0,#130f24 520px) fixed,var(--bg)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.kerb{height:12px;flex:none;background:repeating-linear-gradient(90deg,var(--red) 0 36px,#fff 36px 72px);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.kerb.b{margin-top:auto}
+.top{display:flex;align-items:center;max-width:1080px;width:100%;margin:0 auto;padding:14px max(4vw,14px)}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;font:400 30px/1 var(--head);color:#fff;letter-spacing:.5px;transform:skewX(-8deg);text-shadow:0 3px 0 #0b0818}
+.logo b{color:var(--red);font-weight:400}
+.logo svg{width:34px;height:34px;transform:skewX(8deg)}
+.logo .wm{display:flex;flex-direction:column;line-height:.92}
+.logo .wm i{font:800 10.5px/1 var(--body);font-style:normal;letter-spacing:5.2px;color:var(--soft);margin-top:3px;text-shadow:none;padding-left:2px}
+main{width:100%;max-width:1080px;margin:0 auto;padding:0 max(4vw,14px) 40px}
+.hero{text-align:center;padding:18px 0 8px}
+.wordmark{margin:0;font:400 clamp(54px,11vw,120px)/.86 var(--head);letter-spacing:1px;transform:skewX(-9deg);color:#fff;
+  text-shadow:0 6px 0 #0b0818,0 0 60px rgba(255,59,59,.25);-webkit-text-stroke:2px #0b0818;paint-order:stroke fill}
+.wordmark span{color:var(--red)}
+.wordmark small{display:block;font-size:.34em;letter-spacing:.42em;color:var(--soft);-webkit-text-stroke:0;text-shadow:0 3px 0 #0b0818;margin-top:.35em;padding-left:.42em}
+.tagline{display:inline-block;margin:20px 0 0;padding:8px 16px;border-radius:999px;background:var(--yel);color:#2a1d00;font:400 clamp(17px,2.6vw,21px)/1.1 var(--head);transform:rotate(-2deg);box-shadow:0 4px 0 #a77c00}
+.lede{max-width:520px;margin:16px auto 0;color:var(--soft)}
+
+/* mode cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px;margin:34px auto 0;max-width:900px;perspective:1000px}
+.mode{--mx:0px;--my:0px;--rx:0deg;--ry:0deg;position:relative;display:flex;flex-direction:column;border-radius:26px;padding:22px 22px 24px;text-decoration:none;color:var(--ink);
+  background:linear-gradient(180deg,var(--card2),var(--card));border:2px solid var(--line);
+  box-shadow:0 8px 0 #0d0a1c,0 26px 50px -24px rgba(0,0,0,.8);
+  transform:translate3d(var(--mx),var(--my),0) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .45s cubic-bezier(.2,.8,.2,1),border-color .2s,box-shadow .2s;will-change:transform}
+.mode::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(320px circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.10),transparent 60%)}
+.mode:hover{border-color:var(--line2);transition:transform .12s ease-out,border-color .2s}
+.mode:hover::after{opacity:1}
+.mode.bp{--accent:var(--red)}
+.mode.st{--accent:var(--yel)}
+.art{height:170px;border-radius:18px;margin-bottom:18px;overflow:hidden;position:relative;
+  background:radial-gradient(240px 120px at 50% 110%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%),#17122d;border:2px solid #0d0a1c}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.tag{position:absolute;top:12px;left:12px;z-index:1;font:800 11px/1 var(--body);letter-spacing:1.6px;padding:6px 9px;border-radius:8px;background:var(--accent);color:#1b1230}
+.mode.bp .tag{color:#fff}
+.mode h2{margin:0;font:400 36px/1 var(--head);letter-spacing:.5px}
+.mode p{margin:8px 0 14px;color:var(--soft)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}
+.meta li{font-size:13.5px;color:var(--soft);background:#1a1533;border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+.status{min-height:21px;margin:-6px 0 14px;font-size:14px;color:var(--green);font-weight:600}
+.play{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:12px 22px;border-radius:16px;font:400 21px/1 var(--head);letter-spacing:.4px;
+  transform:translate3d(calc(var(--mx) * .7),calc(var(--my) * .7),0);transition:transform .45s cubic-bezier(.2,.8,.2,1);
+  box-shadow:0 6px 0 var(--d),inset 0 2px 0 rgba(255,255,255,.2)}
+.mode:hover .play{transition:transform .12s ease-out}
+.bp .play{--d:var(--redd);background:linear-gradient(180deg,#ff5a52,#e5262a);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.st .play{--d:#a77c00;background:linear-gradient(180deg,#ffe26b,#ffc81f);color:#2a1d00}
+.play svg{width:20px;height:20px}
+.mode:active .play{box-shadow:0 2px 0 var(--d),inset 0 2px 0 rgba(255,255,255,.2)}
+
+.soon{max-width:900px;margin:26px auto 0;text-align:center;color:var(--mute);font-size:15px}
+.soon b{color:var(--yel);font-variant-numeric:tabular-nums}
+
+footer{max-width:1080px;width:100%;margin:0 auto;padding:20px max(4vw,14px);color:var(--dim);font-size:13.5px;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
+footer a{text-decoration:underline;text-underline-offset:2px}footer a:hover{color:var(--ink)}
+
+/* stair art: stickman bobs on the top step */
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes needle{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(4deg)}}
+.st .man{animation:bob 1.6s ease-in-out infinite}
+.bp .needle{transform-origin:160px 132px;animation:needle 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.st .man,.bp .needle{animation:none}.mode,.play{transition:none}}
+@media (max-width:520px){.grid{gap:20px;margin-top:26px}.art{height:150px}.mode h2{font-size:32px}}
+</style>
+</head>
+<body>
+<div class="kerb"></div>
+<header class="top">
+  <a class="logo" href="/" aria-label="Redline Trivia home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 22a11 11 0 1 1 22 0" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><path d="M23.6 13.4A11 11 0 0 1 27 22" fill="none" stroke="#ff3b3b" stroke-width="3.4" stroke-linecap="round"/><path d="M16 22 24 12" stroke="#ff3b3b" stroke-width="3.4" stroke-linecap="round"/><circle cx="16" cy="22" r="3" fill="#fff"/></svg><span class="wm"><span>RED<b>LINE</b></span><i>TRIVIA</i></span></a>
+</header>
+
+<main>
+  <section class="hero">
+    <h1 class="wordmark">RED<span>LINE</span><small>TRIVIA</small></h1>
+    <div class="tagline">Daily trivia, built for racing brains.</div>
+    <p class="lede">Pick a game. Both reset every night at midnight (Belgian time), and everyone plays the same puzzle.</p>
+  </section>
+
+  <div class="grid">
+    <a class="mode bp" href="/brakepoint" data-magnet>
+      <div class="art" aria-hidden="true">
+        <span class="tag">5 LAPS</span>
+        <svg viewBox="0 0 320 170">
+          <path d="M60 132a100 100 0 0 1 200 0" fill="none" stroke="#2f2757" stroke-width="18" stroke-linecap="round"/>
+          <path d="M60 132a100 100 0 0 1 172-69" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 17" opacity=".7"/>
+          <path d="M232 63a100 100 0 0 1 28 69" fill="none" stroke="#ff3b3b" stroke-width="18" stroke-linecap="round"/>
+          <g class="needle"><path d="M160 132 236 74" stroke="#ffd23f" stroke-width="6" stroke-linecap="round"/></g>
+          <circle cx="160" cy="132" r="12" fill="#fff"/><circle cx="160" cy="132" r="5" fill="#ff3b3b"/>
+          <g fill="#ff3b3b"><circle cx="118" cy="22" r="6"/><circle cx="139" cy="22" r="6"/><circle cx="160" cy="22" r="6" fill="#ffd23f"/><circle cx="181" cy="22" r="6" fill="#3ee08b"/><circle cx="202" cy="22" r="6" fill="#3ee08b" opacity=".35"/></g>
+        </svg>
+      </div>
+      <h2>Brake Point</h2>
+      <p>Every lap sets a limit. Name something just under it: the closer you get, the more you score. Go over and the engine blows.</p>
+      <ul class="meta"><li>5 laps a day</li><li>About 5 minutes</li><li>Challenge a friend</li></ul>
+      <span class="play">Race <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+
+    <a class="mode st" href="/staircase" data-magnet>
+      <div class="art" aria-hidden="true">
+        <span class="tag">NEW · 8 STEPS</span>
+        <svg viewBox="0 0 320 170">
+          <g fill="#2f2757" stroke="#0d0a1c" stroke-width="2"><rect x="22" y="150" width="31" height="20"/><rect x="53" y="136" width="31" height="34"/><rect x="84" y="122" width="31" height="48"/><rect x="115" y="108" width="31" height="62"/><rect x="146" y="94" width="31" height="76"/><rect x="177" y="80" width="31" height="90"/><rect x="208" y="66" width="31" height="104"/><rect x="239" y="52" width="31" height="118"/></g>
+          <g><rect x="146" y="94" width="31" height="5" fill="#ff3b3b"/><rect x="22" y="150" width="31" height="5" fill="#3ee08b"/><rect x="53" y="136" width="31" height="5" fill="#3ee08b"/><rect x="84" y="122" width="31" height="5" fill="#ffd23f"/><rect x="115" y="108" width="31" height="5" fill="#3ee08b"/><rect x="177" y="80" width="31" height="5" fill="#3ee08b"/><rect x="208" y="66" width="31" height="5" fill="#3ee08b"/></g>
+          <g fill="#fff" opacity=".45" font-family="Lilita One,sans-serif" font-size="12" text-anchor="middle"><text x="37.5" y="168">1</text><text x="68.5" y="154">2</text><text x="99.5" y="140">3</text><text x="130.5" y="126">4</text><text x="161.5" y="112">5</text><text x="192.5" y="98">6</text><text x="223.5" y="84">7</text><text x="254.5" y="70">8</text></g>
+          <path d="M270 52h14v-38" stroke="#fff" stroke-width="3" fill="none"/>
+          <g transform="translate(284 14)"><rect width="24" height="16" fill="#fff"/><path d="M0 0h6v4H0zM12 0h6v4h-6zM6 4h6v4H6zM18 4h6v4h-6zM0 8h6v4H0zM12 8h6v4h-6zM6 12h6v4H6zM18 12h6v4h-6z" fill="#130f24"/></g>
+          <g class="man"><g transform="translate(255 52) scale(1.25)" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M-6 0l6-13 6 13M0-13v-16M0-25l-9 8M0-25l10-9"/>
+            <circle cx="0" cy="-37" r="8" fill="#ff3b3b" stroke="#0d0a1c" stroke-width="2.4"/>
+            <path d="M1-38h7" stroke="#130f24" stroke-width="4"/>
+          </g></g>
+        </svg>
+      </div>
+      <h2>Staircase</h2>
+      <p>Eight questions, eight steps. Each answer is one letter longer than the last. Miss one and the step crumbles under your feet.</p>
+      <ul class="meta"><li>8 steps a day</li><li>About 4 minutes</li><li>Letter hints</li></ul>
+      <div class="status" id="stStatus"></div>
+      <span class="play">Climb <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+  </div>
+
+  <p class="soon">New puzzles in <b id="cd">--:--:--</b> · more game modes are on the way</p>
+</main>
+
+<footer>
+  <span>Redline Trivia · free daily trivia games · new puzzles every day at midnight (Belgian time)</span>
+  <span><a href="terms.html">Terms of use &amp; legal notice</a> · <a href="privacy.html">Privacy &amp; cookies</a></span>
+</footer>
+<div class="kerb b"></div>
+
+<script>
+(function () {
+  'use strict';
+  // Magnetic cards: lean a few pixels toward the mouse. Only with a real mouse, never with reduced motion.
+  var fine = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (fine && !calm) {
+    document.querySelectorAll('[data-magnet]').forEach(function (el) {
+      var raf = 0;
+      el.addEventListener('pointermove', function (e) {
+        var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(function () {
+          el.style.setProperty('--mx', (x * 10).toFixed(2) + 'px');
+          el.style.setProperty('--my', (y * 8).toFixed(2) + 'px');
+          el.style.setProperty('--rx', (-y * 5).toFixed(2) + 'deg');
+          el.style.setProperty('--ry', (x * 6).toFixed(2) + 'deg');
+          el.style.setProperty('--gx', ((x + 0.5) * 100).toFixed(1) + '%');
+          el.style.setProperty('--gy', ((y + 0.5) * 100).toFixed(1) + '%');
+        });
+      });
+      el.addEventListener('pointerleave', function () {
+        cancelAnimationFrame(raf);
+        ['--mx', '--my', '--rx', '--ry'].forEach(function (p) { el.style.removeProperty(p); });
+      });
+    });
+  }
+
+  // Countdown to the next midnight in Brussels
+  var cd = document.getElementById('cd');
+  function msLeft() {
+    var p = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
+      .formatToParts(new Date()).forEach(function (x) { p[x.type] = +x.value; });
+    return 864e5 - ((p.hour * 60 + p.minute) * 60 + p.second) * 1000;
+  }
+  function tick() { var s = Math.max(0, Math.floor(msLeft() / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60;
+    cd.textContent = h + ':' + String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0'); }
+  try { tick(); setInterval(tick, 1000); } catch (e) { cd.parentNode.hidden = true; }
+
+  // Staircase: show today's result if already climbed
+  try {
+    var t = JSON.parse(localStorage.getItem('rlstair1:today') || 'null');
+    var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels' }).format(new Date());
+    if (t && t.date === today && t.done) document.getElementById('stStatus').textContent = '✓ Climbed today: ' + t.score + '/8';
+  } catch (e) { /* storage unavailable */ }
+})();
+</script>
+</body>
+</html>
