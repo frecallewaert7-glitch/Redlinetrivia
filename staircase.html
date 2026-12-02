@@ -96,6 +96,20 @@ main{width:100%;max-width:1080px;margin:0 auto;padding:0 max(4vw,14px) 36px}
 .chip{font:800 11.5px/1 var(--body);letter-spacing:1.4px;text-transform:uppercase;padding:7px 10px;border-radius:9px;background:#1a1533;border:1px solid var(--line);color:var(--soft)}
 .chip.k{background:var(--yel);border-color:var(--yel);color:#2a1d00}
 .chip.hard{background:rgba(183,123,255,.18);border-color:var(--purple);color:#e2ccff}
+.timer{position:relative;height:30px;border-radius:10px;background:#17122d;border:2px solid var(--line);overflow:hidden;margin:0 0 14px}
+.timer i{position:absolute;inset:0 auto 0 0;width:100%;background:repeating-linear-gradient(-45deg,#3ee08b 0 12px,#35c97b 12px 24px);transition:width .1s linear}
+.timer.low i{background:repeating-linear-gradient(-45deg,#ff3b3b 0 12px,#e5262a 12px 24px)}
+.timer.low{animation:tpulse .8s ease-in-out infinite}
+@keyframes tpulse{50%{border-color:var(--red)}}
+.timer span,.timer em{position:absolute;top:50%;transform:translateY(-50%);font:400 17px/1 var(--head);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+.timer span{left:10px}.timer em{right:10px;font-style:normal;font-size:14px}
+.pop{font:400 17px var(--head);text-anchor:middle;paint-order:stroke;stroke:#0d0a1c;stroke-width:4px;stroke-linejoin:round}
+.boxes.flip .box{animation:flip .42s ease-out backwards}
+@keyframes flip{0%{transform:rotateX(90deg)}60%{transform:rotateX(-12deg)}100%{transform:rotateX(0)}}
+#stars .tw{animation:tw 2.6s ease-in-out infinite}
+@keyframes tw{50%{opacity:.05}}
+#flag{transform-box:fill-box;transform-origin:0 50%;animation:wave 1.6s ease-in-out infinite}
+@keyframes wave{50%{transform:skewY(-6deg) scaleX(.94)}}
 .q{margin:0 0 16px;font:600 clamp(20px,3.2vw,24px)/1.3 var(--body)}
 .boxwrap{position:relative;margin:0 0 8px}
 .boxes{display:flex;gap:6px;justify-content:center}
@@ -136,8 +150,9 @@ main{width:100%;max-width:1080px;margin:0 auto;padding:0 max(4vw,14px) 36px}
 /* finish */
 .fin h2{margin:0;font:400 34px/1.05 var(--head);letter-spacing:.4px}
 .fin .big{display:flex;align-items:center;gap:16px;margin:4px 0 14px}
-.fin .pts{font:400 54px/1 var(--head);color:var(--yel)}
-.fin .pts small{font-size:24px;color:var(--mute)}
+.fin .big{align-items:baseline;gap:10px;flex-wrap:wrap}
+.fin .pts{font:400 58px/1 var(--head);color:var(--yel);font-variant-numeric:tabular-nums;text-shadow:0 4px 0 #0b0818}
+.fin .of{color:var(--mute);font-size:15px}
 .emo{font-size:22px;letter-spacing:2px;margin:0 0 14px}
 .badge{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,rgba(255,210,63,.18),transparent);border:1px solid rgba(255,210,63,.45);border-radius:16px;padding:10px 14px;margin:0 0 16px}
 .badge svg{width:46px;height:46px;flex:none}
@@ -172,7 +187,7 @@ dialog .x{position:absolute;top:12px;right:12px}
 footer{max-width:1080px;width:100%;margin:0 auto;padding:20px max(4vw,14px);color:var(--dim);font-size:13.5px;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
 footer a{text-decoration:underline;text-underline-offset:2px}footer a:hover{color:var(--ink)}
 @media (max-width:520px){.card{padding:16px}.box{border-radius:9px}.boxes{gap:5px}.title{margin-bottom:10px}.stats{gap:6px}.stat b{font-size:22px}}
-@media (prefers-reduced-motion:reduce){.idle,.glow{animation:none}.boxes.shake,.boxes.pop .box{animation:none}}
+@media (prefers-reduced-motion:reduce){.idle,.glow,.timer.low,#stars .tw,#flag{animation:none}.boxes.shake,.boxes.pop .box,.boxes.flip .box{animation:none}}
 </style>
 </head>
 <body>
@@ -204,7 +219,7 @@ footer a{text-decoration:underline;text-underline-offset:2px}footer a:hover{colo
           <rect x="340" y="58" width="56" height="236" fill="#2b2350" stroke="#0d0a1c" stroke-width="2"/>
           <rect x="340" y="58" width="56" height="6" fill="url(#kerbPat)"/>
           <path d="M393 58V14" stroke="#fff" stroke-width="3"/>
-          <g transform="translate(365 14)"><rect width="28" height="18" fill="#fff"/><path d="M0 0h7v4.5H0zM14 0h7v4.5h-7zM7 4.5h7V9H7zM21 4.5h7V9h-7zM0 9h7v4.5H0zM14 9h7v4.5h-7zM7 13.5h7V18H7zM21 13.5h7V18h-7z" fill="#130f24"/></g>
+          <g transform="translate(365 14)"><g id="flag"><rect width="28" height="18" fill="#fff"/><path d="M0 0h7v4.5H0zM14 0h7v4.5h-7zM7 4.5h7V9H7zM21 4.5h7V9h-7zM0 9h7v4.5H0zM14 9h7v4.5h-7zM7 13.5h7V18H7zM21 13.5h7V18h-7z" fill="#130f24"/></g></g>
           <text x="368" y="86" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="12" fill="#fff" opacity=".5">TOP</text>
         </g>
         <rect x="0" y="290" width="400" height="10" fill="url(#kerbPat)"/>
@@ -221,7 +236,7 @@ footer a{text-decoration:underline;text-underline-offset:2px}footer a:hover{colo
           </g>
         </g>
       </svg>
-      <div class="score" id="score">0<small>/8</small></div>
+      <div class="score" id="score">0<small> pts</small></div>
     </div>
 
     <section class="card" id="card" aria-live="polite"><div class="loading">Loading today's staircase…</div></section>
@@ -241,8 +256,9 @@ footer a{text-decoration:underline;text-underline-offset:2px}footer a:hover{colo
     <li>There are <b>8 steps</b>. On step 1 the answer has 1 letter or digit, on step 2 it has 2, and so on up to 8.</li>
     <li>Only answers that fit the boxes count. Spaces and punctuation don't: <i>King Lear</i> fills 8 boxes.</li>
     <li>Right answer: you climb. Wrong answer: the step crumbles and you leap over the gap.</li>
-    <li>A clean step is worth 1 point. <b>Reveal a letter</b> if you're stuck, but that step is then worth ½.</li>
-    <li><b>Hard steps</b> give you a second guess. A right second guess is worth ½.</li>
+    <li>Each step has <b>30 seconds</b> and is worth up to <b>1,000 points</b>. Answer within 3 seconds for the full 1,000; the slower you are, the fewer points (at least 300). Run out of time and the step crumbles.</li>
+    <li><b>Reveal a letter</b> if you're stuck, but that step then scores half.</li>
+    <li><b>Hard steps</b> give you a second guess. A right second guess scores half.</li>
     <li>Climb all 8 steps cleanly to earn the <b>Clean Climb</b> badge.</li>
     <li>A new staircase appears every day at midnight, Belgian time.</li>
   </ul>

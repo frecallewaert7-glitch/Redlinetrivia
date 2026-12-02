@@ -141,8 +141,8 @@ footer a{text-decoration:underline;text-underline-offset:2px}footer a:hover{colo
         </svg>
       </div>
       <h2>Staircase</h2>
-      <p>Eight questions, eight steps. Each answer is one letter longer than the last. Miss one and the step crumbles under your feet.</p>
-      <ul class="meta"><li>8 steps a day</li><li>About 4 minutes</li><li>Letter hints</li></ul>
+      <p>Eight questions, eight steps, each answer one letter longer than the last. Answer fast for up to 1,000 points a step. Miss one and the step crumbles under your feet.</p>
+      <ul class="meta"><li>8 steps a day</li><li>About 4 minutes</li><li>30 seconds a step</li></ul>
       <div class="status" id="stStatus"></div>
       <span class="play">Climb <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
@@ -200,7 +200,7 @@ footer a{text-decoration:underline;text-underline-offset:2px}footer a:hover{colo
   try {
     var t = JSON.parse(localStorage.getItem('rlstair1:today') || 'null');
     var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels' }).format(new Date());
-    if (t && t.date === today && t.done) document.getElementById('stStatus').textContent = '✓ Climbed today: ' + t.score + '/8';
+    if (t && t.date === today && t.done) document.getElementById('stStatus').textContent = '✓ Climbed today: ' + t.score;
   } catch (e) { /* storage unavailable */ }
 })();
 </script>
