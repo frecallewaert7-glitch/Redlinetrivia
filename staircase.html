@@ -107,6 +107,11 @@ main{width:100%;max-width:1080px;margin:0 auto;padding:0 max(4vw,14px) 36px}
 .boxes.flip .box{animation:flip .42s ease-out backwards}
 @keyframes flip{0%{transform:rotateX(90deg)}60%{transform:rotateX(-12deg)}100%{transform:rotateX(0)}}
 #stars .tw{animation:tw 2.6s ease-in-out infinite}
+.beams{animation:beam 4s ease-in-out infinite}
+@keyframes beam{50%{opacity:.6}}
+#city .blink{animation:tw 3.4s steps(1) infinite}
+.shoot{opacity:0;animation:shoot 9s ease-in 2s infinite}
+@keyframes shoot{0%{opacity:0;transform:translate(340px,8px)}2%{opacity:.9}9%{opacity:0;transform:translate(220px,54px)}100%{opacity:0;transform:translate(220px,54px)}}
 @keyframes tw{50%{opacity:.05}}
 #flag{transform-box:fill-box;transform-origin:0 50%;animation:wave 1.6s ease-in-out infinite}
 @keyframes wave{50%{transform:skewY(-6deg) scaleX(.94)}}
@@ -187,7 +192,7 @@ dialog .x{position:absolute;top:12px;right:12px}
 footer{max-width:1080px;width:100%;margin:0 auto;padding:20px max(4vw,14px);color:var(--dim);font-size:13.5px;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
 footer a{text-decoration:underline;text-underline-offset:2px}footer a:hover{color:var(--ink)}
 @media (max-width:520px){.card{padding:16px}.box{border-radius:9px}.boxes{gap:5px}.title{margin-bottom:10px}.stats{gap:6px}.stat b{font-size:22px}}
-@media (prefers-reduced-motion:reduce){.idle,.glow,.timer.low,#stars .tw,#flag{animation:none}.boxes.shake,.boxes.pop .box,.boxes.flip .box{animation:none}}
+@media (prefers-reduced-motion:reduce){.idle,.glow,.timer.low,#stars .tw,#flag,.beams,#city .blink,.shoot{animation:none}.boxes.shake,.boxes.pop .box,.boxes.flip .box{animation:none}}
 </style>
 </head>
 <body>
@@ -211,9 +216,21 @@ footer a{text-decoration:underline;text-underline-offset:2px}footer a:hover{colo
     <div class="scene">
       <svg id="scene" viewBox="0 0 400 300" role="img" aria-label="Your climb">
         <defs>
+          <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d0" stop-opacity=".32"/><stop offset="1" stop-color="#fff6d0" stop-opacity="0"/></linearGradient>
+          <radialGradient id="moonG"><stop offset=".35" stop-color="#fff3c4" stop-opacity=".55"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient>
+          <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b77bff" stop-opacity="0"/><stop offset=".7" stop-color="#ff3b3b" stop-opacity=".12"/><stop offset="1" stop-color="#ff3b3b" stop-opacity=".22"/></linearGradient>
           <pattern id="kerbPat" width="16" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#ff3b3b"/><rect x="8" width="8" height="8" fill="#fff"/></pattern>
         </defs>
+        <rect x="0" y="150" width="400" height="140" fill="url(#haze)"/>
         <g fill="#fff" id="stars"></g>
+        <path class="shoot" d="M0 0l-34 13" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+        <circle cx="64" cy="50" r="40" fill="url(#moonG)"/>
+        <circle cx="64" cy="50" r="13" fill="#fff3c4"/><circle cx="59" cy="46" r="3" fill="#ecd9a0"/><circle cx="69" cy="55" r="2.2" fill="#ecd9a0"/><circle cx="68" cy="44" r="1.5" fill="#ecd9a0"/>
+        <g id="city"></g>
+        <g class="beams"><path d="M126 40L56 290h120z" fill="url(#beam)"/><path d="M290 40L214 290h130z" fill="url(#beam)"/></g>
+        <g fill="#241d47"><rect x="124.5" y="40" width="3" height="250"/><rect x="288.5" y="40" width="3" height="250"/></g>
+        <g fill="#fff6d0"><rect x="116" y="33" width="20" height="8" rx="1.5"/><rect x="280" y="33" width="20" height="8" rx="1.5"/></g>
+        <g fill="#130f24"><rect x="119" y="35" width="2" height="4"/><rect x="125" y="35" width="2" height="4"/><rect x="131" y="35" width="2" height="4"/><rect x="283" y="35" width="2" height="4"/><rect x="289" y="35" width="2" height="4"/><rect x="295" y="35" width="2" height="4"/></g>
         <g id="steps"></g>
         <g id="summit">
           <rect x="340" y="58" width="56" height="236" fill="#2b2350" stroke="#0d0a1c" stroke-width="2"/>
@@ -256,7 +273,7 @@ footer a{text-decoration:underline;text-underline-offset:2px}footer a:hover{colo
     <li>There are <b>8 steps</b>. On step 1 the answer has 1 letter or digit, on step 2 it has 2, and so on up to 8.</li>
     <li>Only answers that fit the boxes count. Spaces and punctuation don't: <i>King Lear</i> fills 8 boxes.</li>
     <li>Right answer: you climb. Wrong answer: the step crumbles and you leap over the gap.</li>
-    <li>Each step has <b>30 seconds</b> and is worth up to <b>1,000 points</b>. Answer within 3 seconds for the full 1,000; the slower you are, the fewer points (at least 300). Run out of time and the step crumbles.</li>
+    <li>Each step has <b>30 seconds</b> and is worth up to <b>1,000 points</b>. Answer within 5 seconds for the full 1,000; the slower you are, the fewer points (at least 300). Run out of time and the step crumbles.</li>
     <li><b>Reveal a letter</b> if you're stuck, but that step then scores half.</li>
     <li><b>Hard steps</b> give you a second guess. A right second guess scores half.</li>
     <li>Climb all 8 steps cleanly to earn the <b>Clean Climb</b> badge.</li>

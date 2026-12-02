@@ -6,14 +6,14 @@
   const CFG = window.ST_CONFIG || {};
   const TZ = CFG.RESET_TZ || 'Europe/Brussels';
   const KEY = 'rlstair1:';
-  const STEPS = 8, MAXT = 30, FULL = 3; // seconds per step; answers within FULL seconds score the full 1,000
+  const STEPS = 8, MAXT = 30, FULL = 5; // seconds per step; answers within FULL seconds score the full 1,000
   const $ = s => document.querySelector(s);
   const card = $('#card'), sceneSteps = $('#steps'), man = $('#man'), fx = $('#fx'), sceneBox = $('.scene');
   const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const fmt = v => Math.round(v).toLocaleString('en-US');
-  // 1,000 within 3 s, then down in a straight line to 300 at 30 s; hint or second guess halves it
+  // 1,000 within 5 s, then down in a straight line to 300 at 30 s; hint or second guess halves it
   const pointsFor = (sec, v) => v === 'broken' ? 0 : Math.round((sec <= FULL ? 1000 : Math.max(300, 1000 - (sec - FULL) * 700 / (MAXT - FULL))) / (v === 'half' ? 2 : 1) / 10) * 10;
 
   // ---------- storage ----------
@@ -55,6 +55,14 @@
       el('rect', { class: 'glow', x: x + 1.5, y: y + 1.5, width: 37, height: h - 3, rx: 2 }, f);
       const t = el('text', { class: 'num', x: x + 20, y: y + 24 }, f); t.textContent = i + 1;
       stepEls.push(g);
+    }
+    const city = $('#city'); let cx = -4;
+    while (cx < 400) {
+      const w = 16 + Math.floor(rnd() * 20), h = 34 + Math.floor(rnd() * 80), y = 290 - h;
+      el('rect', { x: cx, y, width: w, height: h, fill: rnd() > 0.5 ? '#1a1436' : '#16112e' }, city);
+      if (rnd() > 0.6) el('rect', { x: cx + w / 2 - 0.75, y: y - 8, width: 1.5, height: 8, fill: '#1a1436' }, city);
+      for (let wy = y + 6; wy < 284; wy += 8) for (let wx = cx + 4; wx < cx + w - 4; wx += 6) if (rnd() > 0.72) el('rect', { x: wx, y: wy, width: 2.4, height: 3.2, fill: rnd() > 0.25 ? '#ffd23f' : '#ff9b3d', opacity: (0.25 + rnd() * 0.45).toFixed(2), class: rnd() > 0.93 ? 'blink' : '' }, city);
+      cx += w + 2;
     }
   }
   const anims = [];
