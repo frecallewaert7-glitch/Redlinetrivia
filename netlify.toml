@@ -20,3 +20,14 @@
   [headers.values]
     Cache-Control = "public, max-age=3600, must-revalidate"
     Access-Control-Allow-Origin = "*"
+
+# Pretty addresses for the game modes (the files stay brakepoint.html and staircase.html)
+[[redirects]]
+  from = "/brakepoint"
+  to = "/brakepoint.html"
+  status = 200
+
+[[redirects]]
+  from = "/staircase"
+  to = "/staircase.html"
+  status = 200

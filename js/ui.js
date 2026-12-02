@@ -644,7 +644,7 @@
   }
   function shareText() {
     const tot = totalOf(A.laps), url = siteUrl();
-    if (A.mode === 'daily') return `🏁 Redline Trivia Daily #${A.n}: ${nf(tot)} pts\n${A.laps.map(l => RL.lapTier(l).emoji).join('')}${url ? '\n' + url : ''}`;
+    if (A.mode === 'daily') return `🏁 Brake Point #${A.n} · Redline Trivia: ${nf(tot)} pts\n${A.laps.map(l => RL.lapTier(l).emoji).join('')}${url ? '\n' + url : ''}`;
     const rows = []; for (let i = 0; i < A.laps.length; i += 10) rows.push(A.laps.slice(i, i + 10).map(l => RL.lapTier(l).emoji).join(''));
     return `🏁 Redline Trivia Endurance: ${plural(A.laps.length, 'lap')}, ${nf(tot)} pts\n${rows.join('\n')}${url ? '\n' + url : ''}`;
   }
@@ -693,7 +693,7 @@
     $('#copyShare').addEventListener('click', () => copy(shareText(), 'Result copied — paste it anywhere'));
     $('#copyLink').addEventListener('click', () => {
       const code = challengeCode(nm()), url = siteUrl();
-      copy(url ? `I scored ${nf(tot)} on Redline Trivia. Can you beat me?\n${url}#vs-${code}` : `I scored ${nf(tot)} on Redline Trivia. Beat me with this challenge code:\n${code}`, 'Challenge link copied');
+      copy(url ? `I scored ${nf(tot)} on Brake Point (Redline Trivia). Can you beat me?\n${url}#vs-${code}` : `I scored ${nf(tot)} on Brake Point (Redline Trivia). Beat me with this challenge code:\n${code}`, 'Challenge link copied');
     });
     const rd = $('#rDaily'); if (rd) rd.addEventListener('click', () => startDaily(today()));
     $('#rArch').addEventListener('click', openArchive);
@@ -802,7 +802,7 @@
 
   /* ================= wiring ================= */
   function goHome() { show('home'); renderHome(); Snd.engineStop(true); }
-  $('#homeBtn').addEventListener('click', goHome);
+  const hb = $('#homeBtn'); if (hb) hb.addEventListener('click', goHome);
   $('#helpBtn').addEventListener('click', openHelp);
   $('#statsBtn').addEventListener('click', openStats);
   $('#archBtn').addEventListener('click', openArchive);
