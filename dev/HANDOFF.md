@@ -130,3 +130,8 @@ Read this first. It sums up the long first chat, so a new chat can pick up the w
   - Recheck lists that can change before each week goes live.
 - **Visuals:** 2D SVG/CSS, a stickman in a small racing helmet, animations under 1 second and skippable, a vertical layout on mobile.
 - **Future modes** (Domino, Tiles, Alphaburn, Gridlock, Sweet Spot): Domino's crowd check and Sweet Spot need a server or paid AI checks, because the site is static now. Tiles, Gridlock and Alphaburn can run without a server.
+
+## Owner's picks for the next modes (3 Dec 2026)
+- **Red Flag** (owner's favourite): 5 rounds a day, each with 5 statements, one of them false: find the fake. Every correct round doubles your score (×2 streak multiplier); a wrong pick ends the multiplier. Static site, no server needed.
+- **Qualifying Lap:** one big question with many answers (e.g. "Name EU countries"), 60 seconds, every right answer moves a car round a track map; the result is a lap time.
+- Other ideas the owner saw and may revisit: Pit Stop (quick true/false), Overtake (which is bigger), Photo Finish (sharpening flag/outline), Championship season, Garage (stickman helmet unlocks), story-sized result card, day/night Staircase scene, Belgian edition.
