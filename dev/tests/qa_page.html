@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redline Trivia: every question and answer, all modes, Dec 2026 to May 2027</title>
+<style>
+:root{color-scheme:dark;--bg:#130f24;--card:#231c42;--line:#3b3168;--ink:#fff;--soft:#c9c2ea;--mute:#9890c2;--yel:#ffd23f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Rubik,'Segoe UI',system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;background:#1b1436;border-bottom:1px solid var(--line);padding:14px 18px 10px}
+h1{margin:0 0 4px;font-size:20px}
+.sub{color:var(--mute);font-size:13.5px;margin:0 0 10px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--soft);border-radius:9px;padding:7px 12px;font:600 14px/1 inherit;cursor:pointer}
+.tabs button.on{background:var(--c);border-color:var(--c);color:#130f24}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select{background:#0d0a1c;border:1px solid var(--line);color:#fff;border-radius:8px;padding:7px 10px;font:inherit}
+input{flex:1 1 220px}
+.count{color:var(--mute);font-size:13px}
+.note{margin:8px 0 0;color:var(--yel);font-size:13px}
+.tabs small{opacity:.7;font-weight:500;margin-left:4px}
+main{padding:12px 18px 40px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{position:sticky;top:var(--hh,150px);background:#1b1436;text-align:left;padding:8px;border-bottom:2px solid var(--line);cursor:pointer;white-space:nowrap;color:var(--soft);font-size:12.5px;letter-spacing:.5px;text-transform:uppercase}
+th:hover{color:#fff}
+td{padding:7px 8px;border-bottom:1px solid #2a2349;vertical-align:top;white-space:pre-line}
+tr.newday td{border-top:2px solid #4d4282}
+td.ans{color:var(--yel);font-weight:600}
+td.n{color:var(--mute);white-space:nowrap}
+td.src{color:var(--mute);font-size:12.5px}
+@media print{header{position:static}th{position:static}body{background:#fff;color:#000}td.ans{color:#000}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Redline Trivia: every question and answer</h1>
+  <p class="sub" id="sub">Loading…</p>
+  <div class="tabs" id="tabs"></div>
+  <div class="tools"><input id="q" placeholder="Search questions, answers, themes…" aria-label="Search"><select id="month" aria-label="Month"></select><span class="count" id="count"></span></div>
+  <p class="note" id="note"></p>
+</header>
+<main><table><thead id="th"></thead><tbody id="tb"></tbody></table></main>
+<script>
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let D, M, sortCol = 0, sortDir = 1;
+  function draw() {
+    const q = $('#q').value.trim().toLowerCase(), mo = $('#month').value;
+    let rows = M.rows.filter(r => (!mo || r[0].startsWith(mo)) && (!q || r.join(' ').toLowerCase().includes(q)));
+    rows = rows.slice().sort((a, b) => { const x = a[sortCol], y = b[sortCol]; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y))) * sortDir || String(a[0]).localeCompare(String(b[0])) || a[2] - b[2]; });
+    $('#th').innerHTML = '<tr>' + M.cols.map((c, i) => `<th data-i="${i}">${esc(c)}${i === sortCol ? (sortDir > 0 ? ' ▲' : ' ▼') : ''}</th>`).join('') + '</tr>';
+    let prev = null;
+    $('#tb').innerHTML = rows.map(r => { const nd = sortCol === 0 && prev !== null && r[0] !== prev; prev = r[0]; return `<tr${nd ? ' class="newday"' : ''}>` + r.map((v, i) => `<td class="${i < 3 ? 'n' : i === M.ans ? 'ans' : i === M.src ? 'src' : ''}">${esc(v)}</td>`).join('') + '</tr>'; }).join('');
+    $('#count').textContent = rows.length + ' of ' + M.rows.length + ' rows';
+    $('#note').textContent = D.notes[M.key] || D.notes.new;
+    document.querySelectorAll('th').forEach(th => th.addEventListener('click', () => { const i = +th.dataset.i; if (i === sortCol) sortDir = -sortDir; else { sortCol = i; sortDir = 1; } draw(); }));
+    document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
+  }
+  function tabs() {
+    $('#tabs').innerHTML = D.modes.map(m => `<button data-m="${m.key}" class="${m === M ? 'on' : ''}" style="--c:${m.c}">${esc(m.name)} <small>${esc(m.diff)}</small></button>`).join('');
+    document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => { M = D.modes.find(m => m.key === b.dataset.m); sortCol = 0; sortDir = 1; tabs(); draw(); }));
+  }
+  fetch('qa.json').then(r => r.json()).then(d => {
+    D = d; M = d.modes[0];
+    const months = [...new Set(d.modes[0].rows.map(r => r[0].slice(0, 7)))];
+    $('#month').innerHTML = '<option value="">All months</option>' + months.map(m => `<option value="${m}">${new Date(m + '-15').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</option>`).join('');
+    $('#sub').textContent = `All seven modes by date, ${d.from} to ${d.to}. Answers in yellow. Updated ${d.made}.`;
+    $('#q').addEventListener('input', draw); $('#month').addEventListener('change', draw);
+    tabs(); draw();
+  }).catch(() => { $('#sub').textContent = 'Could not load the data.'; });
+})();
+</script>
+</body>
+</html>

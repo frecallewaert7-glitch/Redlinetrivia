@@ -37,6 +37,8 @@ main{width:100%;max-width:720px;margin:0 auto;padding:0 max(4vw,14px) 36px}
 /* status strip: one pip per round + score */
 .strip{position:relative;display:flex;align-items:center;gap:12px;border-radius:20px;border:2px solid #0d0a1c;padding:12px 14px;margin-bottom:16px;
   background:linear-gradient(180deg,#1d1640,#141029);box-shadow:0 7px 0 #0d0a1c}
+.pipwrap{display:flex;flex-direction:column;gap:6px}
+.pipwrap>small{font:800 10.5px/1 var(--body);letter-spacing:1.8px;text-transform:uppercase;color:var(--mute)}
 .pips{display:flex;gap:8px;flex-wrap:wrap}
 .pip{min-width:44px;height:40px;padding:0 8px;border-radius:11px;display:grid;place-items:center;background:#0d0a1c;border:2px solid #2e2654;color:var(--dim);font:400 17px/1 var(--head);transition:.25s}
 .pip.cur{border-color:var(--acc);color:#fff;animation:pcur 1.2s ease-in-out infinite}

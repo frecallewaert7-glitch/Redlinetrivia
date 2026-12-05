@@ -100,9 +100,9 @@
     const k = st.r.length, t = T[k];
     paint(k);
     card.innerHTML = `
-      <div class="chips"><span class="chip">Target ${k + 1} of ${ROUNDS}</span><span class="chip k">${esc(t.c)}</span></div>
+      <div class="chips"><span class="chip">Place ${k + 1} of ${ROUNDS}</span><span class="chip k">${esc(t.c)}</span></div>
       <p class="find">${findHTML(t)}</p>
-      <div class="scope-wrap"><div class="screws"><span>RADAR UNIT RT-${String(K.n).padStart(3, '0')}</span><span>TARGET <b>${k + 1}/${ROUNDS}</b></span></div><div class="scope"><svg id="map" viewBox="0 0 ${M.W} ${M.H}" role="img" aria-label="World map: tap to set your radar trap">
+      <div class="scope-wrap"><div class="scope"><svg id="map" viewBox="0 0 ${M.W} ${M.H}" role="img" aria-label="World map: tap to set your radar trap">
         <rect x="-10" y="-10" width="${M.W + 20}" height="${M.H + 20}" fill="#071820"/><path class="grat" d="${grat()}"/><path class="land" d="${M.land}"/><path class="borders" d="${M.borders}"/><g id="trapG"></g><g id="tgtG"></g></svg>
         <div class="rings"></div><div class="sweep" id="sweep"></div>
         <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zall" aria-label="Whole world" style="font-size:15px">⟲</button></div>
@@ -160,7 +160,7 @@
     $('#hint').outerHTML = `
       <div class="result"><b>${esc(t.a)}</b><span class="stamp ${r.res}">${r.res === 'ok' ? 'CAUGHT' : r.res === 'mid' ? 'CLOSE' : 'ESCAPED'}</span></div>
       <p class="msg"><span class="v ${r.res}">${head}</span><span class="s">${shape ? (r.d === 0 ? 'Your trap landed <b>inside it</b>' : `Your trap was <b>${fmt(r.d)} km</b> from its border`) : `Your trap was <b>${fmt(r.d)} km</b> from it`} · ${size.name.toLowerCase()} trap · <b>+${fmt(r.pts)} pts</b></span></p>
-      <div class="row"><button class="btn ${last ? 'yel' : 'acc'} grow" id="next">${last ? 'See your result' : 'Next target'}</button></div>`;
+      <div class="row"><button class="btn ${last ? 'yel' : 'acc'} grow" id="next">${last ? 'See your result' : 'Next place'}</button></div>`;
     const nx = $('#next'); nx.addEventListener('click', () => { labelAt = null; last ? done(true) : ask(); }); nx.focus({ preventScroll: true });
   }
 

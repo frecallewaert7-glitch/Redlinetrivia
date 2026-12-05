@@ -16,7 +16,7 @@
   const ptsOf = place => place.reduce((t, it, s) => t + (Math.abs(s - it) === 0 ? PTS[0] : Math.abs(s - it) === 1 ? PTS[1] : 0), 0);
 
   function paint(cur, pop) {
-    pipsEl.innerHTML = Array.from({ length: ROUNDS }, (_, i) => { const r = st.r[i]; const c = r ? (r.pts === 1000 ? 'ok' : r.pts >= 400 ? 'mid' : 'no') : i === cur ? 'cur' : ''; return `<span class="pip ${c}${i === pop ? ' pop' : ''}">${r ? fmt(r.pts) : 'G' + (i + 1)}</span>`; }).join('');
+    pipsEl.innerHTML = Array.from({ length: ROUNDS }, (_, i) => { const r = st.r[i]; const c = r ? (r.pts === 1000 ? 'ok' : r.pts >= 400 ? 'mid' : 'no') : i === cur ? 'cur' : ''; return `<span class="pip ${c}${i === pop ? ' pop' : ''}">${r ? fmt(r.pts) : i + 1}</span>`; }).join('');
     $('#score').innerHTML = `${fmt(total())}<small>points</small>`;
   }
   const carHTML = (k, it, extra = '') => { const x = G[k].items[it]; return `<div class="car" data-it="${it}" role="button" tabindex="0" aria-label="${esc(x.n)}"><svg class="nose" style="color:${COLORS[it % 5]}"><use href="#i-car"/></svg><span class="tx"><b>${esc(x.n)}</b>${x.d ? `<small>${esc(x.d)}</small>` : ''}</span>${extra}</div>`; };
