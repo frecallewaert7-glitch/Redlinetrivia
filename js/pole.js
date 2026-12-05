@@ -29,7 +29,7 @@
       <div class="chips"><span class="chip">Grid ${k + 1} of ${ROUNDS}</span><span class="chip k">${esc(g.c)}</span></div>
       <div class="head"><h2>${esc(g.w)}</h2><span class="crit"><svg class="ic"><use href="#i-down"/></svg>${esc(g.k)}</span></div>
       <div class="arena">
-        <div class="asphalt"><div class="line">START <i></i> BIGGEST</div><div class="grid" id="grid">${Array.from({ length: SLOTS }, (_, s) => `<div class="slot s${s}" data-s="${s}" data-p="P${s + 1}"></div>`).join('')}</div></div>
+        <div class="asphalt"><span class="kerb-l"></span><span class="kerb-r"></span><div class="stand" aria-hidden="true"><svg viewBox="0 0 600 58" preserveAspectRatio="none"><rect width="600" height="58" fill="#1c1638"/><path d="M0 10H600" stroke="#a6e22e" stroke-width="3" opacity=".6"/>${Array.from({ length: 4 }, (_, r) => Array.from({ length: 50 }, (_, i) => `<circle cx="${6 + i * 12 + (r % 2) * 6}" cy="${20 + r * 10}" r="3.3" fill="${['#ff5a52', '#ffd23f', '#4aa8ff', '#e9e6f7', '#a6e22e', '#b77bff'][(i * 5 + r * 3) % 6]}" opacity="${0.35 + ((i * 11 + r * 7) % 7) / 14}"/>`).join('')).join('')}</svg></div><div class="gantry" id="gantry"><small>BIGGEST FIRST</small>${'<span></span>'.repeat(5)}</div><div class="grid" id="grid">${Array.from({ length: SLOTS }, (_, s) => `<div class="slot s${s}" data-s="${s}" data-p="P${s + 1}"></div>`).join('')}</div></div>
         <div><div class="tray" id="tray"></div>
           <div class="actions"><button class="btn acc grow" id="go" disabled>Lights out</button><button class="btn ghost" id="clr">Clear</button></div></div>
       </div>
@@ -45,6 +45,7 @@
     if (placed.size === SLOTS) tray.innerHTML = '<div class="lab">Contenders</div><p class="hint full" style="margin:0;text-align:left">Grid full. Happy with it? Lights out!</p>';
     document.querySelectorAll('.slot').forEach(sl => { const s = +sl.dataset.s, it = st.cur[s]; sl.innerHTML = it == null ? '<span class="empty">empty</span>' : carHTML(k, it); });
     $('#go').disabled = placed.size !== SLOTS;
+    document.querySelectorAll('#gantry span').forEach((l, i) => l.classList.toggle('on', i < placed.size));
     bindDrag(k);
   }
   function put(k, it, slot) { // slot null = first free; it already on the grid moves (swap if needed)
@@ -92,9 +93,7 @@
     const g = G[k], last = st.r.length >= ROUNDS;
     $('#go').disabled = true; $('#clr').disabled = true;
     card.querySelectorAll('.car').forEach(c => { c.style.pointerEvents = 'none'; });
-    const lights = document.createElement('div'); lights.className = 'lights'; lights.innerHTML = '<span></span>'.repeat(5);
-    card.querySelector('.head').after(lights);
-    const spans = [...lights.children]; let i = 0;
+    const lights = $('#gantry'); const spans = [...lights.querySelectorAll('span')]; spans.forEach(x => x.classList.remove('on')); let i = 0;
     const step = () => {
       if (i < 5) { spans[i++].classList.add('on'); setTimeout(step, calm ? 0 : 260); return; }
       setTimeout(() => { lights.classList.add('go'); spans.forEach(s => s.classList.remove('on')); reveal(k, place, pts, last); }, calm ? 0 : 380);

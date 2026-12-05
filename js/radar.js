@@ -10,7 +10,7 @@
   const K = RLKit({ key: 'rlradar1:', data: 'data/radar.json', site: CFG.SITE_URL, max: MAX, unit: 'targets', perfect: 'Tight sweeps', replay: CFG.REPLAY });
   const { $, esc, fmt, calm } = K;
   const card = $('#card'), pipsEl = $('#pips');
-  let T, st, M, k2; // targets, state {r:[{lat,lon,size,d,res,pts}], cur:{lat,lon}|null, size}, map, px per degree
+  let T, st, M, k2, SH = {}; // shapes of countries and US states (data/radarshapes.json), state {r:[{lat,lon,size,d,res,pts}], cur:{lat,lon}|null, size}, map, px per degree
   const save = () => K.S.set('p' + K.n, st);
   const total = () => st.r.reduce((t, x) => t + x.pts, 0);
   const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
@@ -23,6 +23,19 @@
     for (let b = 0; b <= 360; b += 4) { const [a, o] = dest(lat, lon, km, b); let [x, y] = xy(a, o); if (px != null && Math.abs(x - px) > M.W / 2) x += x < px ? M.W : -M.W; d += (b ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); px = x; }
     return d + 'Z';
   }
+  // Countries and US states score on their real outline: 0 km when the trap's centre is inside, else the distance to the border.
+  function inShape(lat, lon, rings) { let c = false; for (const r of rings) for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) c = !c; } return c; }
+  function shapeDist(lat, lon, rings) {
+    if (inShape(lat, lon, rings)) return 0;
+    const cx = Math.cos(rad(lat)) * 111.32, cy = 110.57, w = d => ((d + 540) % 360) - 180; let best = Infinity;
+    for (const r of rings) for (let i = 1; i < r.length; i++) {
+      const ax = w(r[i - 1][0] - lon) * cx, ay = (r[i - 1][1] - lat) * cy, bx = w(r[i][0] - lon) * cx, by = (r[i][1] - lat) * cy;
+      const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L)) : 0;
+      best = Math.min(best, Math.hypot(ax + t * dx, ay + t * dy));
+    }
+    return best;
+  }
+  function shapePath(rings) { let d = ''; for (const r of rings) { let px = null; r.forEach(([lo, la], i) => { const [x, y] = xy(la, lo); d += (i === 0 || (px != null && Math.abs(x - px) > M.W / 2) ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1); px = x; }); d += 'Z'; } return d; }
   const resOf = (d, size, pad) => (d <= size.r + pad ? 'ok' : d <= 2 * size.r + pad ? 'mid' : 'no');
   const findHTML = t => t.k === 'country' ? `Find <b>${esc(t.p)}</b>` : t.k === 'capital' ? `Find <b>${esc(t.p)}</b>` : `Where is <b>${esc(t.p)}</b>?`;
 
@@ -89,17 +102,18 @@
     card.innerHTML = `
       <div class="chips"><span class="chip">Target ${k + 1} of ${ROUNDS}</span><span class="chip k">${esc(t.c)}</span></div>
       <p class="find">${findHTML(t)}</p>
-      <div class="scope"><svg id="map" viewBox="0 0 ${M.W} ${M.H}" role="img" aria-label="World map: tap to set your radar trap">
+      <div class="scope-wrap"><div class="screws"><span>RADAR UNIT RT-${String(K.n).padStart(3, '0')}</span><span>TARGET <b>${k + 1}/${ROUNDS}</b></span></div><div class="scope"><svg id="map" viewBox="0 0 ${M.W} ${M.H}" role="img" aria-label="World map: tap to set your radar trap">
         <rect x="-10" y="-10" width="${M.W + 20}" height="${M.H + 20}" fill="#071820"/><path class="grat" d="${grat()}"/><path class="land" d="${M.land}"/><path class="borders" d="${M.borders}"/><g id="trapG"></g><g id="tgtG"></g></svg>
         <div class="rings"></div><div class="sweep" id="sweep"></div>
         <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zall" aria-label="Whole world" style="font-size:15px">⟲</button></div>
-        <span class="tag">${st.cur ? 'TRAP SET' : 'TAP TO SET THE TRAP'}</span></div>
+        <span class="tag">${st.cur ? 'TRAP SET' : 'TAP TO SET THE TRAP'}</span><span class="hud" id="hud">SCANNING<i></i></span><span class="brk a"></span><span class="brk b"></span><span class="brk c"></span><span class="brk d"></span></div></div>
       <div class="sizes" role="radiogroup" aria-label="Trap size">${SIZES.map(s => `<button class="size${s.id === st.size ? ' on' : ''}" data-z="${s.id}" role="radio" aria-checked="${s.id === st.size}">
         <svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="${s.id === 'w' ? 15 : s.id === 'm' ? 10.5 : 6}" fill="rgba(45,226,194,.18)" stroke="#2de2c2" stroke-width="2" stroke-dasharray="4 3"/><circle cx="17" cy="17" r="2" fill="#fff"/></svg>
         <b>${s.name}</b><small>${fmt(s.r)} km · ${fmt(s.pts)} pts</small></button>`).join('')}</div>
       <div class="row"><button class="btn acc grow" id="lock" disabled><svg class="ic"><use href="#i-lock"/></svg>Lock in</button></div>
       <p class="hint" id="hint">Drag to move, pinch or + to zoom. Tap to drop your trap.</p>`;
     svg = $('#map'); view = fitView(); apply();
+    svg.addEventListener('pointermove', e => { const [x, y] = toMap(e.clientX, e.clientY), [la, lo] = ll(x, y); const h = $('#hud'); if (h) h.innerHTML = `${Math.abs(la).toFixed(1)}°${la >= 0 ? 'N' : 'S'} · ${Math.abs(lo).toFixed(1)}°${lo >= 0 ? 'E' : 'W'}<i></i>`; });
     bindMap((x, y) => { const [lat, lon] = ll(x, y); st.cur = { lat: +lat.toFixed(2), lon: +lon.toFixed(2) }; save(); drawTrap(); $('.tag').textContent = 'TRAP SET'; });
     card.querySelectorAll('.size').forEach(b => b.addEventListener('click', () => { st.size = b.dataset.z; save(); card.querySelectorAll('.size').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); }); drawTrap(); }));
     $('#lock').addEventListener('click', () => lock(k));
@@ -107,13 +121,19 @@
     if (!calm) { const s = $('#sweep'); s.classList.remove('go'); void s.offsetWidth; s.classList.add('go'); }
     addEventListener('resize', onResize);
   }
+  function camera() { // speed-camera flash on a catch
+    if (calm) return; const sc = $('.scope'); if (!sc) return;
+    const f = document.createElement('div'); f.className = 'camflash'; f.innerHTML = '<svg viewBox="0 0 48 48"><rect x="6" y="14" width="36" height="24" rx="5" fill="#0d0a1c" stroke="#fff" stroke-width="3"/><circle cx="24" cy="26" r="7" fill="none" stroke="#2de2c2" stroke-width="3"/><rect x="16" y="9" width="12" height="6" rx="2" fill="#fff"/></svg><b>CAUGHT ON CAMERA</b>';
+    sc.appendChild(f); setTimeout(() => f.remove(), 1500);
+  }
   function onResize() { if (!svg || !document.body.contains(svg)) return; const v = view; fitView(); view = clampView(v); apply(); }
 
   function lock(k) {
     if (!st.cur) return;
-    const t = T[k], size = sizeOf(), d = dist(st.cur.lat, st.cur.lon, t.lat, t.lon), res = resOf(d, size, t.pad);
+    const t = T[k], size = sizeOf(), sh = SH[t.a] && t.k === 'country';
+    const d = sh ? shapeDist(st.cur.lat, st.cur.lon, SH[t.a]) : dist(st.cur.lat, st.cur.lon, t.lat, t.lon), res = resOf(d, size, sh ? 0 : t.pad);
     const pts = res === 'ok' ? size.pts : res === 'mid' ? NEAR : 0, last = st.r.length + 1 >= ROUNDS;
-    st.r.push({ lat: st.cur.lat, lon: st.cur.lon, size: size.id, d: Math.round(d), res, pts }); st.cur = null; save();
+    st.r.push({ lat: st.cur.lat, lon: st.cur.lon, size: size.id, d: Math.round(d), res, pts, sh: sh ? 1 : 0 }); st.cur = null; save();
     reveal(k, last, true);
     if (last) K.record(total(), st.r.every(x => x.res === 'ok' && x.size === 't'));
   }
@@ -122,9 +142,14 @@
     paint(-1, k);
     const [cx, cy] = xy(r.lat, r.lon), [tx, ty] = xy(t.lat, t.lon);
     $('#trapG').innerHTML = `<path class="trap ${r.res}" d="${circlePath(r.lat, r.lon, size.r)}"/><circle class="ctr" cx="${cx}" cy="${cy}" r="${(view.w / 260).toFixed(2)}"/>`;
-    $('#tgtG').innerHTML = `${t.pad ? `<path class="padc" d="${circlePath(t.lat, t.lon, t.pad)}"/>` : ''}<line class="leg" x1="${cx}" y1="${cy}" x2="${tx}" y2="${ty}"/><circle class="ping" cx="${tx}" cy="${ty}" r="6"/><circle class="tgt" cx="${tx}" cy="${ty}" r="4"/>`;
+    const shape = r.sh && SH[t.a];
+    $('#tgtG').innerHTML = shape ? `<path class="shape ${r.res}" d="${shapePath(SH[t.a])}"/>${r.d ? `<line class="leg" x1="${cx}" y1="${cy}" x2="${tx}" y2="${ty}"/>` : ''}<circle class="ping" cx="${tx}" cy="${ty}" r="6"/>`
+      : `${t.pad ? `<path class="padc" d="${circlePath(t.lat, t.lon, t.pad)}"/>` : ''}<line class="leg" x1="${cx}" y1="${cy}" x2="${tx}" y2="${ty}"/><circle class="ping" cx="${tx}" cy="${ty}" r="6"/><circle class="tgt" cx="${tx}" cy="${ty}" r="4"/>`;
+    if (fresh && r.res === 'ok') camera();
     // zoom so both the trap and the place are in view
-    const R = (size.r + t.pad) / 111 * k2, x0 = Math.min(cx - R, tx - 20), x1 = Math.max(cx + R, tx + 20), y0 = Math.min(cy - R, ty - 20), y1 = Math.max(cy + R, ty + 20);
+    const R = (size.r + (shape ? 0 : t.pad)) / 111 * k2;
+    let x0 = Math.min(cx - R, tx - 20), x1 = Math.max(cx + R, tx + 20), y0 = Math.min(cy - R, ty - 20), y1 = Math.max(cy + R, ty + 20);
+    if (shape) SH[t.a].forEach(rg => rg.forEach(([lo, la]) => { const [x, y] = xy(la, lo); if (Math.abs(x - tx) < M.W / 3) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }));
     const w = Math.max((x1 - x0) * 1.25, (y1 - y0) * 1.25 * vb0.w / vb0.h, vb0.w / 8);
     tween({ x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - w * vb0.h / vb0.w / 2, w, h: w * vb0.h / vb0.w });
     const scope = $('.scope'); scope.insertAdjacentHTML('beforeend', `<span class="label" id="lbl">${esc(t.a)}</span>`); labelAt = [tx, ty]; placeLabel();
@@ -134,7 +159,7 @@
     $('.sizes').remove(); $('.row').remove();
     $('#hint').outerHTML = `
       <div class="result"><b>${esc(t.a)}</b><span class="stamp ${r.res}">${r.res === 'ok' ? 'CAUGHT' : r.res === 'mid' ? 'CLOSE' : 'ESCAPED'}</span></div>
-      <p class="msg"><span class="v ${r.res}">${head}</span><span class="s">Your trap was <b>${fmt(r.d)} km</b> from it · ${size.name.toLowerCase()} trap · <b>+${fmt(r.pts)} pts</b></span></p>
+      <p class="msg"><span class="v ${r.res}">${head}</span><span class="s">${shape ? (r.d === 0 ? 'Your trap landed <b>inside it</b>' : `Your trap was <b>${fmt(r.d)} km</b> from its border`) : `Your trap was <b>${fmt(r.d)} km</b> from it`} · ${size.name.toLowerCase()} trap · <b>+${fmt(r.pts)} pts</b></span></p>
       <div class="row"><button class="btn ${last ? 'yel' : 'acc'} grow" id="next">${last ? 'See your result' : 'Next target'}</button></div>`;
     const nx = $('#next'); nx.addEventListener('click', () => { labelAt = null; last ? done(true) : ask(); }); nx.focus({ preventScroll: true });
   }
@@ -155,14 +180,14 @@
       ${K.finButtons('/pole', 'Pole Position')}
       ${K.PREVIEW ? '<p class="next">Preview mode: nothing is saved and stats are not counted.</p>' : K.statsHTML('Tight sweeps')}
       ${K.countdown()}
-      <ul class="review">${T.map((t, i) => { const r = st.r[i]; return `<li class="${r.res}"><span class="n">${i + 1}</span><div>${esc(t.a)}<span class="a">${fmt(r.d)} km away · ${SIZES.find(s => s.id === r.size).name.toLowerCase()} trap</span></div><span class="p">${fmt(r.pts)}</span></li>`; }).join('')}</ul>
+      <ul class="review">${T.map((t, i) => { const r = st.r[i]; return `<li class="${r.res}"><span class="n">${i + 1}</span><div>${esc(t.a)}<span class="a">${r.sh ? (r.d ? fmt(r.d) + ' km from the border' : 'inside it') : fmt(r.d) + ' km away'} · ${SIZES.find(s => s.id === r.size).name.toLowerCase()} trap</span></div><span class="p">${fmt(r.pts)}</span></li>`; }).join('')}</ul>
       <p class="more">Think a place is in the wrong spot? Email <a href="mailto:redlinetrivia@gmail.com?subject=Radar%20Trap%20%23${K.n}">redlinetrivia@gmail.com</a>.</p></div>`;
     if (fresh) { K.countUp($('#bigPts'), sc); window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); }
     K.bindFin(shareText, restart);
   }
   function restart(num) { K.n = num; T = K.dayOf(num); st = { r: [], cur: null, size: 'm' }; save(); $('#no').textContent = '#' + num; ask(); }
 
-  const mapP = fetch('data/worldmap.json').then(r => r.json());
+  const mapP = Promise.all([fetch('data/worldmap.json').then(r => r.json()), fetch('data/radarshapes.json').then(r => r.json()).catch(() => ({}))]).then(([m, sh]) => { SH = sh; return m; });
   K.start(day => {
     T = day; st = K.S.get('p' + K.n, null) || { r: [], cur: null, size: 'm' };
     mapP.then(m => {

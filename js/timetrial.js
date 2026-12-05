@@ -61,14 +61,17 @@
       <div class="chips"><span class="chip">${N} events</span><span class="chip k">${esc(D.t)}</span><span class="chip w">${D.lo}–${D.hi}</span></div>
       <div class="era"><h2>${st.res ? 'Lap complete' : 'Put them on the timeline'}</h2><span>${st.res ? `Within ${tol()} years scores points.` : `Close to the real year scores. Within ${tol()} years still counts.`}</span></div>
       <div class="veil${st.t0 || st.res ? '' : ' off'}${st.res ? ' done' : ''}">
-        <div class="tl" id="tl"><div class="road" id="road"><span class="chk a"></span><span class="chk b"></span><div id="pins">${pinsHTML()}</div>${R ? truthHTML() : ''}</div><div class="ticks">${ticks()}</div></div>
+        <div class="tl" id="tl"><svg class="stand" viewBox="0 0 800 86" preserveAspectRatio="none" aria-hidden="true"><rect width="800" height="86" fill="#1c1638"/>
+          <path d="M0 18L800 6V12L0 24z" fill="#2b2350"/><path d="M0 24L800 12" stroke="#4aa8ff" stroke-width="2" opacity=".5"/>
+          ${Array.from({ length: 4 }, (_, row) => Array.from({ length: 64 }, (_, i) => `<circle cx="${6 + i * 12.4 + (row % 2) * 6}" cy="${34 + row * 11}" r="3.4" fill="${['#ff5a52', '#ffd23f', '#4aa8ff', '#e9e6f7', '#b77bff', '#3ee08b'][(i * 7 + row * 3) % 6]}" opacity="${0.35 + ((i * 13 + row * 5) % 7) / 14}"/>`).join('')).join('')}
+          <rect y="78" width="800" height="8" fill="#0d0a1c"/>${Array.from({ length: 8 }, (_, i) => `<rect x="${12 + i * 100}" y="79" width="70" height="6" rx="2" fill="#2b2350"/>`).join('')}</svg><div class="road" id="road"><span class="gantry"></span><span class="chk a"></span><span class="chk b"></span>${st.res ? '' : `<svg class="racer${st.t0 ? ' go' : ''}" id="racer" viewBox="0 0 46 20" style="left:${Math.min(100, (SECS - left()) / SECS * 100)}%"><path d="M2 9h6l3-5h14l6 4h8l5 3v4H2z" fill="#4aa8ff" stroke="#0d0a1c" stroke-width="1.5"/><rect x="18" y="5" width="6" height="4" rx="1" fill="#0d0a1c"/><circle cx="11" cy="15" r="4" fill="#0d0a1c" stroke="#e9e6f7" stroke-width="1.5"/><circle cx="35" cy="15" r="4" fill="#0d0a1c" stroke="#e9e6f7" stroke-width="1.5"/></svg>`}<div id="pins">${pinsHTML()}</div>${R ? truthHTML() : ''}</div><div class="ticks">${ticks()}</div></div>
         <div class="evs" id="evs">${perm.map((i, j) => evHTML(i, j, R && R[i])).join('')}</div>
         ${st.t0 || st.res ? '' : `<div class="gate"><div class="box"><b style="font:400 24px/1 var(--head)">Ready?</b><p>Six events. Sixty seconds. Drop a flag for each one.</p><button class="btn acc" id="startB"><svg class="ic"><use href="#i-flag"/></svg>Start the clock</button></div></div>`}
       </div>
       ${st.res ? '' : `<div class="actions"><button class="btn acc grow" id="go" ${Object.keys(st.y).length ? '' : 'disabled'}>Cross the line</button></div><p class="hint" id="hint">Pick a card, tap the timeline. Drag the flags to fine-tune.</p>`}`;
     first = false;
     if (st.res) return showResult(R);
-    if (!st.t0) { $('#startB').addEventListener('click', () => { st.t0 = Date.now(); save(); render(); startClock(); }); return; }
+    if (!st.t0) { $('#startB').addEventListener('click', () => { st.t0 = Date.now(); save(); render(); paintSectors(-1); startClock(); }); return; }
     bind();
   }
   function bind() {
@@ -93,14 +96,19 @@
     });
     $('#go').addEventListener('click', () => finish(false));
   }
-  function refresh() { const f = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.i; render(); if (f != null) { const el = card.querySelector(`.ev[data-i="${f}"]`); if (el) el.focus({ preventScroll: true }); } }
+  function paintSectors(flashIdx) { // one sector per event: green when placed, all purple when the lap is complete
+    const sec = $('#sec'); if (!sec) return; const n = Object.keys(st.y).length;
+    sec.innerHTML = D.e.map((e, i) => `<i class="${n === N ? 'p' : i < n ? 'g' : ''}${i === flashIdx ? ' flash' : ''}"></i>`).join('');
+  }
+  function refresh() {
+    const before = $('#sec') ? $('#sec').querySelectorAll('.g,.p').length : 0; const f = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.i; render(); const n = Object.keys(st.y).length; paintSectors(n > before ? n - 1 : -1); if (f != null) { const el = card.querySelector(`.ev[data-i="${f}"]`); if (el) el.focus({ preventScroll: true }); } }
 
   function startClock() {
     clearInterval(tickT);
-    const led = $('#led'), secs = [...$('#sec').children];
+    const led = $('#led');
     const tick = () => {
       const l = left(); led.textContent = l.toFixed(1); led.classList.toggle('low', l <= 10 && !st.res);
-      secs.forEach((s, i) => { s.className = l < SECS - (i + 1) * (SECS / 3) ? 'y' : ''; });
+      const rc = $('#racer'); if (rc) rc.style.left = Math.min(100, (SECS - l) / SECS * 100) + '%';
       if (l <= 0 && !st.res && !pausedAt) finish(true);
     };
     tick(); tickT = setInterval(tick, 100);
@@ -116,9 +124,8 @@
     first = true; render(); afterFx(R, true);
   }
   function afterFx(R, fresh) {
-    const secs = [...$('#sec').children];
     const pts = st.res.pts;
-    secs.forEach(s => { s.className = pts >= 2400 ? 'p' : pts >= 1500 ? 'g' : 'y'; });
+    $('#sec').innerHTML = R.map(r => `<i class="${r.pts >= CLOSE ? 'p' : r.pts > 0 ? 'g' : 'y'}"></i>`).join('');
     if (!fresh) return;
     if (pts >= 2400) K.confetti(); else if (pts < 900) { K.flash(); K.shake($('main')); }
   }
@@ -152,6 +159,6 @@
     D = day; setup(); st = K.S.get('p' + K.n, null) || { t0: 0, y: {}, res: null };
     if (st.res) { $('#led').textContent = st.res.used.toFixed(1); render(); afterFx(score(), false); return; }
     const fp = perm.find(i => st.y[i] == null); if (fp != null) sel = fp;
-    render(); if (st.t0) startClock();
+    render(); paintSectors(-1); if (st.t0) startClock();
   });
 })();

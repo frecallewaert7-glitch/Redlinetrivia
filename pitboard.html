@@ -21,11 +21,19 @@
    LAYOUT  one column: board, range track, then the radio input */
 :root{--acc:#ff8a1f;--accd:#a34c00;--acct:#2b1300;
   --cold:#4aa8ff;--cool:#7fd6ff;--warm:#ffd23f;--hot:#ff8a1f;--boil:#ff3b3b}
-.wall{position:relative;padding:22px 0 0 18px;margin:0 0 16px}
-.pole{position:absolute;left:0;top:0;width:100%;height:12px;border-radius:6px;background:linear-gradient(180deg,#d9d4ef,#8e86b8);box-shadow:0 3px 0 #0d0a1c}
-.pole::before{content:"";position:absolute;left:-2px;top:-6px;width:20px;height:24px;border-radius:6px;background:var(--acc);box-shadow:0 3px 0 var(--accd)}
-.hang{position:absolute;top:10px;width:4px;height:16px;background:#8e86b8}.hang.a{left:16%}.hang.b{right:16%}
-.board{position:relative;background:#0b0a12;border:4px solid #e9e6f7;border-radius:12px;padding:14px 16px 12px;box-shadow:0 8px 0 #0d0a1c,inset 0 0 0 3px #1b1830;transform-origin:50% -20px}
+.wall{position:relative;padding:84px 0 0 66px;margin:0 0 16px}
+.lane{position:absolute;left:0;top:0;height:100px;width:100%;border-radius:14px;overflow:hidden;border:2px solid #0d0a1c}
+.lane .lt{animation:garage 2.4s ease-in-out infinite}.lane .lt:nth-of-type(2n){animation-delay:.6s}
+@keyframes garage{50%{opacity:.35}}
+.lane .arm{transform-origin:36px 34px;animation:hold 3s ease-in-out infinite}
+@keyframes hold{50%{transform:rotate(-2deg)}}
+.pole{position:absolute;left:54px;right:0;top:58px;height:12px;border-radius:6px;background:linear-gradient(180deg,#d9d4ef,#8e86b8);box-shadow:0 3px 0 #0d0a1c}
+.pole::after{content:"";position:absolute;right:-2px;top:-5px;width:14px;height:22px;border-radius:5px;background:var(--acc);box-shadow:0 3px 0 var(--accd)}
+.hang{position:absolute;top:68px;width:4px;height:16px;background:#8e86b8}.hang.a{left:24%}.hang.b{right:12%}
+.board{--glow:transparent;position:relative;background:radial-gradient(400px 120px at 50% 0,rgba(255,255,255,.05),transparent),#0b0a12;border:4px solid #e9e6f7;border-radius:12px;padding:14px 16px 12px;box-shadow:0 8px 0 #0d0a1c,inset 0 0 0 3px #1b1830,0 0 0 3px var(--glow),0 0 34px var(--glow);transform-origin:50% -20px;transition:box-shadow .5s}
+.board::before{content:"";position:absolute;inset:6px;border-radius:7px;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px)}
+.board .rivets{position:absolute;inset:6px;pointer-events:none;background:radial-gradient(circle at 0 0,#4d4870 2px,transparent 3px),radial-gradient(circle at 100% 0,#4d4870 2px,transparent 3px),radial-gradient(circle at 0 100%,#4d4870 2px,transparent 3px),radial-gradient(circle at 100% 100%,#4d4870 2px,transparent 3px)}
+.spark{position:absolute;width:6px;height:6px;border-radius:50%;background:#ffd23f;pointer-events:none;z-index:5}
 .board.swing{animation:swing .9s cubic-bezier(.3,1.6,.5,1)}
 @keyframes swing{0%{transform:rotate(0)}25%{transform:rotate(-2.2deg)}55%{transform:rotate(1.4deg)}80%{transform:rotate(-.5deg)}100%{transform:rotate(0)}}
 .board .subj{font:400 clamp(24px,5.4vw,34px)/1.05 var(--head);letter-spacing:.6px;text-transform:uppercase;color:#fff;margin:0}
@@ -67,7 +75,7 @@
 .answer .stamp{font:400 16px/1 var(--head);letter-spacing:1px;padding:6px 10px;border:3px solid var(--green);color:var(--green);border-radius:8px;transform:rotate(-6deg);animation:stamp .38s cubic-bezier(.3,1.6,.5,1) backwards}
 .answer .stamp.no{border-color:var(--red);color:var(--red)}
 @keyframes stamp{from{opacity:0;transform:rotate(-16deg) scale(2.2)}}
-@media (max-width:520px){.lap{grid-template-columns:30px 1fr auto;font-size:18px}.lap .dir{display:none}.heat{min-width:64px}}
+@media (max-width:520px){.wall{padding-left:44px}.lane .crew{transform:translateX(-14px)}.lap{grid-template-columns:30px 1fr auto;font-size:18px}.lap .dir{display:none}.heat{min-width:64px}}
 </style>
 </head>
 <body>

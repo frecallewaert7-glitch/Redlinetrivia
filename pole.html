@@ -30,8 +30,18 @@
 .asphalt{position:relative;border-radius:18px;padding:16px 14px 18px;border:2px solid #0d0a1c;overflow:hidden;
   background:radial-gradient(circle at 20% 10%,rgba(255,255,255,.05),transparent 40%),repeating-radial-gradient(circle at 30% 40%,#2a2a33 0 1px,#26262e 1px 3px),#25252d;box-shadow:inset 0 0 40px rgba(0,0,0,.45)}
 .asphalt::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.35) 0 18px,transparent 18px 36px)}
-.asphalt .line{position:relative;display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px;font:800 11px/1 var(--body);letter-spacing:2px;color:rgba(255,255,255,.55)}
-.asphalt .line i{flex:1;height:8px;margin:0 8px;background:repeating-linear-gradient(90deg,#fff 0 8px,#111 8px 16px);opacity:.75;border-radius:2px}
+.asphalt{padding-left:26px;padding-right:26px}
+.asphalt .kerb-l,.asphalt .kerb-r{position:absolute;top:0;bottom:0;width:10px;background:repeating-linear-gradient(180deg,#ff3b3b 0 14px,#fff 14px 28px);opacity:.85}
+.asphalt .kerb-l{left:0}.asphalt .kerb-r{right:0}
+.stand{position:relative;margin:-16px -26px 10px;height:58px;overflow:hidden;border-bottom:3px solid #0d0a1c}
+.stand svg{display:block;width:100%;height:100%}
+.gantry{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,12px);margin:0 auto 14px;padding:8px 14px;max-width:320px;border-radius:12px;background:#0d0a1c;box-shadow:0 4px 0 #000}
+.gantry::before,.gantry::after{content:"";position:absolute;top:50%;width:40px;height:6px;background:#4d4870;margin-top:-3px}
+.gantry::before{right:100%}.gantry::after{left:100%}
+.gantry span{width:clamp(20px,6vw,28px);aspect-ratio:1;border-radius:50%;background:#2a2148;border:2px solid #3b3168;transition:background .2s,box-shadow .2s}
+.gantry span.on{background:radial-gradient(circle at 35% 30%,#ffc2c2,#ff3b3b 45%,#a5141a);border-color:#7a0d12;box-shadow:0 0 14px rgba(255,59,59,.6)}
+.gantry.go span{background:radial-gradient(circle at 35% 30%,#b6ffd6,#3ee08b 45%,#159a55);border-color:#0f7a42;box-shadow:0 0 14px rgba(62,224,139,.55)}
+.gantry small{position:absolute;right:10px;top:-16px;font:800 10px/1 var(--body);letter-spacing:2px;color:rgba(255,255,255,.5)}
 .grid{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:31px;column-gap:clamp(14px,4vw,34px)}
 .slot{position:relative;grid-row:span 2;margin:4px 0;border:3px solid rgba(255,255,255,.85);border-bottom:0;border-radius:4px 4px 0 0;display:flex;align-items:center;padding:6px 6px 4px 30px;transition:background .2s,border-color .2s}
 .slot::after{content:attr(data-p);position:absolute;left:5px;top:5px;font:400 15px/1 var(--head);color:rgba(255,255,255,.75)}
@@ -46,13 +56,13 @@
 @keyframes roll{from{opacity:0;transform:translateX(24px)}}
 .car:hover{border-color:var(--acc)}
 .car:active{cursor:grabbing}
-.car .nose{flex:none;width:30px;height:20px}
+.car .nose{flex:none;width:34px;height:20px}
 .car .tx{min-width:0;flex:1;line-height:1.2}
 .car b{display:block;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .car small{display:block;color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .slot .car{box-shadow:none;padding:5px 8px;border-width:1.5px;animation:drop .3s cubic-bezier(.3,1.5,.5,1)}
 @keyframes drop{from{transform:scale(1.15)}}
-.slot .car b{font-size:14px}
+.slot .car b{font-size:14px;white-space:normal;line-height:1.15}
 .car .val{flex:none;font:400 15px/1 var(--head);color:var(--yel);text-align:right}
 .car .val small{color:var(--soft);font:600 11px/1.2 var(--body)}
 .tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:9px;align-content:start;min-height:20px}
@@ -80,7 +90,9 @@
   <symbol id="i-stats" viewBox="0 0 24 24"><path d="M5 20V12M12 20V5M19 20v-9"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v16M6 14l6 6 6-6"/></symbol>
-  <symbol id="i-car" viewBox="0 0 30 20"><path d="M2 10h4l3-4h9l5 3h4a2 2 0 0 1 2 2v2H2z" fill="currentColor"/><circle cx="8" cy="15" r="3" fill="#0d0a1c" stroke="currentColor" stroke-width="1.6"/><circle cx="22" cy="15" r="3" fill="#0d0a1c" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-car" viewBox="0 0 34 20"><rect x="5" y="1" width="7" height="4" rx="1.5" fill="#0d0a1c"/><rect x="5" y="15" width="7" height="4" rx="1.5" fill="#0d0a1c"/><rect x="22" y="2" width="6" height="3.5" rx="1.3" fill="#0d0a1c"/><rect x="22" y="14.5" width="6" height="3.5" rx="1.3" fill="#0d0a1c"/>
+    <path d="M3 7h9l4-2h10l6 3.4v3.2L26 15H16l-4-2H3z" fill="currentColor" stroke="#0d0a1c" stroke-width="1"/><rect x="1" y="5" width="3" height="10" rx="1" fill="currentColor" stroke="#0d0a1c" stroke-width="1"/><rect x="30" y="4.5" width="3" height="11" rx="1" fill="currentColor" stroke="#0d0a1c" stroke-width="1"/>
+    <ellipse cx="18" cy="10" rx="3.4" ry="2.2" fill="#0d0a1c"/><path d="M15 10h7" stroke="#fff" stroke-width="1" opacity=".6"/></symbol>
 </svg>
 <div class="kerb"></div>
 <header class="top">

@@ -4,7 +4,7 @@ const day = await ev(`fetch('data/radar.json').then(r=>r.json()).then(d=>d.days[
 await shot('/tmp/shots/r0.png');
 // tap at lat/lon offset (degrees), through real pointer events on the svg
 const tap = (lat, lon) => ev(`(()=>{const s=document.querySelector('#map');const vb=s.viewBox.baseVal;const r=s.getBoundingClientRect();const k=1000/360;
-  const x=(${lon}+180)*k, y=(84-${lat})*k; const cx=r.left+(x-vb.x)/vb.width*r.width, cy=r.top+(y-vb.y)/vb.height*r.height;
+  const x=((${lon})+180)*k, y=(84-(${lat}))*k; const cx=r.left+(x-vb.x)/vb.width*r.width, cy=r.top+(y-vb.y)/vb.height*r.height;
   const o={bubbles:true,clientX:cx,clientY:cy,pointerId:1,button:0};s.dispatchEvent(new PointerEvent('pointerdown',o));s.dispatchEvent(new PointerEvent('pointerup',o));
   return [Math.round(cx),Math.round(cy),document.querySelector('#lock').disabled]})()`);
 const size = z => ev(`document.querySelector('.size[data-z="${z}"]').click()`);
