@@ -120,15 +120,16 @@ const YEAR = [];
 // ---------- number facts (Pit Board) ----------
 const tolPct = p => a => Math.max(1, Math.round(a * p));
 const NUM = [];
-const SIMPLE_RIVER = n => !/[-–]|Shatt|Plata/.test(n);
-function addNum(th, rows, f) { for (const e of rows) { const it = f(e); if (it) NUM.push(Object.assign({ th }, it)); } }
+const SIMPLE_RIVER = n => !/[-–]|Shatt|Plata|^Upper |^Lower |Blue Nile/.test(n);
+const SHAKY = new Set(['hp:Saudi Arabia', 'cel:Tegucigalpa']); // sources disagree too much for an exact-answer game
+function addNum(th, rows, f) { for (const e of rows) { const it = f(e); if (it && !SHAKY.has(it.key)) NUM.push(Object.assign({ th }, it)); } }
 addNum('geo', COUNTRIES.filter(c => !c.x.aa && c.area >= 20000), c => ({ key: 'carea:' + c.n, s: c.n, sub: 'Country', q: 'How big is it, in square kilometres?', a: c.area, u: 'km²', tol: tolPct(0.05)(c.area), src: 'Wikipedia: ' + c.n }));
 addNum('geo', COUNTRIES.filter(c => c.pop && !c.x.pa && c.pop >= 4), c => ({ key: 'cpop:' + c.n, s: c.n, sub: 'Country', q: 'Roughly how many people live there, in millions?', a: c.pop, u: 'million people', dec: 1, tol: Math.max(0.3, +(c.pop * 0.07).toFixed(1)), src: 'UN / World Bank estimate' }));
 addNum('nature', load('highpoints').filter(e => one(e.v) && e.v > 500), e => ({ key: 'hp:' + e.n, s: e.n, sub: e.note || 'Country', q: 'How high is its highest point, in metres?', a: e.v, u: 'm', tol: tolPct(0.04)(e.v), src: 'Wikipedia: List of elevation extremes by country' }));
 addNum('nature', load('volcanoes').filter(e => one(e.v) && e.sl >= 55), e => ({ key: 'volc:' + e.n, s: e.n, sub: 'Volcano' + (e.note ? ' · ' + e.note : ''), q: 'How high is it, in metres above sea level?', a: e.v, u: 'm', tol: tolPct(0.04)(e.v), src: 'Wikidata / Wikipedia: ' + e.n }));
 addNum('culture', load('tallbuildings').filter(e => e.sl >= 30), e => ({ key: 'tall:' + e.n, s: e.n, sub: 'Skyscraper · ' + e.note, q: 'How tall is it, in metres?', a: Math.round(e.v), u: 'm', tol: tolPct(0.04)(e.v), src: 'Wikipedia: List of tallest buildings' }));
 addNum('nature', load('waterfalls').filter(e => one(e.v) && e.sl >= 35 && e.v >= 20), e => ({ key: 'fall:' + e.n, s: e.n, sub: 'Waterfall' + (e.note ? ' · ' + e.note : ''), q: 'What is its total height, in metres?', a: Math.round(e.v), u: 'm', tol: tolPct(0.06)(e.v), src: 'Wikidata / Wikipedia: ' + e.n }));
-addNum('nature', load('rivers1000').filter(e => one(e.v) && e.sl >= 70 && SIMPLE_RIVER(e.n)), e => ({ key: 'riv:' + e.n, s: e.n, sub: 'River · ' + e.note.replace(/ \([^)]*\)/g, '').split(', ').slice(0, 2).join(', '), q: 'How long is the whole river system, in kilometres?', a: e.v, u: 'km', tol: tolPct(0.05)(e.v), src: 'Wikipedia: List of river systems by length' }));
+addNum('nature', load('rivers1000').filter(e => one(e.v) && e.sl >= 70 && SIMPLE_RIVER(e.n)), e => ({ key: 'riv:' + e.n, s: e.n, sub: 'River · ' + e.note.replace(/ \([^)]*\)/g, '').split(', ').slice(0, 2).join(', '), q: 'How long is the whole river system, in kilometres?', a: e.v, u: 'km', tol: tolPct(0.08)(e.v), src: 'Wikipedia: List of river systems by length' }));
 addNum('culture', load('bridges').filter(e => one(e.v) && e.sl >= 55 && e.v >= 300), e => ({ key: 'br:' + e.n, s: e.n, sub: 'Bridge' + (e.note ? ' · ' + e.note : ''), q: 'How long is it in total, in metres?', a: Math.round(e.v), u: 'm', tol: tolPct(0.05)(e.v), src: 'Wikidata / Wikipedia: ' + e.n }));
 addNum('nature', load('biglakes').filter(e => e.sl >= 60), e => ({ key: 'lake:' + e.n, s: e.n, sub: 'Lake', q: 'How big is it, in square kilometres?', a: Math.round(e.v), u: 'km²', tol: tolPct(0.05)(e.v), src: 'Wikipedia: List of lakes by area' }));
 addNum('geo', load('starea'), e => ({ key: 'sta:' + e.n, s: e.n, sub: 'US state', q: 'How big is the state, in square kilometres?', a: e.v, u: 'km²', tol: tolPct(0.05)(e.v), src: 'US Census Bureau' }));
@@ -138,7 +139,7 @@ addNum('science', load('elemz').filter(e => e.v <= 100), e => ({ key: 'z:' + e.n
 addNum('games', load('pokemon'), e => ({ key: 'dex:' + e.n, s: e.n, sub: 'Original Pokémon', q: 'What is its Pokédex number?', a: e.v, u: '', tol: e.v < 20 ? 0 : e.v < 50 ? 1 : 3, src: 'Bulbapedia / Wikipedia: List of Pokémon' }));
 addNum('history', load('presh').filter(e => e.sl >= 150), e => ({ key: 'presh:' + e.n, s: e.n, sub: 'US president', q: 'How tall is or was he, in centimetres?', a: e.v, u: 'cm', tol: 2, src: 'Wikipedia: Heights of presidents of the United States' }));
 addNum('geo', load('ushigh').filter(e => e.v >= 300), e => ({ key: 'ush:' + e.n, s: e.n, sub: 'US state', q: "How high is the state's highest point, in metres?", a: e.v, u: 'm', tol: tolPct(0.05)(e.v), src: 'USGS' }));
-addNum('geo', load('capelev').filter(e => e.v >= 200 && e.sl >= 120), e => ({ key: 'cel:' + e.n, s: e.n, sub: 'Capital city', q: 'How high above sea level is it, in metres?', a: e.v, u: 'm', tol: Math.max(25, Math.round(e.v * 0.06)), src: 'Wikipedia: List of capital cities by elevation' }));
+addNum('geo', load('capelev').filter(e => e.v >= 200 && e.sl >= 120), e => ({ key: 'cel:' + e.n, s: e.n, sub: 'Capital city', q: 'How high above sea level is it, in metres?', a: e.v, u: 'm', tol: Math.max(60, Math.round(e.v * 0.1)), src: 'Wikipedia: List of capital cities by elevation' }));
 addNum('geo', load('coast').filter(e => e.v >= 1000), e => ({ key: 'co:' + e.n, s: e.n, sub: 'Country', q: 'How long is its coastline, in kilometres?', a: e.v, u: 'km', tol: tolPct(0.07)(e.v), src: 'CIA World Factbook' }));
 addNum('sport', load('wcapps').filter(e => e.v >= 5), e => ({ key: 'wca:' + e.n, s: e.n, sub: 'National football team', q: "How many men's World Cups has it played at?", a: e.v, u: 'World Cups', tol: 0, src: 'Wikipedia: National team appearances in the FIFA World Cup' }));
 addNum('geo', load('usev').filter(e => e.v >= 6), e => ({ key: 'ev:' + e.n, s: e.n, sub: 'US state · 2024 and 2028 elections', q: 'How many Electoral College votes does it have?', a: e.v, u: 'votes', tol: 0, src: 'US National Archives' }));
@@ -265,13 +266,13 @@ for (const e of CAP) {
   const BAD = /Sevastopol|Simferopol|Luhansk|Donetsk|Brooklyn|Bronx|Manhattan|Queens|Babylon|Yaren|Gaza|Province/;
   const pop = e => (Array.isArray(e.v) ? Math.max(...e.v) : e.v);
   const cities = load('cities').filter(e => e.lat != null && !caps.has(norm(e.n)) && e.note && !/ \/ /.test(e.note) && !/,/.test(e.n) && !BAD.test(e.n))
-    .filter(e => e.note === 'United States' ? pop(e) >= 450000 && e.sl >= 80 : (e.sl >= 125 && pop(e) >= 80000) || (pop(e) >= 1e6 && e.sl >= 55) || (pop(e) >= 450000 && e.sl >= 90))
+    .filter(e => e.note === 'United States' ? pop(e) >= 400000 && e.sl >= 75 : (e.sl >= 115 && pop(e) >= 80000) || (pop(e) >= 8e5 && e.sl >= 50) || (pop(e) >= 4e5 && e.sl >= 80))
     .sort((a, b) => b.sl - a.sl);
   const perC = {};
   for (const e of cities) {
     const key = 'city:' + norm(e.n); if (seen.has(key)) continue;
-    const cap = e.note === 'United States' ? 24 : /^(China|India)$/.test(e.note) ? 22 : 15; if ((perC[e.note] || 0) >= cap) continue;
-    if (RADAR.filter(x => x.kind === 'city').length >= 330) break;
+    const cap = e.note === 'United States' ? 28 : /^(China|India)$/.test(e.note) ? 26 : 18; if ((perC[e.note] || 0) >= cap) continue;
+    if (RADAR.filter(x => x.kind === 'city').length >= 520) break;
     seen.add(key); perC[e.note] = (perC[e.note] || 0) + 1;
     RADAR.push({ key, p: e.n + ', ' + e.note, a: e.n + ', ' + e.note, lat: e.lat, lon: e.lon, pad: 0, th: 'geo', kind: 'city', lvl: e.sl >= 200 ? 2 : 3 });
   }
@@ -290,7 +291,7 @@ for (const e of CAP) {
 function themeOk(list, th, max) { return list.filter(x => x === th).length < max; }
 
 function buildPole(r) {
-  const days = [], lastSpec = {}, lastItem = {};
+  const days = [], lastSpec = {}, lastItem = {}, sigs = new Set();
   const counts = {};
   for (let d = 0; d < DAYS; d++) {
     const out = [], ths = [];
@@ -318,12 +319,12 @@ function buildPole(r) {
             for (let i = 1; i < all.length; i++) { const a = all[i - 1].v, b = all[i].v; if (!(a / b >= sp.gap && a - b >= (sp.abs || (Number.isInteger(a) && Number.isInteger(b) ? 1 : 0)) && a !== b)) { ok = false; break; } }
             if (ok) chosen.push(x);
           }
-          if (chosen.length === 5) { grid = { sp, items: chosen.sort((a, b) => b.v - a.v) }; break; }
+          if (chosen.length === 5 && !sigs.has(sp.id + '|' + chosen.map(x => x.n).sort().join(','))) { grid = { sp, items: chosen.sort((a, b) => b.v - a.v) }; break; }
         }
       }
       if (!grid) throw new Error('Pole: no grid for day ' + d);
       const { sp, items } = grid;
-      lastSpec[sp.id] = d; counts[sp.id] = (counts[sp.id] || 0) + 1; ths.push(sp.th);
+      sigs.add(sp.id + '|' + items.map(x => x.n).sort().join(',')); lastSpec[sp.id] = d; counts[sp.id] = (counts[sp.id] || 0) + 1; ths.push(sp.th);
       items.forEach(x => { lastItem[sp.id + ':' + x.n] = d; });
       out.push({ id: sp.id, c: TH[sp.th], w: sp.w, k: sp.k, items: items.map(x => {
         let n = x.n, d = x.d; const m = n.match(/^(.*) \(([^)]+)\)$/); if (m) { n = m[1]; d = d || m[2]; }
@@ -337,7 +338,7 @@ function buildPole(r) {
 
 function niceHi(a, r) { const t = a * (1.25 + r() * 1.6); const p = Math.pow(10, Math.floor(Math.log10(t))); for (const m of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= t) return m * p; return 10 * p; }
 function buildPit(r, usedOut) {
-  const days = []; const used = new Set(); const lastTh = {};
+  const days = []; const used = new Set(), usedS = new Set(); const lastTh = {};
   const yearPool = YEAR.filter(x => x.pb && (x.y >= 1000 || x.curated));
   for (let d = 0; d < DAYS; d++) {
     const out = [], ths = [];
@@ -346,13 +347,13 @@ function buildPit(r, usedOut) {
       let it = null;
       for (let tries = 0; tries < 500 && !it; tries++) {
         const c = kind === 'year' ? pick(r, yearPool) : pick(r, NUM);
-        if (used.has(c.key) || ths.includes(c.th)) continue;
+        if (used.has(c.key) || usedS.has(norm(c.s || c.l)) || ths.includes(c.th)) continue;
         if (lastTh[c.th] != null && d - lastTh[c.th] < 1 && r() < 0.7) continue;
         if (kind === 'year' && c.tt && r() < 0.75) continue; // leave the best-known facts to Time Trial
         it = c;
       }
       if (!it) throw new Error('Pit: day ' + d);
-      used.add(it.key); ths.push(it.th); lastTh[it.th] = d; usedOut.add(it.key);
+      used.add(it.key); usedS.add(norm(it.s || it.l)); ths.push(it.th); lastTh[it.th] = d; usedOut.add(it.key);
       if (kind === 'year') {
         const span = it.y < 1500 ? 400 : it.y < 1800 ? 160 : 70 + Math.floor(r() * 50);
         let lo = Math.floor((it.y - span * (0.15 + r() * 0.7)) / 10) * 10, hi = lo + span;
@@ -402,28 +403,30 @@ function buildTime(r, avoid) {
 
 function buildRadar(r) {
   console.log('radar pool', RADAR.length, ['country', 'capital', 'city', 'place'].map(k => k + ' ' + RADAR.filter(x => x.kind === k).length).join(', '));
-  const days = []; const used = new Set();
+  const days = []; const used = new Set(), spots = [], names = new Set();
+  const nm = c => norm(c.a.split(/, | · /)[0]);
+  const near = c => spots.some(([a, o]) => Math.abs(a - c.lat) < 0.45 && Math.abs(((o - c.lon + 540) % 360) - 180) < 0.45 / Math.max(0.2, Math.cos(c.lat * Math.PI / 180)));
   for (let d = 0; d < DAYS; d++) {
     const out = [];
     // spread every kind over all days: pick kinds in proportion to what is left, with at least one country or capital
-    const left = k => RADAR.filter(c => c.kind === k && !used.has(c.key)).length;
+    const left = k => RADAR.filter(c => c.kind === k && !used.has(c.key) && !names.has(nm(c))).length;
     const slots = [left('country') / (DAYS - d) >= left('capital') / (DAYS - d) ? 'country' : 'capital'];
     while (slots.length < 5) slots.push(wpick(r, ['country', 'capital', 'city', 'place'], k => left(k) - slots.filter(s => s === k).length + 0.01));
     for (const kind of slots) {
       let it = null;
       for (let tries = 0; tries < 600 && !it; tries++) {
         const c = pick(r, RADAR);
-        if (c.kind !== kind || used.has(c.key)) continue;
+        if (c.kind !== kind || used.has(c.key) || names.has(nm(c)) || (c.pad < 100 && near(c))) continue;
         if (out.some(o => Math.hypot(o.lat - c.lat, o.lon - c.lon) < 8)) continue;
         if (/^state:/.test(c.key) && out.some(o => / \(US state\)$/.test(o.p))) continue;
         if (kind === 'place' && out.some(o => o.th === c.th) && tries < 400) continue;
         it = c;
       }
       if (!it) { // pool for this kind is running low: take any unused target
-        it = RADAR.find(c => !used.has(c.key) && !out.some(o => Math.hypot(o.lat - c.lat, o.lon - c.lon) < 8));
+        it = RADAR.find(c => !used.has(c.key) && !names.has(nm(c)) && !(c.pad < 100 && near(c)) && !out.some(o => Math.hypot(o.lat - c.lat, o.lon - c.lon) < 8));
       }
       if (!it) throw new Error('Radar: day ' + d);
-      used.add(it.key);
+      used.add(it.key); names.add(nm(it)); spots.push([it.lat, it.lon]);
       out.push({ p: it.p, a: it.a, lat: it.lat, lon: it.lon, pad: it.pad, c: TH[it.th], k: it.kind });
     }
     // easy to hard: countries first, then the rest by level
