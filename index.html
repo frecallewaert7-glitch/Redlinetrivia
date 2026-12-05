@@ -47,6 +47,8 @@ main{width:100%;max-width:1080px;margin:0 auto;padding:0 max(4vw,14px) 40px}
 .lede{max-width:520px;margin:16px auto 0;color:var(--soft)}
 
 /* mode cards */
+.sect{margin:34px 0 0;text-align:center;font:400 clamp(26px,4vw,34px)/1 var(--head);letter-spacing:.5px}
+.sect+.grid{margin-top:20px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin:34px auto 0;max-width:1040px;perspective:1000px}
 .mode{--mx:0px;--my:0px;--rx:0deg;--ry:0deg;position:relative;display:flex;flex-direction:column;border-radius:18px;padding:22px 22px 24px;text-decoration:none;color:var(--ink);
   background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);
@@ -125,10 +127,10 @@ footer a{text-decoration:underline;text-underline-offset:2px}footer a:hover{colo
     <p class="lede">Pick a game. They all reset every night at midnight (Belgian time), and everyone plays the same puzzle.</p>
   </section>
 
+  <h2 class="sect">Daily game modes</h2>
   <div class="grid">
     <a class="mode bp" href="/brakepoint" data-magnet>
       <div class="art" aria-hidden="true">
-        <span class="tags"><span class="tag">DAILY</span></span>
         <svg viewBox="0 0 320 170">
           <path d="M60 132a100 100 0 0 1 200 0" fill="none" stroke="#2f2757" stroke-width="18" stroke-linecap="round"/>
           <path d="M60 132a100 100 0 0 1 172-69" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 17" opacity=".7"/>
@@ -146,7 +148,6 @@ footer a{text-decoration:underline;text-underline-offset:2px}footer a:hover{colo
 
     <a class="mode st" href="/staircase" data-magnet>
       <div class="art" aria-hidden="true">
-        <span class="tags"><span class="tag">DAILY</span><span class="tag new">NEW</span></span>
         <svg viewBox="0 0 320 170">
           <g fill="#2f2757" stroke="#0d0a1c" stroke-width="2"><rect x="22" y="150" width="31" height="20"/><rect x="53" y="136" width="31" height="34"/><rect x="84" y="122" width="31" height="48"/><rect x="115" y="108" width="31" height="62"/><rect x="146" y="94" width="31" height="76"/><rect x="177" y="80" width="31" height="90"/><rect x="208" y="66" width="31" height="104"/><rect x="239" y="52" width="31" height="118"/></g>
           <g><rect x="146" y="94" width="31" height="5" fill="#ff3b3b"/><rect x="22" y="150" width="31" height="5" fill="#3ee08b"/><rect x="53" y="136" width="31" height="5" fill="#3ee08b"/><rect x="84" y="122" width="31" height="5" fill="#ffd23f"/><rect x="115" y="108" width="31" height="5" fill="#3ee08b"/><rect x="177" y="80" width="31" height="5" fill="#3ee08b"/><rect x="208" y="66" width="31" height="5" fill="#3ee08b"/></g>
@@ -168,7 +169,6 @@ footer a{text-decoration:underline;text-underline-offset:2px}footer a:hover{colo
     </a>
     <a class="mode rf" href="/redflag" data-magnet>
       <div class="art" aria-hidden="true">
-        <span class="tags"><span class="tag">DAILY</span><span class="tag new">NEW</span></span>
         <svg viewBox="0 0 320 170">
           <g stroke="#0d0a1c" stroke-width="2"><rect x="40" y="30" width="170" height="30" rx="8" fill="#14281f"/><rect x="40" y="70" width="170" height="30" rx="8" fill="#3a1520" stroke="#ff3b3b"/><rect x="40" y="110" width="170" height="30" rx="8" fill="#14281f"/></g>
           <g fill="#3ee08b"><rect x="48" y="37" width="16" height="16" rx="4"/><rect x="48" y="117" width="16" height="16" rx="4"/></g><rect x="48" y="77" width="16" height="16" rx="4" fill="#ff3b3b"/>
@@ -187,7 +187,6 @@ footer a{text-decoration:underline;text-underline-offset:2px}footer a:hover{colo
 
     <a class="mode pb" href="/pitboard" data-magnet>
       <div class="art" aria-hidden="true">
-        <span class="tags"><span class="tag">DAILY</span><span class="tag new">NEW</span></span>
         <svg viewBox="0 0 320 170">
           <path d="M40 26H280" stroke="#c9c2ea" stroke-width="8" stroke-linecap="round"/><circle cx="40" cy="26" r="9" fill="#ff8a1f"/>
           <g class="swing"><path d="M118 26v18M202 26v18" stroke="#8e86b8" stroke-width="4"/>
@@ -206,7 +205,6 @@ footer a{text-decoration:underline;text-underline-offset:2px}footer a:hover{colo
 
     <a class="mode rt" href="/radar" data-magnet>
       <div class="art" aria-hidden="true">
-        <span class="tags"><span class="tag">DAILY</span><span class="tag new">NEW</span></span>
         <svg viewBox="0 0 320 170">
           <g fill="#15433f"><path d="M30 60q20-18 46-10t40 18l-6 22-28 8-20 28-14-6-8-30z"/><path d="M196 44q34-14 70 0t34 26l-16 16-30-4-22 12-22-10-18-20z"/><path d="M150 96q20-6 30 8l-4 34-18 10-12-24z"/></g>
           <circle cx="160" cy="86" r="66" fill="none" stroke="#2de2c2" stroke-width="2" opacity=".35"/><circle cx="160" cy="86" r="40" fill="none" stroke="#2de2c2" stroke-width="2" opacity=".25"/>
@@ -224,7 +222,6 @@ footer a{text-decoration:underline;text-underline-offset:2px}footer a:hover{colo
 
     <a class="mode tt" href="/timetrial" data-magnet>
       <div class="art" aria-hidden="true">
-        <span class="tags"><span class="tag">DAILY</span><span class="tag new">NEW</span></span>
         <svg viewBox="0 0 320 170">
           <rect x="112" y="16" width="96" height="40" rx="9" fill="#06070f" stroke="#1d2240" stroke-width="2"/><text x="160" y="46" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="26" fill="#4aa8ff">47.3</text>
           <rect x="30" y="112" width="260" height="26" rx="8" fill="#2b2b34" stroke="#0d0a1c" stroke-width="2"/><path d="M40 125H280" stroke="#fff" stroke-width="2" stroke-dasharray="10 9" opacity=".5"/>
@@ -244,7 +241,6 @@ footer a{text-decoration:underline;text-underline-offset:2px}footer a:hover{colo
 
     <a class="mode pp" href="/pole" data-magnet>
       <div class="art" aria-hidden="true">
-        <span class="tags"><span class="tag">DAILY</span><span class="tag new">NEW</span></span>
         <svg viewBox="0 0 320 170">
           <rect x="60" y="10" width="200" height="150" rx="10" fill="#25252d"/><path d="M160 14v142" stroke="#fff" stroke-width="3" stroke-dasharray="10 10" opacity=".35"/>
           <g fill="none" stroke="#fff" stroke-width="3"><path d="M78 56V24h64v32" stroke="#a6e22e"/><path d="M178 80V48h64v32"/><path d="M78 112V80h64v32"/><path d="M178 136v-32h64v32"/></g>
