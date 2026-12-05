@@ -222,7 +222,7 @@
     ask(true);
   }
 
-  // ---------- timer switch (relaxed mode for families) ----------
+  // ---------- timer switch (relaxed mode) ----------
   const clockBtn = $('#clockBtn');
   const showClock = () => { clockBtn.classList.toggle('off', relaxed); clockBtn.setAttribute('aria-pressed', String(!relaxed)); clockBtn.title = relaxed ? 'Timer is off' : 'Timer is on'; };
   showClock();

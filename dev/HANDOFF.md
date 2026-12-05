@@ -140,7 +140,7 @@ Read this first. It sums up the long first chat, so a new chat can pick up the w
 
 ## Red Flag (built 5 December 2026, not deployed yet)
 - **Game:** 5 rounds a day, 3 statements each (2 true, 1 fake). Tap the fake. Points: 100 for the first right answer, doubling for every right answer in a row (100, 200, 400, 800, 1,600; max 3,100). A wrong pick or time-out resets the multiplier to ×1 but play goes on. All 5 = Clean Sweep badge + confetti.
-- **Timer:** 20 s a round. The clock button in the header switches it off ("relaxed mode" for families; saved in `rlflag1:relaxed`; the share card then says "relaxed").
+- **Timer:** 20 s a round. The clock button in the header switches it off ("relaxed mode"; saved in `rlflag1:relaxed`; the share card then says "relaxed").
 - **Look:** five F1-style start lights (green right, red wrong), multiplier box that bumps, cards dealt in, red FAKE stamp, red flash and shake on a wrong pick, "The truth:" line after each round, review list at the end. Hub card is purple with a waving flag.
 - **Files:** `redflag.html`, `js/redflag.js`, `data/redflag.json`, check `dev/tests/redflag.js` (5 rounds, 2 true + fake + fix + src, no repeats, no category twice a day, no brackets, fits a phone), UI walkthrough `dev/tests/ui/flag.js`.
 - **Data:** `start` = 2026-12-05, 27 days written (5–31 Dec). After the last day the list repeats, so add January before 1 January. Round format: `{c, t:[true, true], f, fix, src}`. The game shuffles the order per day/round (seeded), so write the fake anywhere. Rounds go easy to hard; the 31 Dec set is New Year themed. Written from well-established facts with a Wikipedia page per round; the owner reviews them.
