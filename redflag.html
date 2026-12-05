@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red Flag · Redline Trivia</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#160f24">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Red Flag · Redline Trivia">
+<meta property="og:description" content="Three statements, one of them fake. Spot it five times in a row and your score doubles every round. A daily trivia game for the whole family.">
+<meta property="og:image" content="https://redlinetrivia.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Red Flag is a daily trivia game from Redline Trivia: three statements, one of them fake. Find the fake five times in a row and your score doubles every round.">
+<link rel="canonical" href="https://redlinetrivia.com/redflag">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* VOICE  race control: a marshal waves the red flag when something is wrong
+   PICTURE five start lights on a gantry over the track, one per round; the fake gets stamped with a red flag
+   LAYOUT  phone: lights on top, card below; desktop: one centred column */
+:root{color-scheme:dark;
+  --bg:#130f24;--card:#231c42;--card2:#2b2350;--line:#3b3168;--line2:#4d4282;
+  --ink:#fff;--soft:#c9c2ea;--mute:#9890c2;--dim:#6f689a;
+  --red:#ff3b3b;--redd:#8e0d12;--yel:#ffd23f;--green:#3ee08b;--purple:#b77bff;
+  --head:'Lilita One','Arial Rounded MT Bold','Trebuchet MS',sans-serif;--body:Rubik,'Segoe UI',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:16px/1.5 var(--body);min-height:100vh;display:flex;flex-direction:column;overflow-x:clip;
+  background:radial-gradient(900px 420px at 20% -60px,rgba(255,59,59,.2),transparent 70%),radial-gradient(800px 420px at 85% -80px,rgba(183,123,255,.18),transparent 70%),linear-gradient(180deg,#1b1436 0,#130f24 520px) fixed,var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+.kerb{height:12px;flex:none;background:repeating-linear-gradient(90deg,var(--red) 0 36px,#fff 36px 72px);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.kerb.b{margin-top:auto}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+.top{display:flex;align-items:center;gap:12px;max-width:1080px;width:100%;margin:0 auto;padding:14px max(4vw,14px)}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;font:400 26px/1 var(--head);color:#fff;letter-spacing:.5px;transform:skewX(-8deg);text-shadow:0 3px 0 #0b0818}
+.logo b{color:var(--red);font-weight:400}
+.logo .wm{display:flex;flex-direction:column;line-height:.92}
+.logo .wm i{font:800 9.5px/1 var(--body);font-style:normal;letter-spacing:4.6px;color:var(--soft);margin-top:3px;text-shadow:none;padding-left:2px}
+.top nav{margin-left:auto;display:flex;gap:8px}
+.iconbtn{width:44px;height:44px;border-radius:14px;border:0;background:var(--card);display:grid;place-items:center;color:var(--soft);box-shadow:0 4px 0 #0d0a1c,inset 0 2px 0 rgba(255,255,255,.08)}
+.iconbtn:hover{color:#fff;background:var(--card2)}
+.iconbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #0d0a1c}
+.iconbtn.off{color:var(--dim)}
+.iconbtn.off::after{content:"";position:absolute;width:26px;height:2.5px;background:currentColor;transform:rotate(-45deg);border-radius:2px}
+.iconbtn{position:relative}
+
+main{width:100%;max-width:680px;margin:0 auto;padding:0 max(4vw,14px) 36px}
+.title{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:2px 0 14px}
+.title h1{margin:0;font:400 clamp(38px,7vw,56px)/1 var(--head);letter-spacing:.5px;transform:skewX(-8deg);text-shadow:0 4px 0 #0b0818}
+.title h1 span{color:var(--red)}
+.title .no{font:700 14px/1 var(--body);letter-spacing:2px;color:var(--mute);text-transform:uppercase}
+.title .wave{width:46px;height:46px;flex:none}
+.wave .cloth{transform-box:fill-box;transform-origin:0 50%;animation:wave 1.3s ease-in-out infinite}
+@keyframes wave{50%{transform:skewY(-7deg) scaleX(.92)}}
+
+/* gantry: five start lights, one per round */
+.gantry{position:relative;border-radius:22px;border:2px solid #0d0a1c;padding:16px 14px 14px;margin-bottom:18px;
+  background:radial-gradient(360px 140px at 50% 120%,rgba(255,59,59,.16),transparent 70%),linear-gradient(180deg,#1d1640,#141029);box-shadow:0 8px 0 #0d0a1c}
+.gantry::before{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;border-radius:0 0 20px 20px;background:repeating-linear-gradient(90deg,var(--red) 0 16px,#fff 16px 32px);opacity:.75}
+.bar{display:flex;align-items:center;gap:12px}
+.lights{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:340px}
+.pod{background:#0d0a1c;border-radius:12px;padding:7px 0 5px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:inset 0 2px 0 rgba(255,255,255,.05)}
+.lamp{width:min(42px,11vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#3a3160,#211a3d 70%);border:2px solid #2e2654;transition:background .25s,box-shadow .25s}
+.pod small{font:400 12px/1 var(--head);color:var(--dim)}
+.pod.cur .lamp{border-color:var(--yel);animation:cur 1.2s ease-in-out infinite}
+@keyframes cur{50%{box-shadow:0 0 0 4px rgba(255,210,63,.18)}}
+.pod.ok .lamp{background:radial-gradient(circle at 35% 30%,#b6ffd6,#3ee08b 45%,#159a55);border-color:#0f7a42;box-shadow:0 0 16px rgba(62,224,139,.55)}
+.pod.no .lamp{background:radial-gradient(circle at 35% 30%,#ffc2c2,#ff3b3b 45%,#a5141a);border-color:#7a0d12;box-shadow:0 0 16px rgba(255,59,59,.55)}
+.pod.lit .lamp{animation:lit .5s ease-out}
+@keyframes lit{0%{transform:scale(.6)}60%{transform:scale(1.18)}}
+.board{margin-left:auto;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.score{font:400 24px/1 var(--head);font-variant-numeric:tabular-nums}
+.score small{font:600 12px/1 var(--body);color:var(--mute);margin-left:2px}
+.mult{font:400 22px/1 var(--head);padding:6px 10px;border-radius:10px;background:#0d0a1c;color:var(--yel);border:1px solid #3b3168;min-width:56px;text-align:center}
+.mult.m1{color:var(--soft)}
+.mult.bump{animation:bump .5s ease-out}
+@keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.45) rotate(-6deg);background:var(--yel);color:#2a1d00}100%{transform:scale(1)}}
+.mult.drop{animation:drop .5s ease-out}
+@keyframes drop{30%{transform:translateY(5px);color:var(--red)}}
+.fly{position:absolute;right:18px;top:-6px;font:400 22px/1 var(--head);color:var(--green);pointer-events:none;paint-order:stroke;-webkit-text-stroke:4px #0d0a1c;text-shadow:0 2px 0 #0d0a1c}
+
+/* card */
+.card{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--card2),var(--card));border:2px solid var(--line);border-radius:24px;padding:22px 20px 20px;box-shadow:0 8px 0 #0d0a1c}
+.card::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:repeating-linear-gradient(90deg,var(--red) 0 18px,#fff 18px 36px);opacity:.85}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{font:800 11.5px/1 var(--body);letter-spacing:1.4px;text-transform:uppercase;padding:7px 10px;border-radius:9px;background:#1a1533;border:1px solid var(--line);color:var(--soft)}
+.chip.k{background:rgba(183,123,255,.18);border-color:var(--purple);color:#e2ccff}
+.chip.w{background:var(--yel);border-color:var(--yel);color:#2a1d00}
+.timer{position:relative;height:30px;border-radius:10px;background:#17122d;border:2px solid var(--line);overflow:hidden;margin:0 0 14px}
+.timer i{position:absolute;inset:0 auto 0 0;width:100%;background:repeating-linear-gradient(-45deg,#3ee08b 0 12px,#35c97b 12px 24px);transition:width .1s linear}
+.timer.low i{background:repeating-linear-gradient(-45deg,#ff3b3b 0 12px,#e5262a 12px 24px)}
+.timer.low{animation:tpulse .8s ease-in-out infinite}
+@keyframes tpulse{50%{border-color:var(--red)}}
+.timer span{position:absolute;left:10px;top:50%;transform:translateY(-50%);font:400 17px/1 var(--head);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+.q{margin:0 0 14px;font:600 clamp(19px,3vw,22px)/1.3 var(--body)}
+.q b{color:var(--red);font-weight:800}
+.opts{display:grid;gap:12px}
+.opt{position:relative;display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;text-align:left;width:100%;padding:14px 14px 14px 12px;border-radius:16px;
+  background:#1a1533;border:2px solid var(--line2);box-shadow:0 5px 0 #0d0a1c;font-size:17px;line-height:1.35;transition:transform .12s,border-color .12s,background .2s;animation:deal .45s cubic-bezier(.2,.8,.3,1.2) backwards}
+@keyframes deal{from{opacity:0;transform:translateY(16px) rotate(-1.5deg) scale(.96)}}
+.opt:not([disabled]):hover{border-color:var(--yel);transform:translateY(-2px)}
+.opt:not([disabled]):active{transform:translateY(3px);box-shadow:0 2px 0 #0d0a1c}
+.opt[disabled]{cursor:default}
+.opt .l{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--card2);border:1px solid var(--line2);font:400 20px/1 var(--head);color:var(--soft)}
+.opt.true{border-color:#1f7a4b;background:#14281f}
+.opt.true .l{background:var(--green);border-color:var(--green);color:#06331c}
+.opt.fake{border-color:var(--red);background:#3a1520}
+.opt.fake .l{background:var(--red);border-color:var(--red);color:#fff}
+.opt.dim{opacity:.62}
+.opt.picked{box-shadow:0 0 0 3px var(--yel),0 5px 0 #0d0a1c}
+.opt.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+.stamp{position:absolute;right:10px;top:50%;display:flex;align-items:center;gap:5px;padding:5px 9px 4px;border:3px solid var(--red);border-radius:8px;color:var(--red);background:rgba(19,15,36,.85);
+  font:400 18px/1 var(--head);letter-spacing:1px;transform:translateY(-50%) rotate(-9deg);animation:stamp .38s cubic-bezier(.3,1.6,.5,1) backwards;pointer-events:none}
+.stamp svg{width:16px;height:16px}
+@keyframes stamp{from{opacity:0;transform:translateY(-50%) rotate(-20deg) scale(2.4)}}
+.opt.fake .tx{padding-right:88px}
+.hint{min-height:22px;margin:14px 0 0;text-align:center;color:var(--mute);font-size:14.5px}
+.msg{margin:16px 0 12px;text-align:center}
+.msg .v{display:block;font:400 26px/1.1 var(--head);letter-spacing:.3px}
+.msg .v.ok{color:var(--green)}.msg .v.no{color:#ff7b7b}
+.msg .s{display:block;color:var(--soft);font-size:15px;margin-top:4px}
+.truth{display:flex;gap:10px;align-items:flex-start;background:#1a1533;border:1px solid var(--line);border-left:4px solid var(--red);border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:15px;color:var(--soft)}
+.truth b{color:#fff}
+.truth svg{width:18px;height:18px;flex:none;margin-top:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{--c:var(--card2);--d:#17122d;position:relative;min-height:52px;border:0;border-radius:16px;padding:12px 20px;background:var(--c);color:#fff;
+  font:400 20px/1 var(--head);letter-spacing:.4px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;
+  box-shadow:0 6px 0 var(--d),inset 0 2px 0 rgba(255,255,255,.18);transition:transform .07s,box-shadow .07s,filter .15s;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--d)}
+.btn.red{--c:linear-gradient(180deg,#ff5a52,#e5262a);--d:var(--redd)}
+.btn.yel{--c:linear-gradient(180deg,#ffe26b,#ffc81f);--d:#a77c00;color:#2a1d00;text-shadow:none}
+.btn.ghost{--c:transparent;--d:transparent;box-shadow:inset 0 0 0 2px var(--line2);text-shadow:none;font-size:17px;min-height:46px}
+.btn.grow{flex:1 1 160px}
+
+/* finish */
+.fin h2{margin:0;font:400 34px/1.05 var(--head);letter-spacing:.4px}
+.fin .big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:4px 0 14px}
+.fin .pts{font:400 58px/1 var(--head);color:var(--yel);font-variant-numeric:tabular-nums;text-shadow:0 4px 0 #0b0818}
+.fin .of{color:var(--mute);font-size:15px}
+.emo{font-size:22px;letter-spacing:2px;margin:0 0 14px}
+.badge{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,rgba(255,210,63,.18),transparent);border:1px solid rgba(255,210,63,.45);border-radius:16px;padding:10px 14px;margin:0 0 16px}
+.badge svg{width:46px;height:46px;flex:none}
+.badge b{display:block;font:400 20px/1.1 var(--head);color:var(--yel)}
+.badge span{font-size:14px;color:var(--soft)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+.stat{background:#1a1533;border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.stat b{display:block;font:400 26px/1 var(--head)}
+.stat span{font-size:12px;color:var(--mute);line-height:1.2;display:block;margin-top:4px}
+.next{color:var(--mute);text-align:center;margin:14px 0 0;font-size:15px}
+.next b{color:var(--yel);font-variant-numeric:tabular-nums}
+.review{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px}
+.review li{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;background:#1a1533;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:14.5px}
+.review .n{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font:400 16px/1 var(--head);color:#130f24}
+.review .ok .n{background:var(--green)}.review .no .n{background:var(--red);color:#fff}
+.review s{color:#ff9b9b;text-decoration-thickness:2px}
+.review .a{display:block;margin-top:2px;color:var(--mute)}
+.more{margin-top:18px;text-align:center;font-size:15px;color:var(--mute)}
+.more a{color:var(--yel)}
+
+dialog{max-width:min(520px,92vw);border:2px solid var(--line2);border-radius:22px;background:var(--card);color:var(--ink);padding:22px 22px 18px;box-shadow:0 30px 80px -20px #000}
+dialog::backdrop{background:rgba(8,6,18,.7)}
+dialog h2{margin:0 0 10px;font:400 30px/1 var(--head)}
+dialog ul{padding-left:20px;margin:8px 0 16px;color:var(--soft)}
+dialog li{margin:6px 0}
+dialog .x{position:absolute;top:12px;right:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;background:#fff;color:#130f24;font-weight:600;padding:10px 16px;border-radius:12px;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{transform:translate(-50%,0);opacity:1}
+.loading{padding:40px 10px;text-align:center;color:var(--mute)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}
+#fx i{position:absolute;width:8px;height:13px;border-radius:2px}
+.flash{position:fixed;inset:0;background:var(--red);pointer-events:none;z-index:7}
+
+footer{max-width:1080px;width:100%;margin:0 auto;padding:20px max(4vw,14px);color:var(--dim);font-size:13.5px;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
+footer a{text-decoration:underline;text-underline-offset:2px}footer a:hover{color:var(--ink)}
+@media (max-width:520px){.card{padding:16px}.opt{font-size:16px;grid-template-columns:34px 1fr;gap:10px}.opt .l{width:34px;height:34px;font-size:18px}.stats{gap:6px}.stat b{font-size:22px}.score{font-size:21px}.mult{font-size:19px;min-width:48px}.lights{gap:5px}}
+@media (prefers-reduced-motion:reduce){.wave .cloth,.pod.cur .lamp,.timer.low{animation:none}.opt,.stamp,.mult.bump,.mult.drop,.pod.lit .lamp,.opt.shake{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 2-2.7 2.4-2.7 4.3"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></symbol>
+  <symbol id="i-stats" viewBox="0 0 24 24"><path d="M5 20V12M12 20V5M19 20v-9"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 22V3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M6 4h12l-3 4.5 3 4.5H6z" fill="currentColor"/></symbol>
+</svg>
+<div class="kerb"></div>
+<header class="top">
+  <a class="logo" href="/" aria-label="Redline Trivia: all game modes"><span class="wm"><span>RED<b>LINE</b></span><i>TRIVIA</i></span></a>
+  <nav>
+    <button class="iconbtn" id="clockBtn" aria-label="Timer on or off" aria-pressed="true"><svg class="ic"><use href="#i-clock"/></svg></button>
+    <button class="iconbtn" id="statsBtn" aria-label="Your stats"><svg class="ic"><use href="#i-stats"/></svg></button>
+    <button class="iconbtn" id="helpBtn" aria-label="How to play"><svg class="ic"><use href="#i-help"/></svg></button>
+  </nav>
+</header>
+
+<main>
+  <div class="title">
+    <svg class="wave" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 45V5" stroke="#c9c2ea" stroke-width="3.5" stroke-linecap="round"/><g class="cloth"><path d="M11 6h28l-6 9 6 9H11z" fill="#ff3b3b" stroke="#0d0a1c" stroke-width="2" stroke-linejoin="round"/></g></svg>
+    <h1>RED <span>FLAG</span></h1><span class="no" id="no"></span>
+  </div>
+  <div class="gantry">
+    <div class="bar">
+      <div class="lights" id="lights" role="img" aria-label="Your five rounds"></div>
+      <div class="board"><div class="score" id="score">0<small> pts</small></div><div class="mult m1" id="mult" title="Streak multiplier">×1</div></div>
+    </div>
+  </div>
+  <section class="card" id="card" aria-live="polite"><div class="loading">Loading today's statements…</div></section>
+</main>
+
+<footer>
+  <span>Red Flag by Redline Trivia · new statements every day at midnight (Belgian time) · <a href="/">All game modes</a></span>
+  <span><a href="terms.html">Terms of use &amp; legal notice</a> · <a href="privacy.html">Privacy &amp; cookies</a></span>
+</footer>
+<div class="kerb b"></div>
+<div id="fx" aria-hidden="true"></div>
+
+<dialog id="help" aria-labelledby="hT">
+  <button class="iconbtn x" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  <h2 id="hT">How to play</h2>
+  <ul>
+    <li>There are <b>5 rounds</b>. Each round shows <b>3 statements</b>: two are true, one is <b>fake</b>.</li>
+    <li>Tap the fake to wave the red flag.</li>
+    <li>Your first right answer scores <b>100 points</b>. Every right answer in a row <b>doubles</b> it: 100, 200, 400, 800, 1,600.</li>
+    <li>Get fooled and your multiplier drops back to ×1, but you keep playing.</li>
+    <li>You have <b>20 seconds</b> a round. Playing with kids? Tap the clock at the top to switch the timer off.</li>
+    <li>Spot all 5 fakes for a <b>Clean Sweep</b>: 3,100 points.</li>
+    <li>New statements every day at midnight, Belgian time.</li>
+  </ul>
+  <button class="btn red" data-close style="width:100%">Let's play</button>
+</dialog>
+<dialog id="statsD" aria-labelledby="sT">
+  <button class="iconbtn x" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  <h2 id="sT">Your games</h2>
+  <div id="statsBody"></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* SITE_URL: public address used in the share text. RESET_TZ: when new statements start. */
+window.RF_CONFIG = { SITE_URL: 'redlinetrivia.com/redflag', RESET_TZ: 'Europe/Brussels' };
+</script>
+<script src="js/redflag.js"></script>
+</body>
+</html>

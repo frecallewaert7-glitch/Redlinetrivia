@@ -21,7 +21,7 @@
     Cache-Control = "public, max-age=3600, must-revalidate"
     Access-Control-Allow-Origin = "*"
 
-# Pretty addresses for the game modes (the files stay brakepoint.html and staircase.html)
+# Pretty addresses for the game modes (the files stay brakepoint.html, staircase.html and redflag.html)
 [[redirects]]
   from = "/brakepoint"
   to = "/brakepoint.html"
@@ -30,4 +30,9 @@
 [[redirects]]
   from = "/staircase"
   to = "/staircase.html"
+  status = 200
+
+[[redirects]]
+  from = "/redflag"
+  to = "/redflag.html"
   status = 200

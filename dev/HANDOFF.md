@@ -1,6 +1,6 @@
 # Redline Trivia: handoff for a new chat
 
-Read this first. It sums up the long first chat, so a new chat can pick up the work where it stopped. Last updated: 2 December 2026 (second chat: game modes + Staircase).
+Read this first. It sums up the long first chat, so a new chat can pick up the work where it stopped. Last updated: 5 December 2026 (third chat: Red Flag built).
 
 ## Who and what
 - The owner is a private person in Belgium. Keep their personal name off the site: the terms and privacy pages say "a private individual in Belgium".
@@ -8,11 +8,13 @@ Read this first. It sums up the long first chat, so a new chat can pick up the w
 - **Site layout (since 2 Dec 2026):** `index.html` is now a hub that lists the game modes (magnetic cards that lean toward the mouse, a midnight countdown).
   - **Brake Point** (`brakepoint.html`, URL /brakepoint) is the original Redline game, renamed. Same engine, same localStorage key `redline4:`, so players keep their streaks. Inside it: Daily Grand Prix (5 laps a day) and head-to-head challenge codes. Endurance was removed earlier.
   - **Staircase** (`staircase.html`, URL /staircase): see the Staircase section below.
+  - **Red Flag** (`redflag.html`, URL /redflag): see the Red Flag section at the end.
   - Old challenge links (`redlinetrivia.com/#vs-CODE`) are redirected by a small script at the top of `index.html` to `/brakepoint#vs-CODE`. New share links use SITE_URL `https://redlinetrivia.com/brakepoint`.
   - `netlify.toml` maps /brakepoint and /staircase to the .html files.
 - **Code:** GitHub repo `frecallewaert7-glitch/Redlinetrivia`, branch `main`. Push with `git -c push.negotiate=true push origin HEAD:main`.
 - **Hosting:** Netlify free plan (about 15 credits per deploy). The domain is registered at one.com.
 - **Owner's style:** writes casually in English and checks the questions every week.
+- **Token budget:** start each new chat with "Read dev/HANDOFF.md in Redlinetrivia, then [task]". One job per chat, short replies.
 
 ## Hard rules
 1. **Do not deploy to Netlify.** The owner has no credits left. Every commit message must contain `[skip netlify]` until the owner says otherwise.
@@ -135,3 +137,11 @@ Read this first. It sums up the long first chat, so a new chat can pick up the w
 - **Red Flag** (owner's favourite): 5 rounds a day, each with 5 statements, one of them false: find the fake. Every correct round doubles your score (×2 streak multiplier); a wrong pick ends the multiplier. Static site, no server needed.
 - **Qualifying Lap:** one big question with many answers (e.g. "Name EU countries"), 60 seconds, every right answer moves a car round a track map; the result is a lap time.
 - Other ideas the owner saw and may revisit: Pit Stop (quick true/false), Overtake (which is bigger), Photo Finish (sharpening flag/outline), Championship season, Garage (stickman helmet unlocks), story-sized result card, day/night Staircase scene, Belgian edition.
+
+## Red Flag (built 5 December 2026, not deployed yet)
+- **Game:** 5 rounds a day, 3 statements each (2 true, 1 fake). Tap the fake. Points: 100 for the first right answer, doubling for every right answer in a row (100, 200, 400, 800, 1,600; max 3,100). A wrong pick or time-out resets the multiplier to ×1 but play goes on. All 5 = Clean Sweep badge + confetti.
+- **Timer:** 20 s a round. The clock button in the header switches it off ("relaxed mode" for families; saved in `rlflag1:relaxed`; the share card then says "relaxed").
+- **Look:** five F1-style start lights (green right, red wrong), multiplier box that bumps, cards dealt in, red FAKE stamp, red flash and shake on a wrong pick, "The truth:" line after each round, review list at the end. Hub card is purple with a waving flag.
+- **Files:** `redflag.html`, `js/redflag.js`, `data/redflag.json`, check `dev/tests/redflag.js` (5 rounds, 2 true + fake + fix + src, no repeats, no category twice a day, no brackets, fits a phone), UI walkthrough `dev/tests/ui/flag.js`.
+- **Data:** `start` = 2026-12-05, 27 days written (5–31 Dec). After the last day the list repeats, so add January before 1 January. Round format: `{c, t:[true, true], f, fix, src}`. The game shuffles the order per day/round (seeded), so write the fake anywhere. Rounds go easy to hard; the 31 Dec set is New Year themed. Written from well-established facts with a Wikipedia page per round; the owner reviews them.
+- **Storage:** prefix `rlflag1:` (`p<n>`, `stats`, `today` read by the hub card, `seen`, `relaxed`). Privacy and terms pages updated. `?preview=3` plays day 3 without saving. `RF_CONFIG.REPLAY: true` shows Play again / Another day (preview artifact only).
