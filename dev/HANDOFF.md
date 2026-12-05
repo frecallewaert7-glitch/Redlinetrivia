@@ -1,6 +1,6 @@
 # Redline Trivia: handoff for a new chat
 
-Read this first. It sums up the long first chat, so a new chat can pick up the work where it stopped. Last updated: 5 December 2026 (third chat: Red Flag built).
+Read this first. It sums up the long first chat, so a new chat can pick up the work where it stopped. Last updated: 5 December 2026 (fourth chat: Pit Board, Radar Trap, Time Trial and Pole Position built).
 
 ## Who and what
 - The owner is a private person in Belgium. Keep their personal name off the site: the terms and privacy pages say "a private individual in Belgium".
@@ -8,9 +8,10 @@ Read this first. It sums up the long first chat, so a new chat can pick up the w
 - **Site layout (since 2 Dec 2026):** `index.html` is now a hub that lists the game modes (magnetic cards that lean toward the mouse, a midnight countdown).
   - **Brake Point** (`brakepoint.html`, URL /brakepoint) is the original Redline game, renamed. Same engine, same localStorage key `redline4:`, so players keep their streaks. Inside it: Daily Grand Prix (5 laps a day) and head-to-head challenge codes. Endurance was removed earlier.
   - **Staircase** (`staircase.html`, URL /staircase): see the Staircase section below.
-  - **Red Flag** (`redflag.html`, URL /redflag): see the Red Flag section at the end.
+  - **Red Flag** (`redflag.html`, URL /redflag): see the Red Flag section.
+  - **Pit Board** (/pitboard), **Radar Trap** (/radar), **Time Trial** (/timetrial), **Pole Position** (/pole): see the last section.
   - Old challenge links (`redlinetrivia.com/#vs-CODE`) are redirected by a small script at the top of `index.html` to `/brakepoint#vs-CODE`. New share links use SITE_URL `https://redlinetrivia.com/brakepoint`.
-  - `netlify.toml` maps /brakepoint and /staircase to the .html files.
+  - `netlify.toml` maps every mode's pretty URL to its .html file.
 - **Code:** GitHub repo `frecallewaert7-glitch/Redlinetrivia`, branch `main`. Push with `git -c push.negotiate=true push origin HEAD:main`.
 - **Hosting:** Netlify free plan (about 15 credits per deploy). The domain is registered at one.com.
 - **Owner's style:** writes casually in English and checks the questions every week.
@@ -145,3 +146,16 @@ Read this first. It sums up the long first chat, so a new chat can pick up the w
 - **Files:** `redflag.html`, `js/redflag.js`, `data/redflag.json`, check `dev/tests/redflag.js` (5 rounds, 2 true + fake + fix + src, no repeats, no category twice a day, no brackets, fits a phone), UI walkthrough `dev/tests/ui/flag.js`.
 - **Data:** `start` = 2026-12-05, 27 days written (5–31 Dec). After the last day the list repeats, so add January before 1 January. Round format: `{c, t:[true, true], f, fix, src}`. The game shuffles the order per day/round (seeded), so write the fake anywhere. Rounds go easy to hard; the 31 Dec set is New Year themed. Written from well-established facts with a Wikipedia page per round; the owner reviews them.
 - **Storage:** prefix `rlflag1:` (`p<n>`, `stats`, `today` read by the hub card, `seen`, `relaxed`). Privacy and terms pages updated. `?preview=3` plays day 3 without saving. `RF_CONFIG.REPLAY: true` shows Play again / Another day (preview artifact only).
+
+- **Audience:** adults, not a kids' game. Don't write "family" or "kids" in texts (removed from Red Flag on 5 Dec).
+
+## Pit Board, Radar Trap, Time Trial, Pole Position (built 5 December 2026, not deployed yet)
+- **Shared code:** `css/kit.css` (look, accent via `--acc`) and `js/kit.js` (storage, Belgian-midnight day number, dialogs, confetti, stats, share, `?preview=N`, `*_CONFIG.REPLAY`). Each mode: `<mode>.html` (own scene CSS) + `js/<mode>.js`. Hub cards in `index.html` read `<prefix>today`.
+- **Content is prebuilt:** `node dev/build/modes.js` writes `data/pitboard.json`, `radar.json`, `timetrial.json`, `pole.json`: 160 days from `START` = 2026-12-07 (to 15 May 2027), seeded, so reruns give the same days. Check with `node dev/tests/modes.js` (counts, no repeats, answers inside ranges, strictly biggest-first grids, no brackets). **Once a mode is live, don't rerun the builder without keeping past days** (no freeze code yet: copy the old days back in). Change `START` to the launch date before going live.
+- **Sources:** the site's checked data files plus `dev/raw/modes_curated.js` (310 hand-checked historic events with a Wikipedia page each, 190 places with coordinates). Fame filters per data set (`TT` for Time Trial, `PBX`/`PBF` for Pit Board) keep obscure items out; company founding years are excluded (often ambiguous). Volatile numbers (followers, active careers) are only used in Pole Position with big gaps, never as exact Pit Board answers.
+- **Pit Board** (orange, `rlpit1:`): 3 boards/day (years and quantities), 6 guesses, higher/lower + heat (distance as a share of the shown range). Hit window `tol`; points 1000/800/650/500/350/200, miss up to 150.
+- **Radar Trap** (teal, `rlradar1:`): 5 targets/day (countries and US states with a size pad, capitals of countries over 25,000 km², big cities, landmarks, race tracks). Circle Wide 1,400 km/300, Medium 700/600, Tight 300/1,000; near miss (within 2× radius) 100. Map `data/worldmap.json` (Natural Earth 50m simplified, equirectangular, lat 84 to −58; made with `dev/build/mkmap2.mjs`; centroids with `cent.mjs`/`states.mjs`, these need `npm i world-atlas us-atlas topojson-client topojson-simplify d3-geo` in a scratch folder). Pan/pinch/wheel zoom.
+- **Time Trial** (blue, `rltime1:`): 6 events/day on a timeline with an era window; clock starts on the Start button, 60 s, survives reload, pauses in dialogs. Each event: up to 400 for closeness (0 at `tol` = max(5, span/6) years) + 100 for the right order.
+- **Pole Position** (lime, `rlpole1:`): 3 grids/day of 5, biggest first, tap or drag onto a staggered F1 grid; 200 exact, 80 one box off; start-lights reveal.
+- **UI checks:** `node dev/tests/ui/cdp.js "file:///<repo>/<mode>.html?preview=1" 1100 900 0 dev/tests/ui/{pit,radar,time,pole}.js` (Chrome now runs with `--allow-file-access-from-files`, so no local server is needed). Screens go to /tmp/shots.
+- **Still to do:** set launch dates, add the new pages to the private preview artifact if the owner wants to try them there, owner review of the content, deploy (still `[skip netlify]`).

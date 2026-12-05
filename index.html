@@ -12,10 +12,10 @@
 <meta name="theme-color" content="#160f24">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Redline Trivia: daily trivia games">
-<meta property="og:description" content="Free daily trivia games. Brake Point: get as close to the limit as you dare. Staircase: climb eight steps, one letter longer each time. Red Flag: find the fake statement.">
+<meta property="og:description" content="Free daily trivia games: Brake Point, Staircase, Red Flag, Pit Board, Radar Trap, Time Trial and Pole Position. New puzzles every day.">
 <meta property="og:image" content="https://redlinetrivia.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Redline Trivia: free daily trivia games. Brake Point: get as close to the limit as you dare. Staircase: climb eight steps, one letter longer each time. Red Flag: find the fake statement.">
+<meta name="description" content="Redline Trivia: free daily trivia games. Get close to the limit, climb a staircase, find the fake, guess the number, catch a place on the map, race the timeline and line up the starting grid.">
 <link rel="canonical" href="https://redlinetrivia.com/">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
@@ -61,6 +61,19 @@ main{width:100%;max-width:1080px;margin:0 auto;padding:0 max(4vw,14px) 40px}
 .mode.st{--accent:var(--yel)}
 .mode.rf{--accent:var(--purple)}
 .rf .play{--d:#5b2fa0;background:linear-gradient(180deg,#c89aff,#a066f5);color:#1b1230}
+.mode.pb{--accent:#ff8a1f}.mode.rt{--accent:#2de2c2}.mode.tt{--accent:#4aa8ff}.mode.pp{--accent:#a6e22e}
+.pb .play{--d:#a34c00;background:linear-gradient(180deg,#ffa54d,#ff8a1f);color:#2b1300}
+.rt .play{--d:#0c7a69;background:linear-gradient(180deg,#6ff0d8,#2de2c2);color:#032a24}
+.tt .play{--d:#1559a8;background:linear-gradient(180deg,#7cc0ff,#4aa8ff);color:#03182f}
+.pp .play{--d:#4d7a0a;background:linear-gradient(180deg,#c4f070,#a6e22e);color:#142400}
+.pb .swing{transform-box:fill-box;transform-origin:50% 0;animation:pbswing 3s ease-in-out infinite}
+@keyframes pbswing{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
+.rt .sweep{transform-origin:160px 86px;animation:rtsweep 3.2s linear infinite}
+@keyframes rtsweep{to{transform:rotate(360deg)}}
+.tt .flags>g{animation:ttbob 2.4s ease-in-out infinite}.tt .flags>g:nth-child(2){animation-delay:.3s}.tt .flags>g:nth-child(3){animation-delay:.6s}.tt .flags>g:nth-child(4){animation-delay:.9s}
+@keyframes ttbob{50%{transform:translateY(-4px)}}
+.pp .cars>g{animation:ppcar 2.6s ease-in-out infinite}.pp .cars>g:nth-child(2){animation-delay:.4s}.pp .cars>g:nth-child(3){animation-delay:.8s}
+@keyframes ppcar{50%{transform:translateX(3px)}}
 .rf .cloth{transform-box:fill-box;transform-origin:0 50%;animation:flagwave 1.4s ease-in-out infinite}
 @keyframes flagwave{50%{transform:skewY(-7deg) scaleX(.92)}}
 .art{height:170px;border-radius:12px;margin-bottom:18px;overflow:hidden;position:relative;
@@ -95,7 +108,7 @@ footer a{text-decoration:underline;text-underline-offset:2px}footer a:hover{colo
 @keyframes needle{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(4deg)}}
 .st .man{animation:bob 1.6s ease-in-out infinite}
 .bp .needle{transform-origin:160px 132px;animation:needle 2.4s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.st .man,.bp .needle,.rf .cloth{animation:none}.mode,.play{transition:none}}
+@media (prefers-reduced-motion:reduce){.st .man,.bp .needle,.rf .cloth,.pb .swing,.rt .sweep,.tt .flags>g,.pp .cars>g{animation:none}.mode,.play{transition:none}}
 @media (max-width:520px){.grid{gap:20px;margin-top:26px}.art{height:150px}.mode h2{font-size:32px}}
 </style>
 </head>
@@ -171,6 +184,80 @@ footer a{text-decoration:underline;text-underline-offset:2px}footer a:hover{colo
       <div class="status" id="rfStatus"></div>
       <span class="play">Find the fake <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
+
+    <a class="mode pb" href="/pitboard" data-magnet>
+      <div class="art" aria-hidden="true">
+        <span class="tags"><span class="tag">DAILY</span><span class="tag new">NEW</span></span>
+        <svg viewBox="0 0 320 170">
+          <path d="M40 26H280" stroke="#c9c2ea" stroke-width="8" stroke-linecap="round"/><circle cx="40" cy="26" r="9" fill="#ff8a1f"/>
+          <g class="swing"><path d="M118 26v18M202 26v18" stroke="#8e86b8" stroke-width="4"/>
+            <rect x="92" y="42" width="136" height="110" rx="10" fill="#0b0a12" stroke="#e9e6f7" stroke-width="4"/>
+            <text x="160" y="80" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="28" letter-spacing="4" fill="#fff">1969</text>
+            <rect x="106" y="94" width="108" height="20" rx="5" fill="#ff8a1f"/><text x="160" y="109" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="11" letter-spacing="1.5" fill="#2b1300">HOT · HIGHER</text>
+            <rect x="106" y="122" width="62" height="16" rx="4" fill="#4aa8ff"/><rect x="174" y="122" width="40" height="16" rx="4" fill="#2a2349"/></g>
+        </svg>
+      </div>
+      <h2>Pit Board</h2>
+      <p>One hidden number: a year, a height, a distance. Six guesses. Your crew shows higher or lower, and how hot you are.</p>
+      <ul class="meta"><li>3 numbers a day</li></ul>
+      <div class="status" id="pbStatus"></div>
+      <span class="play">Guess <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+
+    <a class="mode rt" href="/radar" data-magnet>
+      <div class="art" aria-hidden="true">
+        <span class="tags"><span class="tag">DAILY</span><span class="tag new">NEW</span></span>
+        <svg viewBox="0 0 320 170">
+          <g fill="#15433f"><path d="M30 60q20-18 46-10t40 18l-6 22-28 8-20 28-14-6-8-30z"/><path d="M196 44q34-14 70 0t34 26l-16 16-30-4-22 12-22-10-18-20z"/><path d="M150 96q20-6 30 8l-4 34-18 10-12-24z"/></g>
+          <circle cx="160" cy="86" r="66" fill="none" stroke="#2de2c2" stroke-width="2" opacity=".35"/><circle cx="160" cy="86" r="40" fill="none" stroke="#2de2c2" stroke-width="2" opacity=".25"/>
+          <g class="sweep"><path d="M160 86 160 20A66 66 0 0 1 217 53Z" fill="#2de2c2" opacity=".28"/><path d="M160 86 217 53" stroke="#2de2c2" stroke-width="3"/></g>
+          <circle cx="198" cy="98" r="22" fill="rgba(45,226,194,.18)" stroke="#2de2c2" stroke-width="2.5" stroke-dasharray="5 4"/>
+          <circle cx="204" cy="92" r="5" fill="#ffd23f" stroke="#071820" stroke-width="2"/>
+        </svg>
+      </div>
+      <h2>Radar Trap</h2>
+      <p>A place pops up: a country, a capital, a famous landmark. Drop your radar circle on the world map. A tighter trap scores more.</p>
+      <ul class="meta"><li>5 places a day</li></ul>
+      <div class="status" id="rtStatus"></div>
+      <span class="play">Set the trap <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+
+    <a class="mode tt" href="/timetrial" data-magnet>
+      <div class="art" aria-hidden="true">
+        <span class="tags"><span class="tag">DAILY</span><span class="tag new">NEW</span></span>
+        <svg viewBox="0 0 320 170">
+          <rect x="112" y="16" width="96" height="40" rx="9" fill="#06070f" stroke="#1d2240" stroke-width="2"/><text x="160" y="46" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="26" fill="#4aa8ff">47.3</text>
+          <rect x="30" y="112" width="260" height="26" rx="8" fill="#2b2b34" stroke="#0d0a1c" stroke-width="2"/><path d="M40 125H280" stroke="#fff" stroke-width="2" stroke-dasharray="10 9" opacity=".5"/>
+          <g class="flags"><g><path d="M74 112V84" stroke="#e9e6f7" stroke-width="3"/><rect x="62" y="68" width="24" height="20" rx="5" fill="#ff5a52"/></g>
+          <g><path d="M140 112V90" stroke="#e9e6f7" stroke-width="3"/><rect x="128" y="74" width="24" height="20" rx="5" fill="#ffd23f"/></g>
+          <g><path d="M196 112V80" stroke="#e9e6f7" stroke-width="3"/><rect x="184" y="64" width="24" height="20" rx="5" fill="#3ee08b"/></g>
+          <g><path d="M250 112V88" stroke="#e9e6f7" stroke-width="3"/><rect x="238" y="72" width="24" height="20" rx="5" fill="#b77bff"/></g></g>
+          <g font-family="Rubik,sans-serif" font-weight="700" font-size="11" fill="#9890c2" text-anchor="middle"><text x="40" y="156">1900</text><text x="160" y="156">1960</text><text x="280" y="156">2020</text></g>
+        </svg>
+      </div>
+      <h2>Time Trial</h2>
+      <p>Six events and one timeline. You have sixty seconds to drop each one in its year. Get the order right and get close to the year.</p>
+      <ul class="meta"><li>6 events a day</li></ul>
+      <div class="status" id="ttStatus"></div>
+      <span class="play">Start the clock <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+
+    <a class="mode pp" href="/pole" data-magnet>
+      <div class="art" aria-hidden="true">
+        <span class="tags"><span class="tag">DAILY</span><span class="tag new">NEW</span></span>
+        <svg viewBox="0 0 320 170">
+          <rect x="60" y="10" width="200" height="150" rx="10" fill="#25252d"/><path d="M160 14v142" stroke="#fff" stroke-width="3" stroke-dasharray="10 10" opacity=".35"/>
+          <g fill="none" stroke="#fff" stroke-width="3"><path d="M78 56V24h64v32" stroke="#a6e22e"/><path d="M178 80V48h64v32"/><path d="M78 112V80h64v32"/><path d="M178 136v-32h64v32"/></g>
+          <g class="cars"><g fill="#ff5a52"><path d="M90 42h10l7-7h18l9 5h6v9H90z"/></g><g fill="#ffd23f"><path d="M190 66h10l7-7h18l9 5h6v9h-50z"/></g><g fill="#4aa8ff"><path d="M90 98h10l7-7h18l9 5h6v9H90z"/></g></g>
+          <text x="84" y="40" font-family="Lilita One,sans-serif" font-size="13" fill="#a6e22e">P1</text>
+        </svg>
+      </div>
+      <h2>Pole Position</h2>
+      <p>Five contenders, one starting grid. Line them up from biggest to smallest: the biggest starts on pole.</p>
+      <ul class="meta"><li>3 grids a day</li></ul>
+      <div class="status" id="ppStatus"></div>
+      <span class="play">Line them up <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
   </div>
 
   <p class="soon">New puzzles in <b id="cd">--:--:--</b> · more game modes are on the way</p>
@@ -233,6 +320,14 @@ footer a{text-decoration:underline;text-underline-offset:2px}footer a:hover{colo
     var day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels' }).format(new Date());
     if (f && f.date === day && f.done) document.getElementById('rfStatus').textContent = '✓ Played today: ' + f.score;
   } catch (e) { /* storage unavailable */ }
+  // The Dec 2026 modes: same "today" record, one key each
+  [['rlpit1:', 'pbStatus'], ['rlradar1:', 'rtStatus'], ['rltime1:', 'ttStatus'], ['rlpole1:', 'ppStatus']].forEach(function (m) {
+    try {
+      var x = JSON.parse(localStorage.getItem(m[0] + 'today') || 'null');
+      var d = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels' }).format(new Date());
+      if (x && x.date === d && x.done) document.getElementById(m[1]).textContent = '✓ Played today: ' + x.score;
+    } catch (e) { /* storage unavailable */ }
+  });
 })();
 </script>
 </body>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time Trial · Redline Trivia</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#160f24">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Time Trial · Redline Trivia">
+<meta property="og:description" content="Six events, one timeline, sixty seconds. Put them in the right year before the clock runs out. A daily trivia game.">
+<meta property="og:image" content="https://redlinetrivia.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Time Trial is a daily trivia game from Redline Trivia: place six events on a timeline in sixty seconds. Points for the right order and for every year you get close.">
+<link rel="canonical" href="https://redlinetrivia.com/timetrial">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/kit.css">
+<style>
+/* VOICE  a timing screen: one flying lap against the clock, sectors flashing green and purple
+   PICTURE an LED stopwatch over a timeline drawn as a straight with year boards, numbered flags dropped on it
+   LAYOUT  clock strip, then the timeline, then the six event cards in two columns (one on a phone) */
+:root{--acc:#4aa8ff;--accd:#1559a8;--acct:#03182f;--e0:#ff5a52;--e1:#ffd23f;--e2:#3ee08b;--e3:#b77bff;--e4:#ff8a1f;--e5:#2de2c2}
+main{max-width:860px}
+.clock{flex:1;display:flex;align-items:center;gap:14px}
+.led{font:400 40px/1 var(--head);font-variant-numeric:tabular-nums;letter-spacing:1px;color:var(--acc);background:#06070f;border:2px solid #1d2240;border-radius:12px;padding:8px 14px 6px;min-width:128px;text-align:center;text-shadow:0 0 14px rgba(74,168,255,.55)}
+.led.low{color:var(--red);text-shadow:0 0 14px rgba(255,59,59,.6);animation:blink .5s steps(2) infinite}
+@keyframes blink{50%{opacity:.6}}
+.sectors{display:flex;gap:4px;flex:1;max-width:260px}
+.sectors i{flex:1;height:12px;border-radius:4px;background:#2a2148;transition:background .3s}
+.sectors i.g{background:var(--green)}.sectors i.p{background:var(--purple)}.sectors i.y{background:var(--yel)}
+.era{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 4px}
+.era h2{margin:0;font:400 26px/1.05 var(--head)}
+.era span{color:var(--mute);font-size:14.5px}
+/* timeline */
+.tl{position:relative;margin:10px 0 6px;padding:54px 14px 0;user-select:none;-webkit-user-select:none;touch-action:none}
+.road{position:relative;height:46px;border-radius:12px;background:linear-gradient(180deg,#30303a,#24242c);border:2px solid #0d0a1c;box-shadow:0 5px 0 #0d0a1c;cursor:crosshair}
+.road::before{content:"";position:absolute;left:10px;right:10px;top:50%;height:3px;margin-top:-1.5px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 14px,transparent 14px 28px)}
+.road::after{content:"";position:absolute;inset:auto 0 -2px;height:6px;border-radius:0 0 10px 10px;background:repeating-linear-gradient(90deg,var(--red) 0 12px,#fff 12px 24px);opacity:.8}
+.chk{position:absolute;top:-2px;bottom:-2px;width:12px;background:conic-gradient(#fff 25%,#111 0 50%,#fff 0 75%,#111 0) 0 0/8px 8px;border:2px solid #0d0a1c}
+.chk.a{left:-8px;border-radius:6px 0 0 6px}.chk.b{right:-8px;border-radius:0 6px 6px 0}
+.ticks{position:relative;height:30px;margin-top:6px}
+.ticks span{position:absolute;z-index:2;transform:translateX(-50%);background:#272048;border-radius:4px;padding-left:3px;padding-right:3px;font:700 12px/1 var(--body);color:var(--mute);font-variant-numeric:tabular-nums;padding-top:8px}
+.ticks span::before{content:"";position:absolute;left:50%;top:0;width:2px;height:6px;background:#4d4282}
+.pin{position:absolute;bottom:100%;width:30px;margin-left:-15px;display:flex;flex-direction:column;align-items:center;cursor:grab;touch-action:none;transition:bottom .2s;z-index:2}
+.pin b{width:28px;height:28px;border-radius:9px 9px 9px 2px;display:grid;place-items:center;font:400 16px/1 var(--head);color:#0d0a1c;box-shadow:0 3px 0 #0d0a1c;border:2px solid #0d0a1c}
+.pin i{width:3px;height:22px;background:#e9e6f7;border-radius:2px}
+.pin.l1 i{height:44px}.pin.l2 i{height:66px}
+.pin.sel b{outline:3px solid #fff;outline-offset:2px}
+.pin .yr{position:absolute;bottom:calc(100% + 4px);font:400 12px/1 var(--head);background:#0d0a1c;color:#fff;padding:3px 5px;border-radius:5px;white-space:nowrap;opacity:0;transition:opacity .15s}
+.pin.drag .yr,.pin:hover .yr{opacity:1}
+.truth{position:absolute;top:calc(100% + 24px);width:26px;margin-left:-13px;display:flex;flex-direction:column;align-items:center;z-index:1;animation:rise .45s cubic-bezier(.3,1.5,.5,1) backwards}
+@keyframes rise{from{opacity:0;transform:translateY(-12px)}}
+.truth i{width:3px;height:12px;background:#fff}
+.truth b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:400 13px/1 var(--head);color:#0d0a1c;border:2px solid #fff}
+.truth.l1 i{height:40px}.truth.l2 i{height:62px}
+/* cards */
+.evs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:40px}
+.done .evs{margin-top:96px}
+@media (max-width:620px){.evs{grid-template-columns:1fr}}
+.ev{position:relative;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;text-align:left;padding:10px 12px;border-radius:14px;border:2px solid var(--line2);background:#1a1533;box-shadow:0 4px 0 #0d0a1c;transition:border-color .15s,transform .1s;animation:deal .4s cubic-bezier(.2,.8,.3,1.2) backwards}
+@keyframes deal{from{opacity:0;transform:translateY(14px)}}
+.ev.sel{border-color:#fff;background:#221c40}
+.ev .nb{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:400 18px/1 var(--head);color:#0d0a1c;border:2px solid #0d0a1c}
+.ev .k{display:block;font:800 10.5px/1.2 var(--body);letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin-bottom:3px}
+.ev .l{display:block;font-weight:600;font-size:15px;line-height:1.3}
+.ev .st{display:flex;align-items:center;gap:6px;margin-top:7px;font-size:13px;color:var(--mute)}
+.ev .st b{font:400 18px/1 var(--head);color:#fff;min-width:44px}
+.ev .st button{width:30px;height:28px;border-radius:8px;border:0;background:var(--card2);color:#fff;font:400 18px/1 var(--head);box-shadow:0 2px 0 #0d0a1c}
+.ev .res{display:block;margin-top:6px;font-size:13.5px;color:var(--soft)}
+.ev .res b{color:#fff}
+.ev .pts{position:absolute;right:10px;top:10px;font:400 16px/1 var(--head);color:var(--yel)}
+.ev.ok{border-color:var(--green)}.ev.mid{border-color:var(--yel)}.ev.no{border-color:var(--red)}
+.veil{position:relative}
+.veil.off .evs,.veil.off .tl{filter:blur(7px);pointer-events:none;opacity:.55}
+.gate{position:absolute;inset:0;display:grid;place-items:center;z-index:5}
+.gate .box{text-align:center;background:rgba(19,15,36,.92);border:2px solid var(--line2);border-radius:20px;padding:20px 22px;max-width:360px;box-shadow:0 20px 50px -10px #000}
+.gate p{margin:6px 0 14px;color:var(--soft)}
+.actions{display:flex;gap:10px;margin-top:16px}
+@media (max-width:520px){.led{font-size:32px;min-width:104px}.tl{padding-left:10px;padding-right:10px}.ticks span:nth-child(even){display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 2-2.7 2.4-2.7 4.3"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></symbol>
+  <symbol id="i-stats" viewBox="0 0 24 24"><path d="M5 20V12M12 20V5M19 20v-9"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 22V3"/><path d="M6 4h12l-3 4.5 3 4.5H6z" fill="currentColor"/></symbol>
+</svg>
+<div class="kerb"></div>
+<header class="top">
+  <a class="logo" href="/" aria-label="Redline Trivia: all game modes"><span class="wm"><span>RED<b>LINE</b></span><i>TRIVIA</i></span></a>
+  <nav>
+    <button class="iconbtn" id="statsBtn" aria-label="Your stats"><svg class="ic"><use href="#i-stats"/></svg></button>
+    <button class="iconbtn" id="helpBtn" aria-label="How to play"><svg class="ic"><use href="#i-help"/></svg></button>
+  </nav>
+</header>
+<main>
+  <div class="title">
+    <svg class="badge-ic" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="16" fill="#06070f" stroke="#4aa8ff" stroke-width="3"/><path d="M20 6h8M24 6v5M36 13l3-3" stroke="#c9c2ea" stroke-width="3" stroke-linecap="round"/><path d="M24 27V17" stroke="#4aa8ff" stroke-width="3" stroke-linecap="round"/><path d="M13 36h22" stroke="#ff3b3b" stroke-width="3" stroke-dasharray="3 3"/></svg>
+    <h1>TIME <span>TRIAL</span></h1><span class="no" id="no"></span>
+  </div>
+  <div class="strip"><div class="clock"><span class="led" id="led" role="timer" aria-label="Time left">60.0</span><span class="sectors" id="sec"><i></i><i></i><i></i></span></div><div class="score" id="score">0<small>points</small></div></div>
+  <section class="card" id="card" aria-live="polite"><div class="loading">Setting the timing beams…</div></section>
+</main>
+<footer>
+  <span>Time Trial by Redline Trivia · a new timeline every day at midnight (Belgian time) · <a href="/">All game modes</a></span>
+  <span><a href="terms.html">Terms of use &amp; legal notice</a> · <a href="privacy.html">Privacy &amp; cookies</a></span>
+</footer>
+<div class="kerb b"></div>
+<div id="fx" aria-hidden="true"></div>
+<dialog id="help" aria-labelledby="hT">
+  <button class="iconbtn x" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  <h2 id="hT">How to play</h2>
+  <ul>
+    <li>Every day you get <b>6 events</b> and a timeline. The clock starts when you press <b>Start</b>: you have <b>60 seconds</b>.</li>
+    <li>Pick an event card, then tap the timeline where you think it happened. Drag a flag to move it, or use <b>−</b> and <b>+</b> for one year at a time.</li>
+    <li>Press <b>Cross the line</b> when you're done. When the clock hits zero, your lap ends automatically.</li>
+    <li>Each event scores up to <b>400 points</b> for being close to the real year, plus <b>100</b> if it's in the right place in the order. Max 3,000 points.</li>
+    <li>Events you didn't place score nothing, so drop every flag somewhere!</li>
+  </ul>
+  <button class="btn acc" data-close style="width:100%">Got it</button>
+</dialog>
+<dialog id="statsD" aria-labelledby="sT">
+  <button class="iconbtn x" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  <h2 id="sT">Your games</h2>
+  <div id="statsBody"></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>window.TT_CONFIG = { SITE_URL: 'redlinetrivia.com/timetrial' };</script>
+<script src="js/kit.js"></script>
+<script src="js/timetrial.js"></script>
+</body>
+</html>

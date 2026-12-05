@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pit Board · Redline Trivia</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#160f24">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pit Board · Redline Trivia">
+<meta property="og:description" content="Guess the hidden number. The pit crew tells you higher or lower, and how close you are. A daily trivia game.">
+<meta property="og:image" content="https://redlinetrivia.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Pit Board is a daily trivia game from Redline Trivia: guess a year, a height or a total in six tries while the pit crew shouts higher, lower, hot or cold.">
+<link rel="canonical" href="https://redlinetrivia.com/pitboard">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/kit.css">
+<style>
+/* VOICE  the pit wall: your crew holds out a board every lap, HIGHER / LOWER and how hot you are
+   PICTURE a black pit board on a pole with slotted white letters, a heat stripe, and a range track below that shrinks
+   LAYOUT  one column: board, range track, then the radio input */
+:root{--acc:#ff8a1f;--accd:#a34c00;--acct:#2b1300;
+  --cold:#4aa8ff;--cool:#7fd6ff;--warm:#ffd23f;--hot:#ff8a1f;--boil:#ff3b3b}
+.wall{position:relative;padding:22px 0 0 18px;margin:0 0 16px}
+.pole{position:absolute;left:0;top:0;width:100%;height:12px;border-radius:6px;background:linear-gradient(180deg,#d9d4ef,#8e86b8);box-shadow:0 3px 0 #0d0a1c}
+.pole::before{content:"";position:absolute;left:-2px;top:-6px;width:20px;height:24px;border-radius:6px;background:var(--acc);box-shadow:0 3px 0 var(--accd)}
+.hang{position:absolute;top:10px;width:4px;height:16px;background:#8e86b8}.hang.a{left:16%}.hang.b{right:16%}
+.board{position:relative;background:#0b0a12;border:4px solid #e9e6f7;border-radius:12px;padding:14px 16px 12px;box-shadow:0 8px 0 #0d0a1c,inset 0 0 0 3px #1b1830;transform-origin:50% -20px}
+.board.swing{animation:swing .9s cubic-bezier(.3,1.6,.5,1)}
+@keyframes swing{0%{transform:rotate(0)}25%{transform:rotate(-2.2deg)}55%{transform:rotate(1.4deg)}80%{transform:rotate(-.5deg)}100%{transform:rotate(0)}}
+.board .subj{font:400 clamp(24px,5.4vw,34px)/1.05 var(--head);letter-spacing:.6px;text-transform:uppercase;color:#fff;margin:0}
+.board .sub{color:#a7a2c4;font-size:14px;margin:4px 0 10px}
+.board .q{display:inline-block;font:700 15.5px/1.3 var(--body);color:var(--acc);background:rgba(255,138,31,.12);border:1px dashed rgba(255,138,31,.55);border-radius:8px;padding:6px 10px;margin:0 0 12px}
+.laps{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.lap{display:grid;grid-template-columns:42px 1fr auto auto;gap:10px;align-items:center;padding:7px 10px;border-radius:8px;background:#16131f;border:1px solid #27233a;
+  font:400 20px/1 var(--head);color:#fff;font-variant-numeric:tabular-nums;animation:slot .35s cubic-bezier(.2,.8,.3,1.2) backwards}
+@keyframes slot{from{opacity:0;transform:translateX(-14px)}}
+.lap .l{font:800 12px/1 var(--body);letter-spacing:1.5px;color:#6f6a8c}
+.lap .dir{font:800 13px/1 var(--body);letter-spacing:1.2px;color:#d9d4ef;display:flex;align-items:center;gap:5px}
+.lap .dir svg{width:16px;height:16px}
+.heat{font:800 11.5px/1 var(--body);letter-spacing:1.3px;padding:6px 8px;border-radius:7px;color:#0b0a12;min-width:74px;text-align:center}
+.h0{background:var(--cold)}.h1{background:var(--cool)}.h2{background:var(--warm)}.h3{background:var(--hot)}.h4{background:var(--boil);color:#fff}.h5{background:var(--green)}
+.lap.hit{border-color:var(--green);background:#10261b}
+.empty-laps{color:#5e5978;font-size:14px;padding:8px 2px}
+/* range track */
+.track{position:relative;margin:4px 4px 18px;padding:26px 0 22px}
+.track .bar{position:relative;height:16px;border-radius:9px;background:repeating-linear-gradient(90deg,#2a2349 0 10px,#241e40 10px 20px);border:2px solid #0d0a1c}
+.track .zone{position:absolute;top:-2px;bottom:-2px;border-radius:9px;background:linear-gradient(90deg,rgba(255,138,31,.55),rgba(255,210,63,.55));border:2px solid var(--acc);box-shadow:0 0 18px rgba(255,138,31,.35);transition:left .5s cubic-bezier(.2,.8,.2,1),width .5s cubic-bezier(.2,.8,.2,1)}
+.track .ends{display:flex;justify-content:space-between;margin-top:6px;font:700 12.5px/1 var(--body);color:var(--mute);font-variant-numeric:tabular-nums}
+.tick{position:absolute;top:0;width:3px;height:30px;margin-left:-1.5px;border-radius:2px;transform:translateY(19px)}
+.tick span{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);font:400 12px/1 var(--head);white-space:nowrap;color:#fff;background:#0d0a1c;padding:3px 5px;border-radius:5px}
+.tick.alt span{bottom:auto;top:34px}
+.flagpin{position:absolute;top:2px;width:22px;height:30px;margin-left:-3px;animation:plant .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes plant{from{transform:translateY(-20px);opacity:0}}
+/* radio */
+.radio{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.field{flex:1 1 220px;display:flex;align-items:center;gap:8px;background:#0d0a1c;border:2px solid var(--line2);border-radius:16px;padding:0 14px;min-height:56px}
+.field:focus-within{border-color:var(--acc)}
+.field input{flex:1;width:100%;background:none;border:0;color:#fff;font:400 26px/1 var(--head);letter-spacing:.5px;outline:none;font-variant-numeric:tabular-nums}
+.field input::placeholder{color:#4d4570}
+.field .u{color:var(--mute);font-weight:700;font-size:14px;white-space:nowrap}
+.tyres{display:flex;gap:6px;justify-content:center;margin:12px 0 0}
+.tyres i{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#0d0a1c 0 32%,#ff8a1f 34% 44%,#2d2840 46%);box-shadow:0 0 0 2px #0d0a1c}
+.tyres i.used{opacity:.25}
+.answer{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.answer b{font:400 34px/1 var(--head);color:var(--yel)}
+.answer .stamp{font:400 16px/1 var(--head);letter-spacing:1px;padding:6px 10px;border:3px solid var(--green);color:var(--green);border-radius:8px;transform:rotate(-6deg);animation:stamp .38s cubic-bezier(.3,1.6,.5,1) backwards}
+.answer .stamp.no{border-color:var(--red);color:var(--red)}
+@keyframes stamp{from{opacity:0;transform:rotate(-16deg) scale(2.2)}}
+@media (max-width:520px){.lap{grid-template-columns:30px 1fr auto;font-size:18px}.lap .dir{display:none}.heat{min-width:64px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 2-2.7 2.4-2.7 4.3"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></symbol>
+  <symbol id="i-stats" viewBox="0 0 24 24"><path d="M5 20V12M12 20V5M19 20v-9"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-dn" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-radio" viewBox="0 0 24 24"><path d="M4 10h16v10H4zM8 10 16 4"/><circle cx="9" cy="15" r="2.2"/><path d="M14 14h3M14 17h3"/></symbol>
+</svg>
+<div class="kerb"></div>
+<header class="top">
+  <a class="logo" href="/" aria-label="Redline Trivia: all game modes"><span class="wm"><span>RED<b>LINE</b></span><i>TRIVIA</i></span></a>
+  <nav>
+    <button class="iconbtn" id="statsBtn" aria-label="Your stats"><svg class="ic"><use href="#i-stats"/></svg></button>
+    <button class="iconbtn" id="helpBtn" aria-label="How to play"><svg class="ic"><use href="#i-help"/></svg></button>
+  </nav>
+</header>
+<main>
+  <div class="title">
+    <svg class="badge-ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 8h40" stroke="#c9c2ea" stroke-width="4" stroke-linecap="round"/><rect x="9" y="13" width="30" height="27" rx="4" fill="#0b0a12" stroke="#fff" stroke-width="3"/><path d="M15 22h12M15 30h18" stroke="#ff8a1f" stroke-width="3.5" stroke-linecap="round"/><path d="M14 8v5M34 8v5" stroke="#c9c2ea" stroke-width="2.5"/></svg>
+    <h1>PIT <span>BOARD</span></h1><span class="no" id="no"></span>
+  </div>
+  <div class="strip"><div class="pips" id="pips" role="img" aria-label="Your three boards"></div><div class="score" id="score">0<small>points</small></div></div>
+  <section class="card" id="card" aria-live="polite"><div class="loading">The crew is getting the board ready…</div></section>
+</main>
+<footer>
+  <span>Pit Board by Redline Trivia · three new boards every day at midnight (Belgian time) · <a href="/">All game modes</a></span>
+  <span><a href="terms.html">Terms of use &amp; legal notice</a> · <a href="privacy.html">Privacy &amp; cookies</a></span>
+</footer>
+<div class="kerb b"></div>
+<div id="fx" aria-hidden="true"></div>
+<dialog id="help" aria-labelledby="hT">
+  <button class="iconbtn x" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  <h2 id="hT">How to play</h2>
+  <ul>
+    <li>Every day there are <b>3 boards</b>. Each one hides a number: a year, a height, a length, a total…</li>
+    <li>Type a guess and radio it in. Your crew shows <b>higher</b> or <b>lower</b>, and how hot you are: cold, cool, warm, hot, boiling.</li>
+    <li>The orange zone on the track shows where the answer can still be.</li>
+    <li>You have <b>6 laps</b>. Land in the window (shown on each board) to score: <b>1,000</b> on lap 1, then 800, 650, 500, 350, 200.</li>
+    <li>Missed? You still get up to 150 points if you got close. Max 3,000 points.</li>
+  </ul>
+  <button class="btn acc" data-close style="width:100%">Box, box!</button>
+</dialog>
+<dialog id="statsD" aria-labelledby="sT">
+  <button class="iconbtn x" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  <h2 id="sT">Your games</h2>
+  <div id="statsBody"></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>window.PB_CONFIG = { SITE_URL: 'redlinetrivia.com/pitboard' };</script>
+<script src="js/kit.js"></script>
+<script src="js/pitboard.js"></script>
+</body>
+</html>

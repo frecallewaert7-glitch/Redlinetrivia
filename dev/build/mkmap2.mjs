@@ -1,0 +1,17 @@
+import fs from 'fs';
+import * as topo from 'topojson-client';
+import * as simp from 'topojson-simplify';
+import { geoPath, geoEquirectangular } from 'd3-geo';
+const q = +process.argv[2];
+let w = JSON.parse(fs.readFileSync(`node_modules/world-atlas/countries-50m.json`));
+w = simp.presimplify(w);
+w = simp.simplify(w, q);
+w = simp.filter(w, simp.filterWeight(w, q * 4));
+const W = 1000, N = 84, S = -58, k = W / 360, H = Math.round((N - S) * k);
+const proj = geoEquirectangular().scale(W / (2 * Math.PI)).translate([W / 2, N * k]);
+const path = geoPath(proj).digits(1);
+const fc = topo.feature(w, w.objects.countries);
+const d = fc.features.filter(f => f.properties.name !== 'Antarctica').map(f => path(f)).filter(Boolean).join('');
+const borders = path(topo.mesh(w, w.objects.countries, (a, b) => a !== b));
+fs.writeFileSync(`map-s.json`, JSON.stringify({ W, H, N, S, land: d, borders }));
+console.log(q, (d.length / 1024).toFixed(0) + 'KB land', (borders.length / 1024).toFixed(0) + 'KB borders');

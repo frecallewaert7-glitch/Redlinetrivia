@@ -1,7 +1,7 @@
 // Tiny Chrome DevTools driver: node cdp.js <url> <w> <h> <mobile 0/1> <scriptfile>
 const { spawn } = require('child_process');
 const [url, W, H, MOB, script] = process.argv.slice(2);
-const chrome = spawn('google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--remote-debugging-port=9333', 'about:blank'], { stdio: 'ignore' });
+const chrome = spawn('google-chrome', ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--remote-debugging-port=9333', '--allow-file-access-from-files', 'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   let list; for (let i = 0; i < 40; i++) { try { list = await (await fetch('http://127.0.0.1:9333/json/list')).json(); if (list.length) break; } catch (e) {} await sleep(250); }

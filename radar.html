@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar Trap · Redline Trivia</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#160f24">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Radar Trap · Redline Trivia">
+<meta property="og:description" content="Set your radar trap on the world map and catch the place. Tighter trap, more points. A daily trivia game.">
+<meta property="og:image" content="https://redlinetrivia.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Radar Trap is a daily geography game from Redline Trivia: drop a radar circle on the world map to catch five places a day. Pick a wide, medium or tight trap.">
+<link rel="canonical" href="https://redlinetrivia.com/radar">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/kit.css">
+<style>
+/* VOICE  a speed camera on the world map: set the trap where the place will pass
+   PICTURE a dark radar screen, teal land, a sweeping beam, your circle as a glowing trap, a ping where the place really is
+   LAYOUT  prompt on top, the radar screen in the middle, trap size and Lock in below */
+:root{--acc:#2de2c2;--accd:#0c7a69;--acct:#032a24}
+main{max-width:860px}
+.find{margin:0 0 12px;font:600 clamp(19px,3.2vw,23px)/1.3 var(--body)}
+.find b{color:var(--acc);font-weight:800}
+.scope{position:relative;border-radius:18px;overflow:hidden;border:2px solid #0d0a1c;background:#071820;box-shadow:0 8px 0 #0d0a1c,inset 0 0 60px rgba(45,226,194,.08);touch-action:none;user-select:none;-webkit-user-select:none}
+.scope svg{display:block;width:100%;height:auto;cursor:crosshair;aspect-ratio:1000/394}
+.scope .land{fill:#15433f;stroke:none}
+.scope .borders{fill:none;stroke:#2c7a70;stroke-width:.7;vector-effect:non-scaling-stroke;opacity:.8}
+.scope .grat{fill:none;stroke:rgba(45,226,194,.13);stroke-width:1;vector-effect:non-scaling-stroke}
+.scope .trap{fill:rgba(45,226,194,.18);stroke:var(--acc);stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-dasharray:7 5;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-24}}
+.scope .trap.ok{fill:rgba(62,224,139,.22);stroke:var(--green);stroke-dasharray:none;animation:none}
+.scope .trap.mid{fill:rgba(255,210,63,.18);stroke:var(--yel);stroke-dasharray:none;animation:none}
+.scope .trap.no{fill:rgba(255,59,59,.14);stroke:var(--red);stroke-dasharray:none;animation:none}
+.scope .ctr{fill:#fff;stroke:#071820;stroke-width:2;vector-effect:non-scaling-stroke}
+.scope .tgt{fill:#ffd23f;stroke:#071820;stroke-width:2;vector-effect:non-scaling-stroke}
+.scope .ping{fill:none;stroke:#ffd23f;stroke-width:2.5;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;animation:ping 1.4s ease-out infinite}
+@keyframes ping{from{transform:scale(.2);opacity:1}to{transform:scale(2.4);opacity:0}}
+.scope .padc{fill:rgba(255,210,63,.1);stroke:rgba(255,210,63,.6);stroke-width:1.5;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
+.scope .leg{stroke:#fff;stroke-width:2;stroke-dasharray:4 5;vector-effect:non-scaling-stroke;fill:none}
+.sweep{position:absolute;inset:-50%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 300deg,rgba(45,226,194,.05) 320deg,rgba(45,226,194,.38) 360deg);border-radius:50%;opacity:0}
+.sweep.go{animation:sweep 1.5s cubic-bezier(.4,.1,.4,1) 1}
+@keyframes sweep{0%{opacity:1;transform:rotate(0)}85%{opacity:.9}100%{opacity:0;transform:rotate(360deg)}}
+.rings{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 0 23%,rgba(45,226,194,.06) 23.3% 23.6%,transparent 24% 47%,rgba(45,226,194,.06) 47.3% 47.6%,transparent 48%)}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:38px;height:38px;border-radius:11px;border:0;background:rgba(13,10,28,.85);color:#fff;font:400 22px/1 var(--head);box-shadow:0 3px 0 #000}
+.zoom button:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
+.tag{position:absolute;left:10px;bottom:10px;font:700 12px/1 var(--body);letter-spacing:1px;color:rgba(45,226,194,.75);background:rgba(7,24,32,.8);padding:6px 8px;border-radius:7px;pointer-events:none}
+.label{position:absolute;transform:translate(-50%,-140%);font:700 13px/1.2 var(--body);color:#071820;background:#ffd23f;padding:5px 8px;border-radius:8px;white-space:nowrap;pointer-events:none;box-shadow:0 3px 0 #0d0a1c;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-90%) scale(.7)}}
+.sizes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 12px}
+.size{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:14px;border:2px solid var(--line2);background:#1a1533;box-shadow:0 4px 0 #0d0a1c;transition:border-color .15s,transform .1s}
+.size svg{width:34px;height:34px}
+.size b{font:400 17px/1 var(--head)}
+.size small{font-size:12px;color:var(--mute)}
+.size.on{border-color:var(--acc);background:rgba(45,226,194,.12)}
+.size.on b{color:var(--acc)}
+.size:active{transform:translateY(3px)}
+.result{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 4px}
+.result b{font:400 24px/1.1 var(--head);color:var(--yel);text-align:center}
+.stamp{font:400 16px/1 var(--head);letter-spacing:1px;padding:6px 10px;border:3px solid var(--green);color:var(--green);border-radius:8px;transform:rotate(-6deg);animation:stamp .38s cubic-bezier(.3,1.6,.5,1) backwards}
+.stamp.mid{border-color:var(--yel);color:var(--yel)}.stamp.no{border-color:var(--red);color:var(--red)}
+@keyframes stamp{from{opacity:0;transform:rotate(-16deg) scale(2.2)}}
+@media (max-width:600px){.scope svg{aspect-ratio:4/3}}
+@media (max-width:520px){.size{padding:8px 4px}.size b{font-size:15px}.zoom button{width:34px;height:34px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 2-2.7 2.4-2.7 4.3"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></symbol>
+  <symbol id="i-stats" viewBox="0 0 24 24"><path d="M5 20V12M12 20V5M19 20v-9"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+</svg>
+<div class="kerb"></div>
+<header class="top">
+  <a class="logo" href="/" aria-label="Redline Trivia: all game modes"><span class="wm"><span>RED<b>LINE</b></span><i>TRIVIA</i></span></a>
+  <nav>
+    <button class="iconbtn" id="statsBtn" aria-label="Your stats"><svg class="ic"><use href="#i-stats"/></svg></button>
+    <button class="iconbtn" id="helpBtn" aria-label="How to play"><svg class="ic"><use href="#i-help"/></svg></button>
+  </nav>
+</header>
+<main>
+  <div class="title">
+    <svg class="badge-ic" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="#071820" stroke="#2de2c2" stroke-width="3"/><circle cx="24" cy="24" r="11" fill="none" stroke="#2de2c2" stroke-width="2" opacity=".5"/><path d="M24 24 38 12" stroke="#2de2c2" stroke-width="3" stroke-linecap="round"/><circle cx="31" cy="30" r="3.5" fill="#ffd23f"/></svg>
+    <h1>RADAR <span>TRAP</span></h1><span class="no" id="no"></span>
+  </div>
+  <div class="strip"><div class="pips" id="pips" role="img" aria-label="Your five targets"></div><div class="score" id="score">0<small>points</small></div></div>
+  <section class="card" id="card" aria-live="polite"><div class="loading">Warming up the radar…</div></section>
+</main>
+<footer>
+  <span>Radar Trap by Redline Trivia · five new targets every day at midnight (Belgian time) · <a href="/">All game modes</a></span>
+  <span><a href="terms.html">Terms of use &amp; legal notice</a> · <a href="privacy.html">Privacy &amp; cookies</a> · Map: Natural Earth (public domain)</span>
+</footer>
+<div class="kerb b"></div>
+<div id="fx" aria-hidden="true"></div>
+<dialog id="help" aria-labelledby="hT">
+  <button class="iconbtn x" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  <h2 id="hT">How to play</h2>
+  <ul>
+    <li>Every day there are <b>5 targets</b>: countries, capitals, cities, landmarks, race tracks…</li>
+    <li>Tap the map to set your radar trap where you think the place is. Drag to move around, pinch or use <b>+</b> and <b>−</b> to zoom.</li>
+    <li>Pick your trap: <b>Wide</b> (1,400 km, 300 points), <b>Medium</b> (700 km, 600 points) or <b>Tight</b> (300 km, 1,000 points).</li>
+    <li>Lock it in. If the place is inside your circle, you catch it. Just outside (within twice the size)? 100 points for a near miss.</li>
+    <li>Big places like countries count as caught when your circle reaches them. Max 5,000 points.</li>
+  </ul>
+  <button class="btn acc" data-close style="width:100%">Set the trap</button>
+</dialog>
+<dialog id="statsD" aria-labelledby="sT">
+  <button class="iconbtn x" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  <h2 id="sT">Your games</h2>
+  <div id="statsBody"></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>window.RT_CONFIG = { SITE_URL: 'redlinetrivia.com/radar' };</script>
+<script src="js/kit.js"></script>
+<script src="js/radar.js"></script>
+</body>
+</html>

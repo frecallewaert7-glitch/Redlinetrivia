@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pole Position · Redline Trivia</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#160f24">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pole Position · Redline Trivia">
+<meta property="og:description" content="Five contenders, one starting grid. Line them up from biggest to smallest. A daily trivia game.">
+<meta property="og:image" content="https://redlinetrivia.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Pole Position is a daily trivia game from Redline Trivia: put five things on the starting grid from biggest to smallest. Three grids a day.">
+<link rel="canonical" href="https://redlinetrivia.com/pole">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/kit.css">
+<style>
+/* VOICE  the grid walk before a race: who starts on pole?
+   PICTURE an asphalt starting grid seen from above, white grid boxes staggered left/right, five start lights for the reveal
+   LAYOUT  one column: the grid on top, the contenders below it */
+:root{--acc:#a6e22e;--accd:#4d7a0a;--acct:#142400}
+.card.pole{padding:18px}
+.head{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.head h2{margin:0;font:400 28px/1.05 var(--head);letter-spacing:.3px}
+.head .crit{display:inline-flex;align-items:center;gap:7px;font:700 15px/1.2 var(--body);color:var(--acc)}
+.head .crit svg{width:18px;height:18px}
+.arena{display:grid;gap:14px}
+/* asphalt */
+.asphalt{position:relative;border-radius:18px;padding:16px 14px 18px;border:2px solid #0d0a1c;overflow:hidden;
+  background:radial-gradient(circle at 20% 10%,rgba(255,255,255,.05),transparent 40%),repeating-radial-gradient(circle at 30% 40%,#2a2a33 0 1px,#26262e 1px 3px),#25252d;box-shadow:inset 0 0 40px rgba(0,0,0,.45)}
+.asphalt::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.35) 0 18px,transparent 18px 36px)}
+.asphalt .line{position:relative;display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px;font:800 11px/1 var(--body);letter-spacing:2px;color:rgba(255,255,255,.55)}
+.asphalt .line i{flex:1;height:8px;margin:0 8px;background:repeating-linear-gradient(90deg,#fff 0 8px,#111 8px 16px);opacity:.75;border-radius:2px}
+.grid{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:31px;column-gap:clamp(14px,4vw,34px)}
+.slot{position:relative;grid-row:span 2;margin:4px 0;border:3px solid rgba(255,255,255,.85);border-bottom:0;border-radius:4px 4px 0 0;display:flex;align-items:center;padding:6px 6px 4px 30px;transition:background .2s,border-color .2s}
+.slot::after{content:attr(data-p);position:absolute;left:5px;top:5px;font:400 15px/1 var(--head);color:rgba(255,255,255,.75)}
+.slot.s0{grid-column:1;grid-row:1/3}.slot.s1{grid-column:2;grid-row:2/4}.slot.s2{grid-column:1;grid-row:3/5}.slot.s3{grid-column:2;grid-row:4/6}.slot.s4{grid-column:1;grid-row:5/7}
+.slot.s0{border-color:var(--acc)}.slot.s0::after{color:var(--acc)}
+.slot.over{background:rgba(166,226,46,.16)}
+.slot.ok{border-color:var(--green);background:rgba(62,224,139,.16)}.slot.mid{border-color:var(--yel);background:rgba(255,210,63,.14)}.slot.no{border-color:var(--red);background:rgba(255,59,59,.14)}
+.slot .empty{font-size:12.5px;color:rgba(255,255,255,.4)}
+/* contenders */
+.car{position:relative;display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:8px 10px;border-radius:12px;border:2px solid var(--line2);background:#1a1533;box-shadow:0 4px 0 #0d0a1c;
+  touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;transition:transform .12s,border-color .12s;animation:roll .45s cubic-bezier(.2,.8,.3,1.2) backwards}
+@keyframes roll{from{opacity:0;transform:translateX(24px)}}
+.car:hover{border-color:var(--acc)}
+.car:active{cursor:grabbing}
+.car .nose{flex:none;width:30px;height:20px}
+.car .tx{min-width:0;flex:1;line-height:1.2}
+.car b{display:block;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.car small{display:block;color:var(--mute);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot .car{box-shadow:none;padding:5px 8px;border-width:1.5px;animation:drop .3s cubic-bezier(.3,1.5,.5,1)}
+@keyframes drop{from{transform:scale(1.15)}}
+.slot .car b{font-size:14px}
+.car .val{flex:none;font:400 15px/1 var(--head);color:var(--yel);text-align:right}
+.car .val small{color:var(--soft);font:600 11px/1.2 var(--body)}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:9px;align-content:start;min-height:20px}
+.tray .lab,.tray .full{grid-column:1/-1}
+.tray .lab{font:800 11px/1 var(--body);letter-spacing:2px;color:var(--mute);text-transform:uppercase;margin:2px 2px 2px}
+.dragging{position:fixed;z-index:20;pointer-events:none;opacity:.92;transform:rotate(-2deg) scale(1.04);box-shadow:0 16px 30px -8px #000}
+.actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+/* start lights for the reveal */
+.lights{display:flex;justify-content:center;gap:10px;margin:2px 0 14px;padding:10px;border-radius:14px;background:#0d0a1c}
+.lights span{width:30px;height:30px;border-radius:50%;background:#2a2148;border:2px solid #3b3168}
+.lights span.on{background:radial-gradient(circle at 35% 30%,#ffc2c2,#ff3b3b 45%,#a5141a);border-color:#7a0d12;box-shadow:0 0 14px rgba(255,59,59,.6)}
+.lights.go span{background:radial-gradient(circle at 35% 30%,#b6ffd6,#3ee08b 45%,#159a55);border-color:#0f7a42;box-shadow:0 0 14px rgba(62,224,139,.55)}
+@media (max-width:560px){.grid{grid-template-columns:1fr;grid-auto-rows:auto;row-gap:2px}.slot{grid-column:1!important;grid-row:auto!important;min-height:54px}.slot.s0,.slot.s2,.slot.s4{margin-right:9%}.slot.s1,.slot.s3{margin-left:9%}.slot .car b{white-space:normal;line-height:1.15}.asphalt::before{display:none}}
+.truth{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px}
+.truth li{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;background:#1a1533;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14.5px;animation:roll .4s backwards}
+.truth .pp{font:400 17px/1 var(--head);color:var(--acc)}
+.truth .vv{font:400 16px/1 var(--head);color:var(--yel);text-align:right}
+.truth small{color:var(--mute)}
+.moved{font:700 11.5px/1 var(--body);margin-left:auto;padding:3px 6px;border-radius:6px;background:#0d0a1c;color:var(--soft);white-space:nowrap}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 2-2.7 2.4-2.7 4.3"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></symbol>
+  <symbol id="i-stats" viewBox="0 0 24 24"><path d="M5 20V12M12 20V5M19 20v-9"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v16M6 14l6 6 6-6"/></symbol>
+  <symbol id="i-car" viewBox="0 0 30 20"><path d="M2 10h4l3-4h9l5 3h4a2 2 0 0 1 2 2v2H2z" fill="currentColor"/><circle cx="8" cy="15" r="3" fill="#0d0a1c" stroke="currentColor" stroke-width="1.6"/><circle cx="22" cy="15" r="3" fill="#0d0a1c" stroke="currentColor" stroke-width="1.6"/></symbol>
+</svg>
+<div class="kerb"></div>
+<header class="top">
+  <a class="logo" href="/" aria-label="Redline Trivia: all game modes"><span class="wm"><span>RED<b>LINE</b></span><i>TRIVIA</i></span></a>
+  <nav>
+    <button class="iconbtn" id="statsBtn" aria-label="Your stats"><svg class="ic"><use href="#i-stats"/></svg></button>
+    <button class="iconbtn" id="helpBtn" aria-label="How to play"><svg class="ic"><use href="#i-help"/></svg></button>
+  </nav>
+</header>
+<main>
+  <div class="title">
+    <svg class="badge-ic" viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="15" height="12" rx="2" fill="none" stroke="#a6e22e" stroke-width="3"/><rect x="27" y="16" width="15" height="12" rx="2" fill="none" stroke="#fff" stroke-width="3"/><rect x="6" y="26" width="15" height="12" rx="2" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/><text x="13.5" y="16" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="9" fill="#a6e22e">1</text></svg>
+    <h1>POLE <span>POSITION</span></h1><span class="no" id="no"></span>
+  </div>
+  <div class="strip"><div class="pips" id="pips" role="img" aria-label="Your three grids"></div><div class="score" id="score">0<small>points</small></div></div>
+  <section class="card pole" id="card" aria-live="polite"><div class="loading">Rolling out the cars…</div></section>
+</main>
+<footer>
+  <span>Pole Position by Redline Trivia · three new grids every day at midnight (Belgian time) · <a href="/">All game modes</a></span>
+  <span><a href="terms.html">Terms of use &amp; legal notice</a> · <a href="privacy.html">Privacy &amp; cookies</a></span>
+</footer>
+<div class="kerb b"></div>
+<div id="fx" aria-hidden="true"></div>
+<dialog id="help" aria-labelledby="hT">
+  <button class="iconbtn x" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  <h2 id="hT">How to play</h2>
+  <ul>
+    <li>Every day there are <b>3 grids</b>. Each one has <b>5 contenders</b>: countries, films, skyscrapers, footballers…</li>
+    <li>Put them on the starting grid from <b>biggest to smallest</b>. The biggest starts on pole (P1).</li>
+    <li>Tap a contender to drop it in the next free box, or drag it to any box. Tap a box to send it back.</li>
+    <li>Hit <b>Lights out</b> to see the real grid. Right box: <b>200 points</b>. One box off: <b>80</b>.</li>
+    <li>Get all three grids perfect for a <b>Front Row</b> badge. Max 3,000 points.</li>
+  </ul>
+  <button class="btn acc" data-close style="width:100%">Let's race</button>
+</dialog>
+<dialog id="statsD" aria-labelledby="sT">
+  <button class="iconbtn x" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  <h2 id="sT">Your games</h2>
+  <div id="statsBody"></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>window.PP_CONFIG = { SITE_URL: 'redlinetrivia.com/pole' };</script>
+<script src="js/kit.js"></script>
+<script src="js/pole.js"></script>
+</body>
+</html>
