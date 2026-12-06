@@ -10,8 +10,10 @@ ctx.RL.setLoader(async p => JSON.parse(fs.readFileSync(R + p, 'utf8')));
     const p = await ctx.RL.dailyPlan(n), d = ctx.RL.dayDate(n), date = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     p.forEach((r, i) => {
       const E = ctx.RL.ents(r.ds);
-      const vOf = k => { const v = E[k].v; return Array.isArray(v) ? v[0] : v; };
-      const top = r.under.slice().sort((x, y) => Math.abs(Math.abs(vOf(x)) - Math.abs(r.R)) - Math.abs(Math.abs(vOf(y)) - Math.abs(r.R))).slice(0, 3).map(k => { const e = E[k]; const v = Array.isArray(e.v) ? e.v[0] : e.v; let s; try { s = ctx.RL.fmt(r.fmt, v); } catch (x) { s = String(v); } return e.name + ' (' + s + ')'; });
+      // value as the game scores it (countries, US states etc. compute it per question, so e.v is not enough)
+      const val = k => { const j = ctx.RL.judge(r, E[k]); return j && j.ok && !j.over ? j.v : null; };
+      const top = r.under.map(k => [k, val(k)]).filter(x => x[1] != null).sort((x, y) => Math.abs(r.R - x[1]) - Math.abs(r.R - y[1])).slice(0, 3)
+        .map(([k, v]) => { let s; try { s = ctx.RL.fmtVs(r.fmt, v, r.R); } catch (x) { s = String(v); } return E[k].name + ' (' + s + ')'; });
       out.push([n, date, i + 1, r.prompt.replace('{R}', r.Rtext), r.nUnder, top.join(' · ')]);
     });
   }

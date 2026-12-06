@@ -165,7 +165,7 @@
       rev(v, name, silent) {
         return new Promise(res => {
           let to = 0;
-          const done = () => { clearTimeout(to); st.cb = null; st.live = false; roV.textContent = RL.fmt(st.r.fmt, v); if (st.sound) { Snd.engineStop(); st.sound = false; } res(); };
+          const done = () => { clearTimeout(to); st.cb = null; st.live = false; roV.textContent = RL.fmtVs(st.r.fmt, v, st.r.R); if (st.sound) { Snd.engineStop(); st.sound = false; } res(); };
           st.idle = false; st.live = true; roN.textContent = name; this.sub('');
           st.tgt = A0 + 1;
           setTimeout(() => {
@@ -444,7 +444,7 @@
     const E = RL.ents(r.ds);
     for (const a of lap.answers) race.mark(a.v, a.over ? 'over' : 'safe');
     const last = lap.answers[lap.answers.length - 1];
-    if (last) { const t = RL.tier(last); race.place(last.v); race.readout(E[last.i].name, RL.fmt(r.fmt, last.v), last.over ? 'Over the limit' : `${t.label} · ${nf(last.pts)} pts`, t.k); }
+    if (last) { const t = RL.tier(last); race.place(last.v); race.readout(E[last.i].name, RL.fmtVs(r.fmt, last.v, r.R), last.over ? 'Over the limit' : `${t.label} · ${nf(last.pts)} pts`, t.k); }
     el.input.value = ''; hideAsk(); setMsg('');
     renderFuel(); renderTele();
     if (lap.status === 'live') {
@@ -464,7 +464,7 @@
     const lap = A.laps[A.cur], r = R(), E = RL.ents(r.ds), best = RL.bestAnswer(lap);
     el.tele.innerHTML = lap.answers.map(a => {
       const e = E[a.i], t = RL.tier(a);
-      return `<li class="${t.k}"><span class="nm">${esc(e.name)}${noteOf(e) ? `<small>${esc(noteOf(e))}</small>` : ''}</span><span class="v">${esc(RL.fmt(r.fmt, a.v))}</span><span class="tag">${a.over ? 'Blown' : (a === best && lap.answers.length > 1 ? '★ ' : '') + nf(a.pts)}</span></li>`;
+      return `<li class="${t.k}"><span class="nm">${esc(e.name)}${noteOf(e) ? `<small>${esc(noteOf(e))}</small>` : ''}</span><span class="v">${esc(RL.fmtVs(r.fmt, a.v, r.R))}</span><span class="tag">${a.over ? 'Blown' : (a === best && lap.answers.length > 1 ? '★ ' : '') + nf(a.pts)}</span></li>`;
     }).join('');
   }
   function updateActs() {
@@ -575,7 +575,7 @@
     if (showBest) h += `<div class="mk best" style="left:${pos(r.best)}%"></div>`;
     h += `<div class="mk lim" style="left:${pos(r.R)}%"></div>`;
     if (you) h += `<div class="mk you ${you.over ? 'bad' : ''}" style="left:${pos(you.v)}%"></div>`;
-    h += `</div><div class="legend">${you ? `<span style="--c:${you.over ? '#ff7a7a' : 'var(--yel)'}"><i></i>You: ${esc(RL.fmt(r.fmt, you.v))}</span>` : ''}<span style="--c:#fff"><i></i>Limit: ${esc(RL.fmt(r.fmt, r.R))}</span>${showBest ? `<span style="--c:var(--purple)"><i></i>Closest possible: ${esc(RL.fmt(r.fmt, r.best))}</span>` : ''}</div>`;
+    h += `</div><div class="legend">${you ? `<span style="--c:${you.over ? '#ff7a7a' : 'var(--yel)'}"><i></i>You: ${esc(RL.fmtVs(r.fmt, you.v, r.R))}</span>` : ''}<span style="--c:#fff"><i></i>Limit: ${esc(RL.fmt(r.fmt, r.R))}</span>${showBest ? `<span style="--c:var(--purple)"><i></i>Closest possible: ${esc(RL.fmtVs(r.fmt, r.best, r.R))}</span>` : ''}</div>`;
     return h;
   }
   function showLapPanel(fresh) {
@@ -587,15 +587,15 @@
     if (best && best.perfect) race.sub('Perfect!', 't1');
     // headline sentence a first-time player understands
     let line;
-    if (blown) line = `<b>${esc(E[blownA.i].name)}</b> is ${esc(RL.fmt(r.fmt, blownA.v))}: over the limit of <b>${esc(RL.fmt(r.fmt, r.R))}</b> by ${esc(RL.fmtGap(r.fmt, blownA.v - r.R))}. This lap scores zero.`;
-    else if (skipped) line = `No answer this lap. The closest possible was <b>${esc(E[r.under[0]].name)}</b> at ${esc(RL.fmt(r.fmt, r.best))}, just under the limit of ${esc(RL.fmt(r.fmt, r.R))}.`;
-    else line = `<b>${esc(E[best.i].name)}</b> is ${esc(RL.fmt(r.fmt, best.v))}: just <b>${esc(RL.fmtGap(r.fmt, r.R - best.v))}</b> under the limit of ${esc(RL.fmt(r.fmt, r.R))}.` +
+    if (blown) line = `<b>${esc(E[blownA.i].name)}</b> is ${esc(RL.fmtVs(r.fmt, blownA.v, r.R))}: over the limit of <b>${esc(RL.fmt(r.fmt, r.R))}</b> by ${esc(RL.fmtGap(r.fmt, blownA.v - r.R))}. This lap scores zero.`;
+    else if (skipped) line = `No answer this lap. The closest possible was <b>${esc(E[r.under[0]].name)}</b> at ${esc(RL.fmtVs(r.fmt, r.best, r.R))}, just under the limit of ${esc(RL.fmt(r.fmt, r.R))}.`;
+    else line = `<b>${esc(E[best.i].name)}</b> is ${esc(RL.fmtVs(r.fmt, best.v, r.R))}: just <b>${esc(RL.fmtGap(r.fmt, r.R - best.v))}</b> under the limit of ${esc(RL.fmt(r.fmt, r.R))}.` +
       (best && best.perfect ? ' Nothing in our database gets closer!' : '') +
       (r.mult !== 1 ? ` Points ×${r.mult} this lap.` : '');
     if (A.mode === 'endurance' && (blown || skipped)) line += A.engines > 0 ? ` ${plural(A.engines, 'engine')} left.` : ' That was your last engine.';
     // closest answers + first over the line
     const mine = new Set(lap.answers.map(a => a.i));
-    const row = (i, over) => { const e = E[i], v = over ? Math.min(...r.cfg.vals(e)) : r.bu.get(i); return `<li class="${over ? 'over' : ''}"><span class="nm">${mine.has(i) ? '★ ' : ''}${esc(e.name)}${noteOf(e) ? `<small>${esc(noteOf(e))}</small>` : ''}</span><span class="v">${esc(RL.fmt(r.fmt, v))}</span></li>`; };
+    const row = (i, over) => { const e = E[i], v = over ? Math.min(...r.cfg.vals(e)) : r.bu.get(i); return `<li class="${over ? 'over' : ''}"><span class="nm">${mine.has(i) ? '★ ' : ''}${esc(e.name)}${noteOf(e) ? `<small>${esc(noteOf(e))}</small>` : ''}</span><span class="v">${esc(RL.fmtVs(r.fmt, v, r.R))}</span></li>`; };
     const minis = `<ul class="minis"><li class="cap">Closest possible answers</li>${r.under.slice(0, 3).map(i => row(i, false)).join('')}<li class="cap">Just over the line</li>${row(r.over[0], true)}</ul>`;
     let ghost = '';
     const g = A.rival && A.rival.l && A.rival.l[A.cur];
@@ -714,8 +714,8 @@
       const nq = RL.norm(q);
       const list = nq ? r.under.filter(i => { const e = E[i]; return RL.norm(e.name).includes(nq) || (e.al || []).some(a => RL.norm(a).includes(nq)); }) : r.under;
       const rows = list.slice(0, shown).map(i => { const e = E[i], v = r.bu.get(i), p = RL.basePts(r, v), perfect = v >= r.best;
-        return `<li class="${mine.has(i) ? 'me' : ''}"><span class="rk">${r.under.indexOf(i) + 1}</span><span class="nm">${esc(e.name)}${noteOf(e) ? `<small>${esc(noteOf(e))}</small>` : ''}</span><span class="v">${esc(RL.fmt(r.fmt, v))}<small>${perfect ? 'Perfect' : esc(RL.fmtGap(r.fmt, r.R - v)) + ' short'}</small></span><span class="pp">${nf(perfect ? p + RL.PERFECT : p)}</span></li>`; }).join('');
-      const over = r.over.slice(0, 5).map(i => `<li class="over"><span class="rk"></span><span class="nm">${esc(E[i].name)}${noteOf(E[i]) ? `<small>${esc(noteOf(E[i]))}</small>` : ''}</span><span class="v">${esc(RL.fmt(r.fmt, Math.min(...r.cfg.vals(E[i]))))}<small>over the line</small></span><span class="pp">0</span></li>`).join('');
+        return `<li class="${mine.has(i) ? 'me' : ''}"><span class="rk">${r.under.indexOf(i) + 1}</span><span class="nm">${esc(e.name)}${noteOf(e) ? `<small>${esc(noteOf(e))}</small>` : ''}</span><span class="v">${esc(RL.fmtVs(r.fmt, v, r.R))}<small>${perfect ? 'Perfect' : esc(RL.fmtGap(r.fmt, r.R - v)) + ' short'}</small></span><span class="pp">${nf(perfect ? p + RL.PERFECT : p)}</span></li>`; }).join('');
+      const over = r.over.slice(0, 5).map(i => `<li class="over"><span class="rk"></span><span class="nm">${esc(E[i].name)}${noteOf(E[i]) ? `<small>${esc(noteOf(E[i]))}</small>` : ''}</span><span class="v">${esc(RL.fmtVs(r.fmt, Math.min(...r.cfg.vals(E[i])), r.R))}<small>over the line</small></span><span class="pp">0</span></li>`).join('');
       body.innerHTML = `<p class="bookq">${esc(r.prompt.replace('{R}', r.Rtext))}</p>
         <p class="bookmeta"><b>${nf(r.nUnder)}</b> valid answers · limit <b>${esc(RL.fmt(r.fmt, r.R))}</b>${mine.size ? ' · ★ = your answers' : ''}</p>
         <label class="sr" for="bookSearch">Search answers</label><input class="field" id="bookSearch" placeholder="Search ${nf(r.nUnder)} answers…" value="${esc(q)}" autocomplete="off">

@@ -18,7 +18,7 @@ Read this first. It sums up the earlier chats, so a new chat can pick up the wor
 - **Token budget:** start each new chat with "Read dev/HANDOFF.md in Redlinetrivia, then [task]". One job per chat, short replies.
 
 ## Hard rules
-1. **Do not deploy to Netlify.** The owner has no credits left. Every commit message must contain `[skip netlify]` until the owner says otherwise.
+1. **Deploys cost Netlify credits** (about 15 each). The site launched on 7 Dec 2026 (deployed 6 Dec). Put `[skip netlify]` in routine commits and deploy only on purpose, when the owner wants changes live.
 2. End commit messages with these attribution lines:
    ```
    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -103,7 +103,7 @@ Read this first. It sums up the earlier chats, so a new chat can pick up the wor
 ## Other context
 - Video ads and 7 daily videos were made in 1080×1920 without music, so the owner adds their own. There is also a profile picture and a bio.
 - Ko-fi/PayPal: the owner skipped it because PayPal couldn't verify them.
-- Visit tracking: GoatCounter was suggested. It needs the owner's site code, and the privacy page must be updated if it's added.
+- Visit tracking: GoatCounter is on every page (site code `redline`, dashboard https://redline.goatcounter.com, added 6 Dec 2026). Privacy page section 5 describes it. Add the same script tag to any new page.
 - Google Search Console is verified and the sitemap has been submitted.
 
 ## Staircase (built 2 December 2026, not deployed yet)
@@ -175,6 +175,12 @@ Read this first. It sums up the earlier chats, so a new chat can pick up the wor
 - **Daily sudoku** (`sudoku.html`, `js/sudoku.js`, pink, `rlsudoku1:`): `node dev/build/sudoku.js 160`, 28–29 givens, one solution, singles-only logic. Notes, undo, keyboard, clock.
 - **Home page:** "Daily puzzles" pills (Chess, Sudoku) in the top-right corner with a ✓ when solved.
 - **Answer page:** `export_qa.js` now also has Chess and Sudoku tabs.
+
+### Launch (6 Dec 2026, chat 6)
+- **Launch day 7 Dec 2026:** every mode's `start` is 2026-12-07 (Staircase and Red Flag #1 = 7 Dec, content to 16 Mar 2027). Red Flag days 25 and 27 were swapped so the New Year set stays on 31 Dec.
+- **Brake Point frozen through day 17 (15 Dec).** New tool `dev/tests/addfreeze.js a b '{"day:lapIndex":{"t":tid,"R":limit}}'` appends days and never rewrites frozen ones (the old `mkfreeze.js` regenerates days 3–10: don't use it). Check with the frozen-lap test in the chat log or by comparing `export_bp.js` output. Day 11 lap 4 → Belgian provinces and day 13 lap 3 → Canadian provinces, to avoid US-state laps on four days out of six. An override's R must be a limit the template can produce, or the lap silently falls back.
+- Brake Point fixes: Facebook ad removed from `ytvid`; the YouTube video question no longer says "30"; `RL.fmtVs` shows a value that rounds to the limit with enough decimals (Ireland 74.9 in a "fewer than 75" lap); artist album questions read "a studio album by X".
+- **Promo videos:** 7 vertical videos made in chat 6 (see the chat); captions per platform there.
 
 ### Variety + correctness audit, all modes (6 Dec 2026, chat 6)
 - **Owner's rule:** a kind of question (Pokédex, elements, Bond, stadium seats…) may come back about once a week, never (almost) every day. Broad geography a bit more often.
