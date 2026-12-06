@@ -175,3 +175,9 @@ Read this first. It sums up the long first chat, so a new chat can pick up the w
 - **Daily sudoku** (`sudoku.html`, `js/sudoku.js`, pink, `rlsudoku1:`): `node dev/build/sudoku.js 160`, 28–29 givens, one solution, singles-only logic. Notes, undo, keyboard, clock.
 - **Home page:** "Daily puzzles" pills (Chess, Sudoku) in the top-right corner with a ✓ when solved.
 - **Answer page:** `export_qa.js` now also has Chess and Sudoku tabs.
+
+### Staircase variety fix (6 Dec 2026, later)
+- Only puzzles 1–2 (already played) are hand-made; 3–100 come from `dev/build/stairs.js`.
+- New hand-checked bank `dev/raw/stair_facts.js` (~890 questions in ~45 families: car codes, web endings, Olympic codes, NATO alphabet, rivers, landmarks, Olympic hosts, flags, food, word origins, myths, history, film/TV/book characters, games, tech, abbreviations, counts…).
+- Every family has a rest period (`REST` in stairs.js), e.g. element questions 12 days, Pokédex 6, US states 5, capitals 1. One family per puzzle (counts: 2), no answer twice in a puzzle, letter answers not again within 12 days.
+- Result: chemical-symbol style questions on about 7 of 98 days, 560 different question templates. UI check: `dev/tests/ui/climbok.js` plays the previewed day with correct answers.

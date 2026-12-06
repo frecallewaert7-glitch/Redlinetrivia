@@ -14,7 +14,7 @@ const load = ds => { const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'data'
 const ctx = {}; vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/data.js'), 'utf8'), ctx);
 const COUNTRIES = ctx.RL_DATA.COUNTRIES.map(c => ({ n: c[0], reg: c[1], pop: Array.isArray(c[2]) ? c[2][0] : c[2], al: c[6] ? String(c[6]).split('|').filter(Boolean) : [] }));
 const STAIR = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/staircase.json')));
-const KEEP = STAIR.puzzles.slice(0, 10);
+const KEEP = STAIR.puzzles.slice(0, 2); // days 1-2 were already played; everything after is rebuilt
 const oldQ = new Set(KEEP.flat().map(s => s.q));
 
 // ---------- hand lists (each checked; complete where used as "name a …") ----------
@@ -174,7 +174,7 @@ stc.forEach((e, i) => {
 });
 for (const [st, code] of Object.entries(POSTAL)) add('stateByCode', 'state:' + st, 'Geography', `Which US state has the postal code ${code}?`, [st], [], 'USPS state abbreviations');
 for (const pl of CUR_PLACES()) add('placeCountry', 'place:' + pl[0], 'Geography', `In which country is ${pl[0]}?`, [pl[3]], [], 'Wikipedia: ' + pl[0].replace(/^the /, ''));
-const cityRows = load('cities').filter(e => e.note && !/ \/ /.test(e.note) && !Array.isArray(e.v) && e.v >= 1e6 && e.sl >= 90 && !capRows.some(c => c.n === e.n));
+const cityRows = load('cities').filter(e => e.note && !/ \/ /.test(e.note) && !Array.isArray(e.v) && e.v >= 4e5 && e.sl >= 185 && e.n !== 'Hong Kong' && !capRows.some(c => c.n === e.n));
 const allCities = load('cities');
 for (const e of cityRows) { const c = COUNTRIES.find(x => x.n === e.note); if (allCities.some(o => norm(o.n) === norm(e.n) && o.note !== e.note)) continue; if (c && !AMBIG.has(c.n)) add('cityCountry', 'city:' + e.n, 'Geography', `In which country is the city of ${e.n}?`, [c.n], c.al, 'Wikidata / Wikipedia: ' + e.n); }
 for (const [st, code] of Object.entries(POSTAL)) add('postal', 'state:' + st, 'Geography', `What is the two-letter postal code of ${st}?`, [code], [], 'USPS state abbreviations');
@@ -197,7 +197,9 @@ const WHO = [ // [question, surname, theme, source]: famous works with one clear
 WHO.forEach(([q, a, th]) => add('who' + th, 'who:' + a, th, q + ' Surname only.', [a], a === 'Dali' ? ['Dalí'] : [], 'Wikipedia: ' + q.replace(/^Who |^Which /, '').replace(/\?.*$/, '')));
 for (const [m, pl] of [['Titan', 'Saturn'], ['Europa', 'Jupiter'], ['Triton', 'Neptune'], ['Phobos', 'Mars'], ['Ganymede', 'Jupiter'], ['Titania', 'Uranus'], ['Enceladus', 'Saturn'], ['Callisto', 'Jupiter'], ['Deimos', 'Mars'], ['Miranda', 'Uranus'], ['Io', 'Jupiter'], ['Oberon', 'Uranus']])
   add('moon', 'moon:' + m, 'Space', `Which planet does the moon ${m} orbit?`, [pl], [], 'NASA: Moons');
-FACTS.forEach(([q, a, th, src]) => add('fact', 'fact:' + q, th, q, [a], [], src));
+FACTS.forEach(([q, a, th, src]) => add('count', 'fact:' + q, th, q, [a], [], src));
+// the big hand-checked bank, one family per kind of question
+for (const [fam, th, src0, items] of require(path.join(ROOT, 'dev/raw/stair_facts.js'))) for (const [q, a, src] of items) add(fam, 'fact:' + norm(q), th, q, a.split('|'), [], src || src0);
 for (const [cur, code] of [['US dollar', 'USD'], ['euro', 'EUR'], ['British pound sterling', 'GBP'], ['Japanese yen', 'JPY'], ['Swiss franc', 'CHF'], ['Chinese yuan', 'CNY'], ['Indian rupee', 'INR'], ['Australian dollar', 'AUD'], ['Canadian dollar', 'CAD'], ['Brazilian real', 'BRL'], ['Swedish krona', 'SEK'], ['Norwegian krone', 'NOK'], ['Danish krone', 'DKK'], ['Polish złoty', 'PLN'], ['Mexican peso', 'MXN'], ['South African rand', 'ZAR'], ['South Korean won', 'KRW']])
   add('currency', 'cur:' + code, 'Business', `What is the three-letter currency code of the ${cur}?`, [code], [], 'ISO 4217');
 for (const [ap, code] of [['London Heathrow', 'LHR'], ['Paris Charles de Gaulle', 'CDG'], ["New York's JFK", 'JFK'], ['Los Angeles International', 'LAX'], ['Brussels Airport', 'BRU'], ['Amsterdam Schiphol', 'AMS'], ['Dubai International', 'DXB'], ['Frankfurt Airport', 'FRA'], ['Singapore Changi', 'SIN'], ['Hong Kong International', 'HKG'], ['Madrid-Barajas', 'MAD'], ['Rome Fiumicino', 'FCO'], ['Istanbul Airport', 'IST'], ['Sydney Airport', 'SYD'], ["Chicago O'Hare", 'ORD'], ['San Francisco International', 'SFO'], ['Munich Airport', 'MUC'], ['Barcelona-El Prat', 'BCN'], ['Zurich Airport', 'ZRH'], ['Vienna International', 'VIE'], ['Copenhagen Airport', 'CPH'], ['Dublin Airport', 'DUB'],
@@ -210,7 +212,7 @@ const ACTIVE = new Set(['Lewis Hamilton', 'Max Verstappen', 'Fernando Alonso', '
 for (const e of load('f1dc')) if (!ACTIVE.has(e.n)) add('wins', 'p:' + e.n, 'Sport', `How many Formula 1 world titles did ${e.n} win?`, [String(e.v)], [], "Wikipedia: List of Formula One World Drivers' Champions");
 const RETIRED = new Set(['Stephen Hendry', 'Steve Davis', 'Ray Reardon', 'John Spencer', 'Alex Higgins', 'Jack Nicklaus', 'Walter Hagen', 'Ben Hogan', 'Gary Player', 'Tom Watson', 'Arnold Palmer', 'Nick Faldo', 'Seve Ballesteros', 'Lee Trevino', 'Jacques Anquetil', 'Eddy Merckx', 'Bernard Hinault', 'Miguel Induráin', 'Greg LeMond', 'Roger Federer', 'Rafael Nadal', 'Pete Sampras', 'Björn Borg', 'Rod Laver', 'Andre Agassi', 'Ivan Lendl', 'Jimmy Connors', 'John McEnroe']);
 for (const [ds, what] of [['snooker', 'World Snooker Championship titles'], ['golf', "men's major golf titles"], ['tdfr', 'Tour de France wins'], ['tennis', 'Grand Slam singles titles']])
-  for (const e of load(ds)) if (RETIRED.has(e.n)) add('wins', 'p:' + e.n, 'Sport', `How many ${what} did ${e.n} win?`, [String(e.v)], [], 'Wikipedia');
+  for (const e of load(ds)) if (RETIRED.has(e.n)) add('wins', 'p:' + e.n, 'Sport', ds === 'tdfr' ? `How many times did ${e.n} win the Tour de France?` : `How many ${what} did ${e.n} win?`, [String(e.v)], [], 'Wikipedia');
 function CUR_PLACES() { const C = require(path.join(ROOT, 'dev/raw/modes_curated.js')); return C.PLACES.filter(p => !/\/|\(/.test(p[3]) && COUNTRIES.some(c => c.n === p[3]) && !AMBIG.has(p[3]) && !/^(Iceland|Sri Lanka|Taiwan|Jamaica|Mauritius|Cyprus|Malta|Madagascar)$/.test(p[0])); }
 const ROMAN = n => { let s = ''; for (const [v, r] of [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]) while (n >= v) { s += r; n -= v; } return s; };
 for (const n of [5, 10, 50, 100, 500, 1000, 4, 9, 40, 90, 400, 900, 12, 14, 19, 24, 44, 66, 99, 444, 1666, 1888, 1999, 2027, 1066, 1492, 1815, 1914, 1969, 2008, 1789, 3888, 1453, 1830, 1945, 2000, 1588, 1776, 3, 7, 30, 70, 160, 300, 1600, 2100, 3000, 8, 13, 23, 28, 33, 37, 77, 88, 333, 777, 1234, 2024, 1903, 1986, 1958])
@@ -248,32 +250,40 @@ const usedEnt = new Set(), usedQ = new Set(oldQ), usedList = new Set();
 // entities already asked in the 10 hand-made puzzles
 KEEP.flat().forEach(s => { const m = s.q.match(/symbol for (\w+)/); if (m) usedEnt.add('el:' + m[1][0].toUpperCase() + m[1].slice(1)); });
 const lastType = {}, lastDay = {}, ansDay = {}, failK = {};
+// a family is one kind of question; it rests REST days before it may come back, so no kind of question shows up (almost) every day
+const FAM = t => ({ symbol: 'element', elemOf: 'element', atomic: 'element', dex: 'pokedex', dexName: 'pokedex', capOf: 'capital', countryOf: 'capital',
+  stateCap: 'usstate', capState: 'usstate', stateByCode: 'usstate', postal: 'usstate', cityCountry: 'whereis', placeCountry: 'whereis', nato1: 'nato', foodcountry: 'fromcountry', brandcountry: 'fromcountry', artistcountry: 'fromcountry', animalword2: 'animalword' }[t] || (/^who/.test(t) ? 'who' : t));
+const REST = { element: 12, pokedex: 6, usstate: 5, capital: 1, whereis: 1, wins: 2, airport: 6, currency: 5, roman: 6, planet: 8, moon: 6, regionCap: 4,
+  carcode: 5, tld: 6, ioc: 6, nato: 5, vitamin: 10, bond: 8, snooker: 6, formula: 6, unit: 4, greek: 8, who: 1, count: 0, year: 0, list: 0, math: 2, ballondor: 5, shirtnum: 8, letter: 3, fromcountry: 1, solfege: 12, short: 4, abbr: 3 };
+const rest = f => (f in REST ? REST[f] : 2);
+const lastFam = { element: KEEP.length - 1 }; // day 2 asked for a chemical symbol
+KEEP.flat().forEach(s => { if (s.a.length === 1) ansDay[norm(s.a[0])] = KEEP.length - 1; });
 const out = KEEP.slice();
 for (let d = KEEP.length; d < DAYS; d++) {
   let puzzle = null;
   for (let tries = 0; tries < 900 && !puzzle; tries++) {
-    const p = [], types = {}, ths = {}, ents = new Set();
+    const p = [], types = {}, ths = {}, ents = new Set(), fams = {}, ans = new Set();
     for (let k = 1; k <= 8; k++) {
       const cands = POOL[k].filter(c => !usedEnt.has(c.ent) && !ents.has(c.ent) && !usedQ.has(c.q) && !(c.type === 'list' && usedList.has(c.ent))
-        && (types[c.type] || 0) < (c.type === 'year' || c.type === 'fact' ? 1 : 1) && (ths[c.th] || 0) < (c.th === 'Geography' ? 4 : 3) && !(lastType[k] === c.type && tries < 120) && !(c.type === 'roman' && lastDay.roman != null && d - lastDay.roman < 3) && !(/[A-Z]/.test(norm(c.a[0])) && c.a.length === 1 && ansDay[norm(c.a[0])] != null && d - ansDay[norm(c.a[0])] < 12));
+        && (types[c.type] || 0) < 1 && (fams[FAM(c.type)] || 0) < (FAM(c.type) === 'count' ? 2 : 1) && !(lastFam[FAM(c.type)] != null && d - lastFam[FAM(c.type)] <= rest(FAM(c.type)) && tries < 600) && !c.a.some(v => ans.has(norm(v))) && (ths[c.th] || 0) < (c.th === 'Geography' ? 4 : 3) && !(lastType[k] === c.type && tries < 120) && !(c.type === 'roman' && lastDay.roman != null && d - lastDay.roman < 3) && !(/[A-Z]/.test(norm(c.a[0])) && c.a.length === 1 && ansDay[norm(c.a[0])] != null && d - ansDay[norm(c.a[0])] < 12));
       if (!cands.length) { failK[k] = (failK[k] || 0) + 1; break; }
       // prefer rarer types so every kind of question keeps turning up
-      const w = c => 1 / (1 + POOL[k].filter(x => x.type === c.type && !usedEnt.has(x.ent)).length) ** 0.35 * (c.type === 'list' ? 1.6 : 1);
+      const w = c => 1 / (1 + POOL[k].filter(x => FAM(x.type) === FAM(c.type) && !usedEnt.has(x.ent)).length) ** 0.6 * (c.type === 'list' ? 1.4 : 1);
       let t = r() * cands.reduce((s, c) => s + w(c), 0), pickC = cands[cands.length - 1];
       for (const c of cands) { t -= w(c); if (t <= 0) { pickC = c; break; } }
-      p.push(pickC); types[pickC.type] = (types[pickC.type] || 0) + 1; ths[pickC.th] = (ths[pickC.th] || 0) + 1; ents.add(pickC.ent);
+      p.push(pickC); types[pickC.type] = (types[pickC.type] || 0) + 1; fams[FAM(pickC.type)] = (fams[FAM(pickC.type)] || 0) + 1; pickC.a.forEach(v => ans.add(norm(v))); ths[pickC.th] = (ths[pickC.th] || 0) + 1; ents.add(pickC.ent);
     }
     if (p.length === 8) puzzle = p;
   }
   if (!puzzle) { for (const k of [3, 4, 5, 6, 7, 8]) { const t = {}; POOL[k].filter(c => !usedEnt.has(c.ent) && !usedQ.has(c.q)).forEach(c => { t[c.type] = (t[c.type] || 0) + 1; }); console.log('left', k, JSON.stringify(t)); } }
   if (!puzzle) throw new Error('Staircase: ran out of questions on day ' + (d + 1) + ' ' + JSON.stringify(failK));
-  puzzle.forEach((c, i) => { lastDay[c.type] = d; ansDay[norm(c.a[0])] = d; usedEnt.add(c.ent); usedQ.add(c.q); if (c.type === 'list') usedList.add(c.ent); lastType[i + 1] = c.type; });
+  puzzle.forEach((c, i) => { lastDay[c.type] = d; lastFam[FAM(c.type)] = d; ansDay[norm(c.a[0])] = d; usedEnt.add(c.ent); usedQ.add(c.q); if (c.type === 'list') usedList.add(c.ent); lastType[i + 1] = c.type; });
   // two hard steps (two guesses): the long-answer list step if there is one, else step 8, plus one of steps 5–7
   const hardA = 7, hardB = 4 + Math.floor(r() * 3);
   out.push(puzzle.map((c, i) => { const s = { q: c.q, a: c.a }; if (c.x.length) s.x = c.x; if (i === hardA || i === hardB) s.hard = true; s.src = c.src; return s; }));
 }
 STAIR.puzzles = out;
-STAIR.about = STAIR.about.replace(/ Lists were checked.*$/, '') + ' Puzzles 1–10 are hand-made; 11 onwards come from dev/build/stairs.js (checked data and complete lists). Lists were checked against the source in \'src\'.';
+STAIR.about = STAIR.about.replace(/ Lists were checked.*$/, '') + ' Puzzles 1–2 are hand-made; 3 onwards come from dev/build/stairs.js (checked data and complete lists). Lists were checked against the source in \'src\'.';
 fs.writeFileSync(path.join(ROOT, 'data/staircase.json'), JSON.stringify(STAIR));
 const left = {}; for (let k = 1; k <= 8; k++) left[k] = POOL[k].filter(c => !usedEnt.has(c.ent) && !usedQ.has(c.q)).length;
 console.log('staircase:', out.length, 'puzzles · questions left per step', JSON.stringify(left));
