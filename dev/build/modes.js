@@ -42,7 +42,7 @@ const YEAR_SPECS = [
   { ds: 'tvseries', th: 'tv', sl: 60, k: () => 'TV series first airs', sub: e => 'TV series' + (by(e) ? ' · ' + by(e) : ''), q: 'In which year did it first air?' },
   { ds: 'characters', th: 'culture', sl: 70, k: () => 'First appearance', sub: () => 'Fictional character', q: 'In which year did it first appear?' },
   { ds: 'proglangs', th: 'tech', sl: 60, k: () => 'Programming language', sub: () => 'Programming language', q: 'In which year did it first appear?' },
-  { ds: 'metro', th: 'geo', sl: 150, name: e => e.note.split(' · ')[0], k: () => 'Metro opens', sub: e => 'Metro in ' + e.n, q: 'In which year did it open?' },
+  { ds: 'metro', th: 'geo', sl: 150, name: e => { const n = e.note.split(' · ')[0]; return /,/.test(n) || !n.includes(e.n) ? e.n + ' metro' : n; }, k: () => 'Metro opens', sub: e => 'Metro in ' + e.n, q: 'In which year did it open?' },
   { ds: 'iphone', th: 'tech', sl: 0, k: () => 'Goes on sale', sub: () => 'Apple phone', q: 'In which year did it go on sale?' },
   { ds: 'bestpic', th: 'film', sl: 60, k: () => 'Best Picture winner released', sub: () => 'Oscar winner for Best Picture', q: 'In which year was it released?' },
   { ds: 'pixar', th: 'film', sl: 0, k: () => 'Pixar film released', sub: () => 'Pixar film', q: 'In which year was it released?' },
@@ -99,14 +99,19 @@ const TT = { films: 75, albums: 58, songs: 38, novels: 60, games: 45, tvseries: 
 const PBX = new Set(['nobellit', 'unjoin', 'masters', 'tour']); // too obscure for a guessing game
 const PBF = { ukpm: (e, y) => y >= 1900, natparks: e => e.sl >= 70, grammy: (e, y) => y >= 1975, eurovision: (e, y) => y >= 1970, battles: e => e.sl >= 70 };
 const YEAR = [];
+// facts whose year depends on how you count (Athens: steam railway 1869, electric 1904): kept out
+const AMBIG_YEAR = new Set(['metro:Athens', 'metro:Beijing']);
+// kept out on purpose: five more Harry Potter characters (all 1997, a give-away), a near-copy of the Japanese Red and Green, and Mein Kampf (not a fun trivia item)
+const SKIP_YEAR = new Set(['characters:Albus Dumbledore', 'characters:Hermione Granger', 'characters:Ron Weasley', 'characters:Lord Voldemort', 'characters:Severus Snape', 'games:Pokémon Red and Blue', 'novels:Mein Kampf']);
 {
   const seen = new Set(), artistN = {};
   for (const ev of CUR.EVENTS) { const key = norm(ev[0]); seen.add(key); YEAR.push({ key, l: ev[0], k: TH[ev[2]], y: ev[1], th: ev[2], src: 'Wikipedia: ' + ev[3], curated: true, tt: true, pb: true }); }
   for (const sp of YEAR_SPECS) {
     for (const e of load(sp.ds)) {
       const y = one(e.v); if (y == null || !Number.isInteger(y) || y > 2026) continue;
-      if (e.sl < sp.sl || (sp.need && !sp.need(e))) continue;
+      if (e.sl < sp.sl || (sp.need && !sp.need(e)) || AMBIG_YEAR.has(sp.ds + ':' + e.n) || SKIP_YEAR.has(sp.ds + ':' + e.n)) continue;
       const nm = sp.name ? sp.name(e) : e.n;
+      if (CUR.EVENTS.some(ev => ev[0].startsWith(nm + ' '))) continue; // a hand-written event already covers it ('Pac-Man is released')
       if (!nm || nm.length > (sp.len || 44) || /\(|\)/.test(nm)) continue;
       const key = norm(nm) + ':' + y; const k2 = norm(nm);
       if (seen.has(key) || seen.has(k2)) continue; seen.add(key); seen.add(k2);
@@ -186,7 +191,8 @@ pspec('coast', 'geo', 'Countries', 'Longest coastline first', load('coast').filt
 pspec('planets', 'space', 'Planets', 'Widest first', load('planets'), fmt.km, { gap: 1.04, src: 'NASA' });
 pspec('moons', 'space', 'Moons', 'Widest first', load('moons2'), fmt.km, { gap: 1.04, src: 'NASA' });
 pspec('consoles', 'games', 'Game consoles', 'Most sold first', load('consoles').map(e => ({ n: e.n, d: e.note.split(' · ')[0], v: e.v, sl: 50 })), v => nf(v, 1) + ' million', { gap: 1.08, src: 'Wikipedia: List of best-selling game consoles' });
-pspec('gamesales', 'games', 'Video games', 'Most copies sold first', load('gamesales'), v => nf(v) + ' million', { gap: 1.15, src: 'Wikipedia: List of best-selling video games' });
+// Tetris counts every version and phone download, so it isn't a fair single game
+pspec('gamesales', 'games', 'Video games', 'Most copies sold first', load('gamesales').filter(e => e.n !== 'Tetris').map(e => e.n === 'Mario Kart 8 / Deluxe' ? Object.assign(e, { n: 'Mario Kart 8' }) : e), v => nf(v) + ' million', { gap: 1.15, src: 'Wikipedia: List of best-selling video games' });
 pspec('franch', 'games', 'Game series', 'Most copies sold first', load('franch').filter(e => e.n !== 'Wii'), v => nf(v) + ' million', { gap: 1.15, src: 'Wikipedia: List of best-selling video game franchises' });
 pspec('albums', 'music', 'Albums', 'Most copies sold first', load('albums2').map(e => ({ n: e.n, d: e.note.split(' · ')[0].split(' / ')[0], v: e.v, sl: e.sl })), v => nf(v) + ' million', { gap: 1.18, src: 'Wikipedia: List of best-selling albums' });
 pspec('books', 'books', 'Books', 'Most copies sold first', load('booksales').map(e => ({ n: e.n, d: e.note.split(' · ')[0], v: e.v, sl: e.sl })), v => nf(v) + ' million', { gap: 1.2, src: 'Wikipedia: List of best-selling books' });
@@ -337,22 +343,34 @@ function buildPole(r) {
 }
 
 function niceHi(a, r) { const t = a * (1.25 + r() * 1.6); const p = Math.pow(10, Math.floor(Math.log10(t))); for (const m of [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= t) return m * p; return 10 * p; }
+// Dec 2026 (owner): no kind of board (Pokédex number, atomic number, country area…) may come back (almost) every day.
+// So the builder picks the kind first, then an item: every kind rests PIT_REST days, and all kinds get a fair share.
+const PIT_REST = 7;
+const pitKind = c => c.curated ? 'event:' + c.th : (c.ds || c.key.split(':')[0]) + '|' + c.q;
 function buildPit(r, usedOut) {
-  const days = []; const used = new Set(), usedS = new Set(); const lastTh = {};
+  const days = []; const used = new Set(), usedS = new Set(); const lastTh = {}, lastKind = {}, nKind = {};
   const yearPool = YEAR.filter(x => x.pb && (x.y >= 1000 || x.curated));
+  const kinds = {}; for (const c of yearPool) (kinds[pitKind(c)] = kinds[pitKind(c)] || { kind: 'year', items: [] }).items.push(c);
+  for (const c of NUM) (kinds[pitKind(c)] = kinds[pitKind(c)] || { kind: 'num', items: [] }).items.push(c);
+  let relaxed = 0;
   for (let d = 0; d < DAYS; d++) {
-    const out = [], ths = [];
+    const out = [], ths = [], dayKinds = new Set();
     const plan = shuffle(r, ['year', 'num', r() < 0.5 ? 'year' : 'num']);
     for (const kind of plan) {
       let it = null;
-      for (let tries = 0; tries < 500 && !it; tries++) {
-        const c = kind === 'year' ? pick(r, yearPool) : pick(r, NUM);
-        if (used.has(c.key) || usedS.has(norm(c.s || c.l)) || ths.includes(c.th)) continue;
+      for (let tries = 0; tries < 600 && !it; tries++) {
+        const restOk = k => !(lastKind[k] != null && d - lastKind[k] < (tries < 400 ? PIT_REST : 3));
+        const free = c => !used.has(c.key) && !usedS.has(norm(c.s || c.l)) && !ths.includes(c.th) && !(c.tt && tries < 450); // leave Time Trial's facts to Time Trial
+        const ks = Object.keys(kinds).filter(k => kinds[k].kind === kind && !dayKinds.has(k) && restOk(k) && kinds[k].items.some(free));
+        if (!ks.length) continue;
+        // fair share: kinds that have shown up less often (for their size) come first
+        const k = wpick(r, ks, k => Math.sqrt(Math.min(kinds[k].items.filter(free).length, 30)) / (1 + (nKind[k] || 0)));
+        const c = pick(r, kinds[k].items.filter(free));
         if (lastTh[c.th] != null && d - lastTh[c.th] < 1 && r() < 0.7) continue;
-        if (kind === 'year' && c.tt && r() < 0.75) continue; // leave the best-known facts to Time Trial
-        it = c;
+        it = c; if (tries >= 400) relaxed++;
       }
       if (!it) throw new Error('Pit: day ' + d);
+      const k = pitKind(it); lastKind[k] = d; nKind[k] = (nKind[k] || 0) + 1; dayKinds.add(k);
       used.add(it.key); usedS.add(norm(it.s || it.l)); ths.push(it.th); lastTh[it.th] = d; usedOut.add(it.key);
       if (kind === 'year') {
         const span = it.y < 1500 ? 400 : it.y < 1800 ? 160 : 70 + Math.floor(r() * 50);
@@ -366,25 +384,36 @@ function buildPit(r, usedOut) {
     }
     days.push(out);
   }
+  if (relaxed) console.log('pit: rest rule relaxed', relaxed, 'times');
   return days;
 }
 
+// Dec 2026 (owner): no kind of event (Bond film, UK prime minister, Pokémon game…) almost every day.
+// A kind rests TT_REST days; plain films and video games skip a day; general categories (history, born, sport…: every event a different subject) may follow each other. At most one event per family (games, film, TV, leaders, books, music) a day.
+const ttKind = x => x.k.replace(/^(Book|Song|Album) · .*/, '$1').replace(/ \(.*\)$/, '');
+const ttFam = k => /Video game|Pokémon game|Mario Kart|GTA|^Games$/.test(k) ? 'games' : /film|Best Picture|^Film$/.test(k) ? 'film' : /TV series|Star Trek/.test(k) ? 'tv'
+  : /prime minister|monarch|chancellor|president|pope/.test(k) ? 'leaders' : /^Book$|book|novel|^Books$/.test(k) ? 'books' : /^Song$|^Album$|^Music$/.test(k) ? 'music' : k;
+const TT_REST = 6, TT_BROAD = new Set(['Film released', 'Video game released']), TT_GENERAL = new Set(['History', 'Born', 'Sport', 'Science', 'Tech', 'Space', 'Music', 'Culture', 'Nature', 'Business', 'Games', 'Film', 'Books']); // general: every event is a different subject
 function buildTime(r, avoid) {
   console.log('time pool', YEAR.filter(x => x.tt && !avoid.has(x.key)).length, JSON.stringify(Object.entries(YEAR.filter(x => x.tt && !avoid.has(x.key)).reduce((o, x) => { const b = x.y < 1900 ? 'pre1900' : x.y < 1950 ? '1900-49' : x.y < 1975 ? '1950-74' : x.y < 2000 ? '1975-99' : '2000+'; o[b] = (o[b] || 0) + 1; return o; }, {}))));
-  const days = []; const used = new Set(avoid);
+  const days = []; const used = new Set(avoid); const lastK = {}; let relaxedT = 0;
   const ERAS = [['Modern times', 1975, 2025, 34], ['The 20th century', 1900, 2000, 26], ['Two centuries', 1820, 2025, 22], ['Long ago', 1000, 1960, 10], ['Since 1950', 1950, 2025, 8]];
   for (let d = 0; d < DAYS; d++) {
     let best = null;
-    for (let tries = 0; tries < 300 && !best; tries++) {
+    for (let tries = 0; tries < 500 && !best; tries++) {
       const era = wpick(r, ERAS, e => e[3]);
       const pool = YEAR.filter(x => x.tt && !used.has(x.key) && x.y >= era[1] && x.y <= era[2]);
-      const ev = []; const dsCount = {}; const ths = {};
+      const ev = []; const dsCount = {}; const ths = {}; const fams = {};
+      const strict = tries < 220;
       for (const x of shuffle(r, pool)) {
         if (ev.length === 6) break;
         if (ev.some(y => Math.abs(y.y - x.y) < 2)) continue;
+        const k = ttKind(x), f = ttFam(k);
+        if (lastK[k] != null && d - lastK[k] < (tries >= 350 || TT_GENERAL.has(k) ? 1 : TT_BROAD.has(k) ? 2 : strict ? TT_REST : 3)) continue;
+        if (ev.some(y => ttKind(y) === k) || (fams[f] || 0) >= (strict ? 1 : 2)) continue;
         const ds = x.ds || 'cur'; if ((dsCount[ds] || 0) >= (ds === 'cur' ? 3 : tries > 150 ? 2 : 1)) continue;
         if ((ths[x.th] || 0) >= (tries > 150 ? 3 : 2)) continue;
-        ev.push(x); dsCount[ds] = (dsCount[ds] || 0) + 1; ths[x.th] = (ths[x.th] || 0) + 1;
+        ev.push(x); dsCount[ds] = (dsCount[ds] || 0) + 1; ths[x.th] = (ths[x.th] || 0) + 1; fams[f] = (fams[f] || 0) + 1;
       }
       if (ev.length < 6) continue;
       const ys = ev.map(x => x.y), mn = Math.min(...ys), mx = Math.max(...ys);
@@ -393,11 +422,13 @@ function buildTime(r, avoid) {
       const step = mx - mn > 300 ? 50 : mx - mn > 120 ? 20 : 10;
       const lo = Math.floor((mn - step * (0.3 + r())) / step) * step, hi = Math.min(2030, Math.ceil((mx + step * (0.3 + r())) / step) * step);
       best = { t: era[0], lo, hi, e: ev.sort((a, b) => a.y - b.y).map(x => ({ l: x.l, k: x.k, y: x.y, c: TH[x.th], src: x.src })) };
-      ev.forEach(x => used.add(x.key));
+      ev.forEach(x => { used.add(x.key); lastK[ttKind(x)] = d; });
+      if (!strict) relaxedT++;
     }
     if (!best) throw new Error('Time: day ' + d);
     days.push(best);
   }
+  if (relaxedT) console.log('time: rest rule relaxed on', relaxedT, 'days');
   return days;
 }
 

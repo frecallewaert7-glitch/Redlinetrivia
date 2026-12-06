@@ -35,7 +35,7 @@ const CMP = { // spec id: [template, theme, min ratio, min abs gap]
   consoles: ['The {A} sold more units than the {B}.', 'Games'], gamesales: ['{A} has sold more copies than {B}.', 'Games', 1.5],
   books: ['{A} has sold more copies than {B}.', 'Books', 1.5], gross: ['{A} made more money at the box office than {B}.', 'Film'], anim: ['{A} made more money at the box office than {B}.', 'Film'],
   pixar: ['{A} made more money at the box office than {B}.', 'Film'], bond: ['{A} made more money at the box office than {B}.', 'Film'],
-  fastfood: ['{A} has more restaurants than {B}.', 'Business', 1.5], museums: ['{A} gets more visitors than {B}.', 'Culture'], parks: ['{A} gets more visitors than {B}.', 'Culture'],
+  fastfood: ['{A} has more restaurants than {B}.', 'Business', 1.5], museums: ['{A} gets more visitors than {B}.', 'Culture', 1.7], parks: ['{A} gets more visitors than {B}.', 'Culture', 1.7],
   langs: ['More people speak {A} than {B}.', 'Culture', 1.5], stadiums: ['{A} has more seats than {B}.', 'Sport', 1.25], f1wins: ['{A} won more Formula 1 Grands Prix than {B}.', 'Sport', 1.5],
   golds: ['{A} has won more Summer Olympic gold medals than {B}.', 'Sport', 1.5], nobel: ['{A} has more Nobel Prize winners than {B}.', 'Science', 1.5],
 dens: ['{A} is denser than {B}.', 'Science', 1.5], gdp: ['{A} has a bigger economy than {B}.', 'Business', 1.5],
@@ -62,7 +62,7 @@ function cmpCands() {
       const t = fill(A, B).replace(/\.\.$/, '.'), f = fill(B, A).replace(/\.\.$/, '.'); if (t.length > 112 || f.length > 112) continue;
       const fix = FIXV[sp.id] ? FIXV[sp.id](nm(A), nm(B), sp.f(A.v), sp.f(B.v)) : `The other way round: ${nm(A)} ${sp.f(A.v)}, ${nm(B)} ${sp.f(B.v)}.`;
       const easy = minAbs ? gap >= minAbs * 2 : ratio >= 2.2;
-      out.push({ kind: 'cmp', th, d: easy ? 1 : 2, ents: [sp.id + ':' + A.n, sp.id + ':' + B.n], t, f, fix: fix.length > 160 ? `The other way round: ${nm(A)} is ${sp.f(A.v)}, ${nm(B)} ${sp.f(B.v)}.` : fix, src: sp.src });
+      out.push({ kind: 'cmp', spec: sp.id, grp: tpl, th, d: easy ? 1 : 2, ents: [sp.id + ':' + A.n, sp.id + ':' + B.n], t, f, fix: fix.length > 160 ? `The other way round: ${nm(A)} is ${sp.f(A.v)}, ${nm(B)} ${sp.f(B.v)}.` : fix, src: sp.src });
     }
   }
   return out;
@@ -85,7 +85,7 @@ function yearCands() {
     const [tpl, verb] = YV[x.ds](x.l, by ? by.split(' / ')[0] : '');
     const shift = (4 + Math.floor(r() * 12)) * (r() < 0.5 ? -1 : 1); let fy = x.y + shift; if (fy > 2026) fy = x.y - Math.abs(shift);
     const t = tpl.replace('{Y}', x.y), f = tpl.replace('{Y}', fy); if (t.length > 112 || /[()[\]]/.test(t)) continue;
-    out.push({ kind: 'year', th: THM[x.th] || 'Culture', d: Math.abs(shift) >= 10 ? 2 : 3, ents: ['y:' + x.key], t, f, fix: `It ${verb === 'was born' ? 'was' : 'happened'} in ${x.y}, not ${fy}.`, src: x.src });
+    out.push({ kind: 'year', spec: 'y:' + x.ds, grp: /^(films|pixar|disney|bond)$/.test(x.ds) ? 'filmyear' : /^(albums|songs)$/.test(x.ds) ? 'musicyear' : 'y:' + x.ds, th: THM[x.th] || 'Culture', d: Math.abs(shift) >= 10 ? 2 : 3, ents: ['y:' + x.key], t, f, fix: `It ${verb === 'was born' ? 'was' : 'happened'} in ${x.y}, not ${fy}.`, src: x.src });
   }
   return out;
 }
@@ -100,40 +100,74 @@ function numCands() {
     const real = sig(x.a, 2), up = r() < 0.5, fake = sig(x.a * (up ? 1.45 + r() * 0.5 : 0.5 + r() * 0.15), 2);
     if (Math.abs(fake - x.a) / x.a < 0.33) continue;
     const tpl = NV[k](x.s), t = tpl.replace('{V}', nf(real)), f = tpl.replace('{V}', nf(fake)); if (t.length > 112 || /[()[\]]/.test(t)) continue;
-    out.push({ kind: 'num', th: THM[x.th] || 'Geography', d: 3, ents: ['n:' + x.key], t, f, fix: `The real figure is about ${nf(real)} ${x.u}, not ${nf(fake)}.`, src: x.src });
+    out.push({ kind: 'num', spec: 'n:' + k, grp: 'n:' + k, th: THM[x.th] || 'Geography', d: 3, ents: ['n:' + x.key], t, f, fix: `The real figure is about ${nf(real)} ${x.u}, not ${nf(fake)}.`, src: x.src });
   }
   return out;
 }
 
 // ---------- schedule ----------
 const ALL = [...cmpCands(), ...yearCands(), ...numCands()];
+if (process.env.SPECS) { const o = {}; ALL.forEach(c => { o[c.th] = o[c.th] || {}; o[c.th][c.spec] = (o[c.th][c.spec] || 0) + 1; }); console.log(JSON.stringify(o, null, 0)); process.exit(0); }
 if (process.env.POOLS) { const o = {}; ALL.forEach(c => { const k = c.th + ' ' + c.kind + c.d; o[k] = (o[k] || 0) + 1; }); console.log(JSON.stringify(o)); }
 const seenText = new Set(KEEP.flat().flatMap(x => [...x.t, x.f]).map(s => s.toLowerCase().replace(/[^a-z0-9]/g, '')));
 const entDay = {}, out = KEEP.slice();
 const key = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 const want = [[1], [1, 2], [2], [2, 3], [3, 2]]; // difficulty per round, easy to hard
+// Dec 2026 (owner): the same kind of statement (stadium seats, Bond box office, planets…) must not show up (almost) every day.
+// So the builder picks kinds (specs) first: a round has 3 different kinds from one chip group, no kind twice in a day,
+// and every kind rests RF_REST days. The small categories are pooled into five chip groups so each group has enough kinds.
+const GROUP = { Geography: 'World', Nature: 'Nature & science', Science: 'Nature & science', Space: 'Nature & science', Film: 'Pop culture', Games: 'Pop culture', Books: 'Pop culture', Music: 'Pop culture', TV: 'Pop culture',
+  Sport: 'Sport', Culture: 'History & culture', History: 'History & culture', Business: 'History & culture', Tech: 'History & culture' };
+const RF_REST = 3, GRP_REST = 1, lastSpec = {}, lastGrp = {}, specLog = []; let relaxedR = 0, relaxedHard = 0;
+const specs = {}; ALL.forEach(c => { (specs[c.spec] = specs[c.spec] || { g: GROUP[c.th], th: c.th, items: [] }).items.push(c); });
+const free = (c, d) => !seenText.has(key(c.t)) && !seenText.has(key(c.f)) && c.ents.every(e => !(entDay[e] != null && d - entDay[e] < (c.kind === 'cmp' ? 14 : 400)));
 for (let d = KEEP.length; d < DAYS; d++) {
-  const day = [], cats = new Set();
+  const day = [], gUsed = {}, daySpec = new Set(), dayGrp = new Set(), daySpecs = [];
   for (let ri = 0; ri < 5; ri++) {
     let round = null;
-    for (let tries = 0; tries < 700 && !round; tries++) {
-      const th = pick([...new Set(ALL.map(c => c.th))].filter(t => !cats.has(t)));
-      const ok = c => c.th === th && (want[ri].includes(c.d) || tries > 450) && !seenText.has(key(c.t)) && !seenText.has(key(c.f)) && c.ents.every(e => !(entDay[e] != null && d - entDay[e] < (c.kind === 'cmp' ? 14 : 400)));
-      const pool = shuffle(ALL.filter(ok)); if (pool.length < 3) continue;
+    for (let tries = 0; tries < 800 && !round; tries++) {
+      const tier = Math.floor(tries / 150); // 0 strict … 5 anything goes
+      const rest = [RF_REST, 2, 2, 1, 1, 0][Math.min(tier, 5)], grest = [GRP_REST, GRP_REST, 0, 0, -1, -1][Math.min(tier, 5)];
+      const restOk = id => !daySpec.has(id) && !(lastSpec[id] != null && d - lastSpec[id] <= rest);
+      const grpOk = c => grest < 0 || (!dayGrp.has(c.grp) && !(lastGrp[c.grp] != null && d - lastGrp[c.grp] <= grest));
+      const avail = id => specs[id].items.some(c => free(c, d) && grpOk(c));
+      // eligible kinds per chip group; a "Mixed bag" round may take kinds from any group (used when a group is resting)
+      const elig = { 'Mixed bag': [] }; Object.keys(specs).forEach(id => { if (restOk(id) && avail(id)) { (elig[specs[id].g] = elig[specs[id].g] || []).push(id); elig['Mixed bag'].push(id); } });
+      const nGrp = g => new Set(elig[g].map(id => specs[id].items[0].grp)).size;
+      const groups = Object.keys(elig).filter(g => nGrp(g) >= 3 && (gUsed[g] || 0) < 1);
+      if (!groups.length) continue;
+      const wt = g => g === 'Mixed bag' ? 0.5 : nGrp(g);
+      const wsum = groups.reduce((t, g) => t + wt(g), 0); let u = r() * wsum, g = groups[groups.length - 1];
+      for (const x of groups) { u -= wt(x); if (u <= 0) { g = x; break; } }
+      const ids = shuffle(elig[g]);
+      // stalest kinds first, a little randomness so the order isn't fixed
+      ids.sort((a, b) => ((lastSpec[a] == null ? -99 : lastSpec[a]) + r() * 2) - ((lastSpec[b] == null ? -99 : lastSpec[b]) + r() * 2));
       const chosen = [];
-      for (const c of pool) { if (chosen.length === 3) break; if (chosen.some(o => o.ents.some(e => c.ents.includes(e)) || o.t === c.t)) continue; if (ri >= 2 && tries < 200 && chosen.filter(o => o.kind === c.kind).length >= 2) continue; chosen.push(c); }
+      for (const id of ids) {
+        if (chosen.length === 3) break;
+        const cs = shuffle(specs[id].items.filter(c => free(c, d) && grpOk(c) && !chosen.some(o => o.grp === c.grp) && !chosen.some(o => o.ents.some(e => c.ents.includes(e)))));
+        const c = cs.find(c => want[ri].includes(c.d)) || cs[0]; // difficulty matters for the fake; true statements can be any level
+        if (c) chosen.push(c);
+      }
       if (chosen.length < 3) continue;
-      const fk = chosen[Math.floor(r() * 3)];
-      round = { c: th, t: chosen.filter(c => c !== fk).map(c => c.t), f: fk.f, fix: fk.fix, src: fk.src, used: chosen };
+      const fits = chosen.filter(c => want[ri].includes(c.d)); if (!fits.length && tries < 100) continue;
+      const fk = fits.length ? fits[Math.floor(r() * fits.length)] : chosen[Math.floor(r() * 3)];
+      const chip = chosen.every(c => c.th === fk.th) ? fk.th : g; // the chip names what all three statements are about
+      if (day.some(x => x.c === chip)) continue;
+      round = { c: chip, t: chosen.filter(c => c !== fk).map(c => c.t), f: fk.f, fix: fk.fix, src: fk.src, used: chosen, g };
+      if (tries >= 150) relaxedR++; if (tries >= 300) relaxedHard++;
+      if (process.env.DBG) console.log(d + 1, ri + 1, tries, g, chosen.map(c => c.spec).join(','));
     }
-    if (!round) { const o = {}; ALL.forEach(c => { if (!cats.has(c.th) && !seenText.has(key(c.t)) && !seenText.has(key(c.f)) && c.ents.every(e => !(entDay[e] != null && d - entDay[e] < 30))) o[c.th] = (o[c.th] || 0) + 1; }); console.log('avail', JSON.stringify(o), [...cats]); }
     if (!round) throw new Error('Red Flag: no round for day ' + (d + 1) + ' round ' + (ri + 1));
-    round.used.forEach(c => { c.ents.forEach(e => { entDay[e] = d; }); seenText.add(key(c.t)); seenText.add(key(c.f)); });
-    delete round.used; cats.add(round.c); day.push(round);
+    round.used.forEach(c => { c.ents.forEach(e => { entDay[e] = d; }); seenText.add(key(c.t)); seenText.add(key(c.f)); daySpec.add(c.spec); lastSpec[c.spec] = d; dayGrp.add(c.grp); lastGrp[c.grp] = d; daySpecs.push(c.spec); });
+    gUsed[round.g] = (gUsed[round.g] || 0) + 1;
+    delete round.used; delete round.g; day.push(round);
   }
-  out.push(day);
+  out.push(day); specLog.push(daySpecs);
 }
+if (process.env.RF_SPECS) fs.writeFileSync(process.env.RF_SPECS, JSON.stringify(specLog));
+if (relaxedR) console.log('red flag: rest rule eased for', relaxedR, 'rounds,', relaxedHard, 'of them more than one step');
 RF.puzzles = out;
-RF.about = RF.about.replace(/ Days 28 onwards.*$/, '') + ' Days 1–27 are hand-written; days 28 onwards come from dev/build/redflag_gen.js (comparisons with big gaps, exact years and rounded figures from the checked data).';
+RF.about = RF.about.replace(/ Days 1–27 are hand-written.*$/, '') + ' Days 1–27 are hand-written; days 28 onwards come from dev/build/redflag_gen.js (comparisons with big gaps, exact years and rounded figures from the checked data).';
 fs.writeFileSync(path.join(ROOT, 'data/redflag.json'), JSON.stringify(RF));
 console.log('red flag:', out.length, 'days · candidates', ALL.length, JSON.stringify(ALL.reduce((o, c) => { o[c.kind + c.d] = (o[c.kind + c.d] || 0) + 1; return o; }, {})));

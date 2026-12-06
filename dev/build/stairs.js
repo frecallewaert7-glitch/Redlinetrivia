@@ -226,7 +226,7 @@ const artistN = {};
 for (const [ds, noun, verb, th, min] of [['films', 'film', 'come out', 'Film', 80], ['albums', 'album', 'come out', 'Music', 50], ['novels', 'book', 'first come out', 'Books', 60], ['games', 'video game', 'come out', 'Games', 50], ['tvseries', 'TV series', 'first air', 'TV', 60], ['songs', 'song', 'come out', 'Music', 45]])
   for (const e of load(ds)) {
     if (Array.isArray(e.v) || !(e.v > 1000) || e.sl < min || used.has(norm(e.n)) || /^\d+$/.test(e.n) || /[()[\]–]/.test(e.n) || e.n.length > 32) continue;
-    const by = e.note && e.note !== '-1' ? e.note.split(' / ')[0] : '';
+    const by = e.note && e.note !== '-1' && !(ds === 'films' && e.note.includes(' / ')) ? e.note.split(' / ')[0] : ''; // a film with two directors gets no 'by'
     if ((ds === 'albums' || ds === 'songs') && !by) continue; // an album or song is only clear with its artist
     if (by) { artistN[by] = (artistN[by] || 0) + 1; if (artistN[by] > 2) continue; }
     const who = by && ds !== 'games' && ds !== 'tvseries' ? ` by ${by}` : '';
@@ -251,39 +251,51 @@ const usedEnt = new Set(), usedQ = new Set(oldQ), usedList = new Set();
 KEEP.flat().forEach(s => { const m = s.q.match(/symbol for (\w+)/); if (m) usedEnt.add('el:' + m[1][0].toUpperCase() + m[1].slice(1)); });
 const lastType = {}, lastDay = {}, ansDay = {}, failK = {};
 // a family is one kind of question; it rests REST days before it may come back, so no kind of question shows up (almost) every day
-const FAM = t => ({ symbol: 'element', elemOf: 'element', atomic: 'element', dex: 'pokedex', dexName: 'pokedex', capOf: 'capital', countryOf: 'capital',
-  stateCap: 'usstate', capState: 'usstate', stateByCode: 'usstate', postal: 'usstate', cityCountry: 'whereis', placeCountry: 'whereis', nato1: 'nato', foodcountry: 'fromcountry', brandcountry: 'fromcountry', artistcountry: 'fromcountry', animalword2: 'animalword' }[t] || (/^who/.test(t) ? 'who' : t));
-const REST = { element: 12, pokedex: 6, usstate: 5, capital: 1, whereis: 1, wins: 2, airport: 6, currency: 5, roman: 6, planet: 8, moon: 6, regionCap: 4,
-  carcode: 5, tld: 6, ioc: 6, nato: 5, vitamin: 10, bond: 8, snooker: 6, formula: 6, unit: 4, greek: 8, who: 1, count: 0, year: 0, list: 0, math: 2, ballondor: 5, shirtnum: 8, letter: 3, fromcountry: 1, solfege: 12, short: 4, abbr: 3 };
-const rest = f => (f in REST ? REST[f] : 2);
+const FAM = (t, q = '') => {
+  if (t === 'list') return /Pokémon/.test(q) ? 'pokedex' : /chemical element/.test(q) ? 'element' : /planet/.test(q) ? 'planet' : /^Name a country that borders/.test(q) ? 'listBorder' : /^Name a country in /.test(q) ? 'listCont' : /Beatles/.test(q) ? 'listBeatles' : /Formula 1|James Bond/.test(q) ? 'wins' : 'list';
+  if (t === 'year') { const m = q.match(/^In which year did the (book|video game|album|film|song|TV series)\b/); return m ? 'year' + m[1] : 'year'; }
+  return { symbol: 'element', elemOf: 'element', atomic: 'element', dex: 'pokedex', dexName: 'pokedex', capOf: 'capital', countryOf: 'capital',
+    stateCap: 'usstate', capState: 'usstate', stateByCode: 'usstate', postal: 'usstate', cityCountry: 'whereis', placeCountry: 'whereis', landmark: 'whereis', nato1: 'nato', foodcountry: 'fromcountry', brandcountry: 'fromcountry', artistcountry: 'fromcountry', animalword2: 'animalword' }[t] || t;
+};
+// Dec 2026 (owner): a kind of question may come back about once a week, never (almost) every day. Broad geography (capitals, "where is") a bit more often.
+const REST = { element: 12, pokedex: 8, usstate: 7, capital: 3, whereis: 3, wins: 6, airport: 7, currency: 7, roman: 7, planet: 8, moon: 7, regionCap: 6,
+  carcode: 6, tld: 7, ioc: 7, nato: 7, vitamin: 10, bond: 10, snooker: 8, formula: 8, unit: 6, greek: 10, count: 0, year: 2, list: 0, listBorder: 7, listCont: 7, listBeatles: 20, math: 5, ballondor: 7, shirtnum: 8, letter: 5, fromcountry: 5, solfege: 12, short: 6, abbr: 5 };
+const rest = f => (f in REST ? REST[f] : /^year/.test(f) ? 3 : 5);
 const lastFam = { element: KEEP.length - 1 }; // day 2 asked for a chemical symbol
 KEEP.flat().forEach(s => { if (s.a.length === 1) ansDay[norm(s.a[0])] = KEEP.length - 1; });
-const out = KEEP.slice();
+const out = KEEP.slice(), relaxed = [], types = KEEP.map(p => p.map(() => 'hand'));
 for (let d = KEEP.length; d < DAYS; d++) {
   let puzzle = null;
   for (let tries = 0; tries < 900 && !puzzle; tries++) {
-    const p = [], types = {}, ths = {}, ents = new Set(), fams = {}, ans = new Set();
+    const p = [], types = {}, ths = {}, ents = new Set(), fams = {}, ans = new Set(); let relaxStep = 0;
     for (let k = 1; k <= 8; k++) {
-      const cands = POOL[k].filter(c => !usedEnt.has(c.ent) && !ents.has(c.ent) && !usedQ.has(c.q) && !(c.type === 'list' && usedList.has(c.ent))
-        && (types[c.type] || 0) < 1 && (fams[FAM(c.type)] || 0) < (FAM(c.type) === 'count' ? 2 : 1) && !(lastFam[FAM(c.type)] != null && d - lastFam[FAM(c.type)] <= rest(FAM(c.type)) && tries < 600) && !c.a.some(v => ans.has(norm(v))) && (ths[c.th] || 0) < (c.th === 'Geography' ? 4 : 3) && !(lastType[k] === c.type && tries < 120) && !(c.type === 'roman' && lastDay.roman != null && d - lastDay.roman < 3) && !(/[A-Z]/.test(norm(c.a[0])) && c.a.length === 1 && ansDay[norm(c.a[0])] != null && d - ansDay[norm(c.a[0])] < 12));
+      const restOk = c => { const f = FAM(c.type, c.q); return !(lastFam[f] != null && d - lastFam[f] <= rest(f)); };
+      const base = POOL[k].filter(c => !usedEnt.has(c.ent) && !ents.has(c.ent) && !usedQ.has(c.q) && !(c.type === 'list' && usedList.has(c.ent))
+        && (types[c.type] || 0) < 1 && (fams[FAM(c.type, c.q)] || 0) < (FAM(c.type, c.q) === 'count' ? 2 : 1) && !c.a.some(v => ans.has(norm(v))) && (ths[c.th] || 0) < (c.th === 'Geography' ? 4 : 3) && !(lastType[k] === c.type && tries < 120) && !(c.type === 'roman' && lastDay.roman != null && d - lastDay.roman < 3) && !(/[A-Z]/.test(norm(c.a[0])) && c.a.length === 1 && ansDay[norm(c.a[0])] != null && d - ansDay[norm(c.a[0])] < 12));
+      let cands = base.filter(restOk);
+      // late in the schedule a step can run out of rested kinds: then (only for that step) take the kind that has rested longest for its rest period
+      if (!cands.length && tries >= 400 && base.length) { const st = c => { const f = FAM(c.type, c.q); return lastFam[f] == null ? 1e9 : (d - lastFam[f]) / (rest(f) + 1); }; const best = Math.max(...base.map(st)); cands = base.filter(c => st(c) === best); relaxStep++; }
       if (!cands.length) { failK[k] = (failK[k] || 0) + 1; break; }
       // prefer rarer types so every kind of question keeps turning up
-      const w = c => 1 / (1 + POOL[k].filter(x => FAM(x.type) === FAM(c.type) && !usedEnt.has(x.ent)).length) ** 0.6 * (c.type === 'list' ? 1.4 : 1);
+      const w = c => 1 / (1 + POOL[k].filter(x => FAM(x.type, x.q) === FAM(c.type, c.q) && !usedEnt.has(x.ent)).length) ** 0.6 * (c.type === 'list' ? 1.4 : 1);
       let t = r() * cands.reduce((s, c) => s + w(c), 0), pickC = cands[cands.length - 1];
       for (const c of cands) { t -= w(c); if (t <= 0) { pickC = c; break; } }
-      p.push(pickC); types[pickC.type] = (types[pickC.type] || 0) + 1; fams[FAM(pickC.type)] = (fams[FAM(pickC.type)] || 0) + 1; pickC.a.forEach(v => ans.add(norm(v))); ths[pickC.th] = (ths[pickC.th] || 0) + 1; ents.add(pickC.ent);
+      p.push(pickC); types[pickC.type] = (types[pickC.type] || 0) + 1; fams[FAM(pickC.type, pickC.q)] = (fams[FAM(pickC.type, pickC.q)] || 0) + 1; pickC.a.forEach(v => ans.add(norm(v))); ths[pickC.th] = (ths[pickC.th] || 0) + 1; ents.add(pickC.ent);
     }
-    if (p.length === 8) puzzle = p;
+    if (p.length === 8) { puzzle = p; if (relaxStep) relaxed.push((d + 1) + 'x' + relaxStep); }
   }
   if (!puzzle) { for (const k of [3, 4, 5, 6, 7, 8]) { const t = {}; POOL[k].filter(c => !usedEnt.has(c.ent) && !usedQ.has(c.q)).forEach(c => { t[c.type] = (t[c.type] || 0) + 1; }); console.log('left', k, JSON.stringify(t)); } }
   if (!puzzle) throw new Error('Staircase: ran out of questions on day ' + (d + 1) + ' ' + JSON.stringify(failK));
-  puzzle.forEach((c, i) => { lastDay[c.type] = d; lastFam[FAM(c.type)] = d; ansDay[norm(c.a[0])] = d; usedEnt.add(c.ent); usedQ.add(c.q); if (c.type === 'list') usedList.add(c.ent); lastType[i + 1] = c.type; });
+  puzzle.forEach((c, i) => { lastDay[c.type] = d; lastFam[FAM(c.type, c.q)] = d; ansDay[norm(c.a[0])] = d; usedEnt.add(c.ent); usedQ.add(c.q); if (c.type === 'list') usedList.add(c.ent); lastType[i + 1] = c.type; });
   // two hard steps (two guesses): the long-answer list step if there is one, else step 8, plus one of steps 5–7
   const hardA = 7, hardB = 4 + Math.floor(r() * 3);
   out.push(puzzle.map((c, i) => { const s = { q: c.q, a: c.a }; if (c.x.length) s.x = c.x; if (i === hardA || i === hardB) s.hard = true; s.src = c.src; return s; }));
+  types.push(puzzle.map(c => FAM(c.type, c.q)));
 }
 STAIR.puzzles = out;
-STAIR.about = STAIR.about.replace(/ Lists were checked.*$/, '') + ' Puzzles 1–2 are hand-made; 3 onwards come from dev/build/stairs.js (checked data and complete lists). Lists were checked against the source in \'src\'.';
+STAIR.about = STAIR.about.replace(/ Puzzles 1.*$/, '') + ' Puzzles 1–2 are hand-made; 3 onwards come from dev/build/stairs.js (checked data and complete lists). Lists were checked against the source in \'src\'.';
 fs.writeFileSync(path.join(ROOT, 'data/staircase.json'), JSON.stringify(STAIR));
 const left = {}; for (let k = 1; k <= 8; k++) left[k] = POOL[k].filter(c => !usedEnt.has(c.ent) && !usedQ.has(c.q)).length;
+if (process.env.STAIR_TYPES) fs.writeFileSync(process.env.STAIR_TYPES, JSON.stringify(types));
+if (relaxed.length) console.log('rest rule relaxed on days', relaxed.join(','));
 console.log('staircase:', out.length, 'puzzles · questions left per step', JSON.stringify(left));

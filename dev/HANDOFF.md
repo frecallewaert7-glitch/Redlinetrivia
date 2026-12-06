@@ -1,6 +1,6 @@
 # Redline Trivia: handoff for a new chat
 
-Read this first. It sums up the long first chat, so a new chat can pick up the work where it stopped. Last updated: 5 December 2026 (fourth chat: Pit Board, Radar Trap, Time Trial and Pole Position built).
+Read this first. It sums up the earlier chats, so a new chat can pick up the work where it stopped. Last updated: 6 December 2026 (chat 6: variety and correctness audit of every mode).
 
 ## Who and what
 - The owner is a private person in Belgium. Keep their personal name off the site: the terms and privacy pages say "a private individual in Belgium".
@@ -175,6 +175,17 @@ Read this first. It sums up the long first chat, so a new chat can pick up the w
 - **Daily sudoku** (`sudoku.html`, `js/sudoku.js`, pink, `rlsudoku1:`): `node dev/build/sudoku.js 160`, 28–29 givens, one solution, singles-only logic. Notes, undo, keyboard, clock.
 - **Home page:** "Daily puzzles" pills (Chess, Sudoku) in the top-right corner with a ✓ when solved.
 - **Answer page:** `export_qa.js` now also has Chess and Sudoku tabs.
+
+### Variety + correctness audit, all modes (6 Dec 2026, chat 6)
+- **Owner's rule:** a kind of question (Pokédex, elements, Bond, stadium seats…) may come back about once a week, never (almost) every day. Broad geography a bit more often.
+- **Audit:** `node dev/tests/variety.js /tmp/st.json` (make the file with `STAIR_TYPES=/tmp/st.json node dev/build/stairs.js 100`). Lists every theme per mode with min/median gap and flags fast returns.
+- **Builders now pick the kind first, then the item, with rest days:**
+  - Staircase (`stairs.js`): `FAM(type, q)` + `REST` (default 5, capitals/where-is 3, elements 12…); lists and years split into sub-families; a step that runs out takes the longest-rested kind (only that step). Days 83–100 needed that a few times.
+  - Pit Board (`modes.js` `buildPit`): kind = data set + question, rests `PIT_REST` = 7 days; no longer takes Time Trial facts. Result: every kind min gap 7.
+  - Time Trial (`buildTime`): kind rests `TT_REST` = 6 days; plain films/video games skip a day; general categories (history, born, sport…) are free; max 1 event per family (games, film, TV, leaders, books, music) a day. Mid-April onwards the pool runs low and gaps shrink to ~3.
+  - Red Flag (`redflag_gen.js`): kinds (specs) rest `RF_REST` = 3 days, sentence patterns 1 day; rounds use chip groups (Geography / Sport / Pop culture / Nature & science / History & culture / Mixed bag). Generated days are still formula-based: **more hand-written rounds is the real fix**.
+- **Fixes:** Slovakia World Cups 9 → 1 (it double-counted Czechoslovakia); Russo films' director note; Tetris left out of sales comparisons (counts every version); Mario Kart 8 / Deluxe → Mario Kart 8; Athens and Beijing metro years left out (ambiguous); metro labels ("Tokyo metro"); five extra Harry Potter characters, Pokémon Red and Blue (copy of Red and Green), Mein Kampf and dataset items already covered by a hand-written event left out of Time Trial; visitor-number comparisons need a 1.7× gap.
+- **Checked:** chess replayed with chess.js (170 OK), sudoku unique solutions (160 OK), all 800 Staircase answers read through, all Pit Board boards and Time Trial events read through, Red Flag sample. Antonelli 2026 F1 title, Widow's Bay 2026 comedy Emmy and Czechia's 2026 World Cup place confirmed online.
 
 ### Staircase variety fix (6 Dec 2026, later)
 - Only puzzles 1–2 (already played) are hand-made; 3–100 come from `dev/build/stairs.js`.
