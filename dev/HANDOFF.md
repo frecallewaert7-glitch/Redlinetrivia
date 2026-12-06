@@ -180,7 +180,7 @@ Read this first. It sums up the earlier chats, so a new chat can pick up the wor
 - **Launch day 7 Dec 2026:** every mode's `start` is 2026-12-07 (Staircase and Red Flag #1 = 7 Dec, content to 16 Mar 2027). Red Flag days 25 and 27 were swapped so the New Year set stays on 31 Dec.
 - **Brake Point frozen through day 17 (15 Dec).** New tool `dev/tests/addfreeze.js a b '{"day:lapIndex":{"t":tid,"R":limit}}'` appends days and never rewrites frozen ones (the old `mkfreeze.js` regenerates days 3–10: don't use it). Check with the frozen-lap test in the chat log or by comparing `export_bp.js` output. Day 11 lap 4 → Belgian provinces and day 13 lap 3 → Canadian provinces, to avoid US-state laps on four days out of six. An override's R must be a limit the template can produce, or the lap silently falls back.
 - Brake Point fixes: Facebook ad removed from `ytvid`; the YouTube video question no longer says "30"; `RL.fmtVs` shows a value that rounds to the limit with enough decimals (Ireland 74.9 in a "fewer than 75" lap); artist album questions read "a studio album by X".
-- **Promo videos:** 7 vertical videos made in chat 6 (see the chat); captions per platform there.
+- **Promo videos:** 7 vertical videos made in chat 6 with `dev/video/` (see its README); posting captions are in that chat.
 
 ### Variety + correctness audit, all modes (6 Dec 2026, chat 6)
 - **Owner's rule:** a kind of question (Pokédex, elements, Bond, stadium seats…) may come back about once a week, never (almost) every day. Broad geography a bit more often.

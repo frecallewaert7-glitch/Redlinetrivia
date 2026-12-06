@@ -1,0 +1,18 @@
+await sleep(1200);
+await ev(`document.querySelector('#splash')?.click()`); await sleep(900);
+await ev(`document.querySelector('#mClose')?.click()`); await sleep(900);
+mark('home'); await sleep(1500);
+await tap('#dailyBtn'); mark('race'); await sleep(2600);
+const waitFor = async (js, n = 40) => { for (let w = 0; w < n && !(await ev(js)); w++) await sleep(150); };
+const answer = async a => { await tap('#ans'); await sleep(200); await type(a, 80); await sleep(400); await tap('#goBtn'); await sleep(600);
+  if (await ev(`(()=>{const a=document.querySelector('#ask');return !!a && a.offsetParent!==null && a.querySelector('[data-k]')})()`)) { await tap('#ask [data-k]'); } };
+mark('q1'); await sleep(1500);
+await answer('Belgrade'); mark('a1'); await sleep(4200);
+await answer('Budapest'); mark('a1b'); await sleep(4200);
+await waitFor(`!!document.querySelector('#nextBtn')`); mark('r1'); await sleep(1500);
+await tap('#nextBtn'); await sleep(2600);
+mark('q2'); await sleep(1500);
+await answer('The Princess and the Frog'); mark('a2'); await sleep(4300);
+await tap('#bankBtn'); mark('bank2'); await sleep(1200);
+await waitFor(`!!document.querySelector('#nextBtn')`); mark('r2'); await sleep(2500);
+mark('end');
