@@ -79,7 +79,7 @@
       const streak = t.last >= K.n - 1 ? t.streak : 0;
       return `<div class="stats"><div class="stat"><b>${t.played}</b><span>Played</span></div><div class="stat"><b>${streak}</b><span>Day streak</span></div>
         <div class="stat"><b>${t.best}</b><span>Best streak</span></div><div class="stat"><b>${t.perfect}</b><span>${perfectLabel}</span></div></div>
-        ${t.played ? `<p class="next" style="margin-top:0">Average <b>${fmt(t.sum / t.played)}</b> pts · best <b>${fmt(t.top)}</b> of ${fmt(o.max)}</p>` : ''}`;
+        ${t.played && !o.noPts ? `<p class="next" style="margin-top:0">Average <b>${fmt(t.sum / t.played)}</b> pts · best <b>${fmt(t.top)}</b> of ${fmt(o.max)}</p>` : ''}`;
     };
     K.share = async text => {
       if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }

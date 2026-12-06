@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Chess Puzzle · Redline Trivia</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#160f24">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Daily Chess Puzzle · Redline Trivia">
+<meta property="og:description" content="White to move and mate in 2. A new chess puzzle every day.">
+<meta property="og:image" content="https://redlinetrivia.com/og.png">
+<meta name="description" content="A free daily chess puzzle from Redline Trivia: White to move and mate in two. Every puzzle is checked by a solver: only one first move works.">
+<link rel="canonical" href="https://redlinetrivia.com/chess">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/kit.css">
+<style>
+:root{--acc:#c9a227;--accd:#7a5f0c;--acct:#241a00}
+.board{position:relative;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:min(100%,480px);margin:0 auto;aspect-ratio:1;border-radius:12px;overflow:hidden;border:4px solid #0d0a1c;box-shadow:0 8px 0 #0d0a1c;user-select:none;-webkit-user-select:none}
+.sq{position:relative;display:grid;place-items:center;border:0;padding:0;min-height:0;overflow:hidden;cursor:pointer;font-size:clamp(30px,9vw,50px);line-height:1;font-family:'Segoe UI Symbol','Noto Sans Symbols 2','DejaVu Sans','Arial Unicode MS',serif}
+.sq.l{background:#eedcb3}.sq.d{background:#b58863}
+.sq .pc{transform:translateY(-1px);transition:transform .15s}
+.sq .w{color:#fff;-webkit-text-stroke:1.6px #2a1d10;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.sq .b{color:#1d1424;-webkit-text-stroke:.6px #000}
+.sq.sel{box-shadow:inset 0 0 0 4px var(--acc)}
+.sq.last{background-image:linear-gradient(rgba(255,214,64,.42),rgba(255,214,64,.42))}
+.sq.hint{box-shadow:inset 0 0 0 4px #3ee08b}
+.sq .dot{position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(20,10,30,.32);pointer-events:none}
+.sq .ring{position:absolute;inset:6%;border-radius:50%;border:4px solid rgba(20,10,30,.32);pointer-events:none}
+.sq .co{position:absolute;font:700 10px/1 var(--body);opacity:.7}
+.sq .co.f{right:3px;bottom:2px}.sq .co.r{left:3px;top:3px}
+.sq.l .co{color:#b58863}.sq.d .co{color:#eedcb3}
+.board.wrong{animation:nope .35s}
+@keyframes nope{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.promo{position:absolute;inset:0;display:grid;place-items:center;background:rgba(13,10,28,.7);z-index:3}
+.promo div{display:flex;gap:8px;background:var(--card);padding:10px;border-radius:14px;border:2px solid var(--line2)}
+.promo button{width:58px;height:58px;border-radius:12px;border:0;background:#eedcb3;font-size:40px;font-family:'Segoe UI Symbol','Noto Sans Symbols 2','DejaVu Sans',serif;color:#fff;-webkit-text-stroke:1.6px #2a1d10}
+.status{text-align:center;margin:14px 0 0;font:400 22px/1.2 var(--head)}
+.status.ok{color:var(--green)}.status.no{color:#ff7b7b}
+.moves{text-align:center;color:var(--soft);margin:6px 0 0;font-size:15px}
+.tools{display:flex;gap:8px;justify-content:center;margin:12px 0 0}
+.tools .btn{min-height:44px;font-size:16px;padding:8px 14px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 2-2.7 2.4-2.7 4.3"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></symbol>
+  <symbol id="i-stats" viewBox="0 0 24 24"><path d="M5 20V12M12 20V5M19 20v-9"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</svg>
+<div class="kerb"></div>
+<header class="top">
+  <a class="logo" href="/" aria-label="Redline Trivia: all game modes"><span class="wm"><span>RED<b>LINE</b></span><i>TRIVIA</i></span></a>
+  <nav>
+    <button class="iconbtn" id="statsBtn" aria-label="Your stats"><svg class="ic"><use href="#i-stats"/></svg></button>
+    <button class="iconbtn" id="helpBtn" aria-label="How to play"><svg class="ic"><use href="#i-help"/></svg></button>
+  </nav>
+</header>
+<main>
+  <div class="title"><h1>CHE<span>SS</span></h1><span class="no" id="no"></span></div>
+  <div class="strip"><div class="pipwrap"><small>Today</small><span style="font:400 22px/1 var(--head)">White to move · mate in 2</span></div><div class="score" id="tries">0<small>wrong moves</small></div></div>
+  <section class="card" id="card" aria-live="polite"><div class="loading">Setting up the board…</div></section>
+</main>
+<footer>
+  <span>Daily Chess by Redline Trivia · a new puzzle every day at midnight (Belgian time) · <a href="/">All game modes</a></span>
+  <span><a href="terms.html">Terms of use &amp; legal notice</a> · <a href="privacy.html">Privacy &amp; cookies</a></span>
+</footer>
+<div class="kerb b"></div>
+<div id="fx" aria-hidden="true"></div>
+<dialog id="help" aria-labelledby="hT">
+  <button class="iconbtn x" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  <h2 id="hT">How to play</h2>
+  <ul>
+    <li>You play <b>White</b>, moving up the board. Find the move that leads to <b>checkmate in 2 moves</b>, whatever Black does.</li>
+    <li>Tap a piece to see where it can go, then tap the square.</li>
+    <li>Get the first move right and Black answers. Then finish it with checkmate.</li>
+    <li>Wrong moves don't end the game: try again. Stuck? Use a hint.</li>
+    <li>Every puzzle is checked by a computer: only one first move works.</li>
+  </ul>
+  <button class="btn acc" data-close style="width:100%">Play</button>
+</dialog>
+<dialog id="statsD" aria-labelledby="sT">
+  <button class="iconbtn x" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  <h2 id="sT">Your games</h2>
+  <div id="statsBody"></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>window.CH_CONFIG = { SITE_URL: 'redlinetrivia.com/chess' };</script>
+<script src="js/kit.js"></script>
+<script src="js/chess.js"></script>
+</body>
+</html>

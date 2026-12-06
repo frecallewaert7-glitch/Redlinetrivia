@@ -56,3 +56,13 @@
   from = "/pole"
   to = "/pole.html"
   status = 200
+
+[[redirects]]
+  from = "/chess"
+  to = "/chess.html"
+  status = 200
+
+[[redirects]]
+  from = "/sudoku"
+  to = "/sudoku.html"
+  status = 200

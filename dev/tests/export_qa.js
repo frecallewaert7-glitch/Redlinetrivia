@@ -22,10 +22,14 @@ const tt = L('timetrial');
 modes.push({ key: 'tt', name: 'Time Trial', c: '#4aa8ff', diff: 'Hard', cols: ['Date', 'Day', '#', 'Timeline', 'Theme', 'Event', 'Card label', 'Year', 'Source'], ans: 7, src: 8, rows: per(tt, (x, date, n) => x.e.map((e, j) => [date, n, j + 1, x.t + ' (' + x.lo + '–' + x.hi + ')', e.c, e.l, e.k, e.y, e.src])) });
 const po = L('pole');
 modes.push({ key: 'pp', name: 'Pole Position', c: '#a6e22e', diff: 'Medium', cols: ['Date', 'Day', 'Grid', 'Theme', 'Grid', 'Correct order (biggest first)', 'Source'], ans: 5, src: 6, rows: per(po, (x, date, n) => x.map((g, j) => [date, n, j + 1, g.c, g.w + ' · ' + g.k, g.items.map((t, k) => (k + 1) + '. ' + t.n + (t.d ? ' (' + t.d + ')' : '') + ' — ' + t.s).join('\n'), g.src])) });
+const ch = L('chess');
+modes.push({ key: 'ch', name: 'Chess', c: '#c9a227', diff: 'Medium', cols: ['Date', 'Day', '#', 'Position (FEN)', 'Key move', 'Full solution'], ans: 5, rows: per(ch, (x, date, n, rep) => [[date, n, 1, x.fen.split(' ')[0], x.keySan, `1. ${x.keySan} ${x.replySan} 2. ${x.mateSan.join(' or ')}` + (rep ? ' · ' + rep : '')]]) });
+const su = L('sudoku');
+modes.push({ key: 'su', name: 'Sudoku', c: '#ff6fb5', diff: 'Medium', cols: ['Date', 'Day', '#', 'Givens', 'Solution, row by row'], ans: 4, rows: per(su, (x, date, n) => [[date, n, 1, x.p.replace(/0/g, '').length, x.s.match(/.{9}/g).join('\n')]]) });
 const out = { from: FROM, to: TO, made: new Date().toISOString().slice(0, 10), notes: {
   bp: 'Brake Point days 3–10 are frozen; later days come from the current engine and match the site once it is deployed with this engine.',
-  st: `Only ${st.puzzles.length} puzzles exist (start ${st.start}); after #${st.puzzles.length} they repeat.`,
-  rf: `${rf.puzzles.length} days written (start ${rf.start}, to 31 Dec); after that they repeat.`,
+  st: `${st.puzzles.length} unique puzzles from ${st.start}; after #${st.puzzles.length} they repeat (marked).`,
+  rf: `${rf.puzzles.length} unique days from ${rf.start}; after that they repeat (marked).`, ch: `${ch.days.length} puzzles from ${ch.start}, each checked: one winning first move, forced mate in 2.`, su: `${su.days.length} puzzles from ${su.start}, each with exactly one solution, solvable with logic.`,
   new: 'Pit Board, Radar Trap, Time Trial and Pole Position: 160 unique days from ' + pb.start + '.' }, modes };
 fs.writeFileSync(process.argv[3] || '/tmp/qa.json', JSON.stringify(out));
 console.log(modes.map(m => m.name + ' ' + m.rows.length).join(' · '), (fs.statSync(process.argv[3] || '/tmp/qa.json').size / 1024 | 0) + ' KB');

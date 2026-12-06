@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Sudoku · Redline Trivia</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#160f24">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Daily Sudoku · Redline Trivia">
+<meta property="og:description" content="A new medium sudoku every day. One solution, no guessing needed.">
+<meta property="og:image" content="https://redlinetrivia.com/og.png">
+<meta name="description" content="A free daily medium sudoku from Redline Trivia. One solution, solvable with logic alone. New puzzle every day at midnight (Belgian time).">
+<link rel="canonical" href="https://redlinetrivia.com/sudoku">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/kit.css">
+<style>
+:root{--acc:#ff6fb5;--accd:#a32a68;--acct:#2c0718}
+.clock{font:400 30px/1 var(--head);font-variant-numeric:tabular-nums;color:var(--acc)}
+.sgrid{display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);width:min(100%,468px);margin:0 auto;aspect-ratio:1;border:3px solid #e9e6f7;border-radius:12px;overflow:hidden;background:#e9e6f7;gap:1px;user-select:none;-webkit-user-select:none}
+.cell{position:relative;display:grid;place-items:center;min-height:0;overflow:hidden;background:#1a1533;font:400 clamp(20px,5.4vw,28px)/1 var(--head);color:var(--acc);cursor:pointer;border:0;padding:0}
+.cell.g{color:#fff}
+.cell.c3{box-shadow:inset -3px 0 0 #e9e6f7}.cell.r3{box-shadow:inset 0 -3px 0 #e9e6f7}.cell.c3.r3{box-shadow:inset -3px -3px 0 #e9e6f7}
+.cell.peer{background:#231c42}.cell.same{background:#3a2a55}.cell.sel{background:#4a2f63;outline:2px solid var(--acc);outline-offset:-2px;z-index:1}
+.cell.bad{color:#ff6b6b}
+.cell .notes{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);font:600 clamp(8px,2vw,11px)/1 var(--body);color:var(--mute);place-items:center}
+.pad{display:grid;grid-template-columns:repeat(9,1fr);gap:6px;width:min(100%,468px);margin:14px auto 0}
+.pad button{min-height:48px;border-radius:12px;border:0;background:var(--card2);color:#fff;font:400 22px/1 var(--head);box-shadow:0 4px 0 #0d0a1c}
+.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #0d0a1c}
+.pad button.done{opacity:.3}
+.tools{display:flex;gap:8px;justify-content:center;margin:12px 0 0;flex-wrap:wrap}
+.tools .btn{min-height:44px;font-size:16px;padding:8px 14px}
+.tools .btn.on{box-shadow:inset 0 0 0 2px var(--acc);color:var(--acc)}
+@media (max-width:420px){.pad{gap:4px}.pad button{min-height:44px;font-size:19px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 2-2.7 2.4-2.7 4.3"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></symbol>
+  <symbol id="i-stats" viewBox="0 0 24 24"><path d="M5 20V12M12 20V5M19 20v-9"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</svg>
+<div class="kerb"></div>
+<header class="top">
+  <a class="logo" href="/" aria-label="Redline Trivia: all game modes"><span class="wm"><span>RED<b>LINE</b></span><i>TRIVIA</i></span></a>
+  <nav>
+    <button class="iconbtn" id="statsBtn" aria-label="Your stats"><svg class="ic"><use href="#i-stats"/></svg></button>
+    <button class="iconbtn" id="helpBtn" aria-label="How to play"><svg class="ic"><use href="#i-help"/></svg></button>
+  </nav>
+</header>
+<main>
+  <div class="title"><h1>SUDO<span>KU</span></h1><span class="no" id="no"></span></div>
+  <div class="strip"><div class="pipwrap"><small>Time</small><span class="clock" id="clock">0:00</span></div><div class="score" id="left">81<small>cells left</small></div></div>
+  <section class="card" id="card" aria-live="polite"><div class="loading">Drawing the grid…</div></section>
+</main>
+<footer>
+  <span>Daily Sudoku by Redline Trivia · a new puzzle every day at midnight (Belgian time) · <a href="/">All game modes</a></span>
+  <span><a href="terms.html">Terms of use &amp; legal notice</a> · <a href="privacy.html">Privacy &amp; cookies</a></span>
+</footer>
+<div class="kerb b"></div>
+<div id="fx" aria-hidden="true"></div>
+<dialog id="help" aria-labelledby="hT">
+  <button class="iconbtn x" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  <h2 id="hT">How to play</h2>
+  <ul>
+    <li>Fill the grid so every row, every column and every 3×3 box has the numbers <b>1 to 9</b> once.</li>
+    <li>Tap a cell, then tap a number. Your keyboard works too.</li>
+    <li>Turn on <b>Notes</b> to pencil in small numbers you're not sure about.</li>
+    <li>A number turns red when it clashes with another one in its row, column or box.</li>
+    <li>There's always exactly one solution, and you never need to guess.</li>
+  </ul>
+  <button class="btn acc" data-close style="width:100%">Start</button>
+</dialog>
+<dialog id="statsD" aria-labelledby="sT">
+  <button class="iconbtn x" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  <h2 id="sT">Your games</h2>
+  <div id="statsBody"></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>window.SU_CONFIG = { SITE_URL: 'redlinetrivia.com/sudoku' };</script>
+<script src="js/kit.js"></script>
+<script src="js/sudoku.js"></script>
+</body>
+</html>

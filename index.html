@@ -47,6 +47,15 @@ main{width:100%;max-width:1080px;margin:0 auto;padding:0 max(4vw,14px) 40px}
 .lede{max-width:520px;margin:16px auto 0;color:var(--soft)}
 
 /* mode cards */
+.extras{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.extras .xl{font:800 10.5px/1 Rubik,system-ui,sans-serif;letter-spacing:1.8px;text-transform:uppercase;color:#9890c2;margin-right:2px}
+.xp{display:flex;align-items:center;gap:8px;text-decoration:none;color:#fff;background:#231c42;border:2px solid #3b3168;border-radius:14px;padding:6px 12px 6px 8px;box-shadow:0 4px 0 #0d0a1c;transition:transform .1s,border-color .15s}
+.xp:hover{border-color:var(--c)}.xp:active{transform:translateY(3px);box-shadow:0 1px 0 #0d0a1c}
+.xp.ch{--c:#c9a227}.xp.su{--c:#ff6fb5}
+.xp .xi{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--c);color:#130f24;font-size:22px;line-height:1;font-family:'Segoe UI Symbol','Noto Sans Symbols 2','DejaVu Sans',serif}
+.xp b{display:block;font:400 16px/1.05 'Lilita One',sans-serif;letter-spacing:.3px}
+.xp small{display:block;font-size:11.5px;color:#9890c2;line-height:1.2}
+@media (max-width:560px){.extras .xl{display:none}.xp{padding:5px 9px 5px 6px}.xp .xi{width:28px;height:28px;font-size:19px}}
 .sect{margin:34px 0 0;text-align:center;font:400 clamp(26px,4vw,34px)/1 var(--head);letter-spacing:.5px}
 .sect+.grid{margin-top:20px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin:34px auto 0;max-width:1040px;perspective:1000px}
@@ -118,6 +127,10 @@ footer a{text-decoration:underline;text-underline-offset:2px}footer a:hover{colo
 <div class="kerb"></div>
 <header class="top">
   <a class="logo" href="/" aria-label="Redline Trivia home"><span class="wm"><span>RED<b>LINE</b></span><i>TRIVIA</i></span></a>
+  <nav class="extras" aria-label="Daily puzzles"><span class="xl">Daily puzzles</span>
+    <a class="xp ch" href="/chess"><span class="xi" aria-hidden="true">&#9822;&#xFE0E;</span><span><b>Chess</b><small id="chStatus">Mate in 2</small></span></a>
+    <a class="xp su" href="/sudoku"><span class="xi" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg></span><span><b>Sudoku</b><small id="suStatus">Medium</small></span></a>
+  </nav>
 </header>
 
 <main>
@@ -316,12 +329,12 @@ footer a{text-decoration:underline;text-underline-offset:2px}footer a:hover{colo
     var day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels' }).format(new Date());
     if (f && f.date === day && f.done) document.getElementById('rfStatus').textContent = '✓ Played today: ' + f.score;
   } catch (e) { /* storage unavailable */ }
-  // The Dec 2026 modes: same "today" record, one key each
-  [['rlpit1:', 'pbStatus'], ['rlradar1:', 'rtStatus'], ['rltime1:', 'ttStatus'], ['rlpole1:', 'ppStatus']].forEach(function (m) {
+  // The Dec 2026 modes and daily puzzles: same "today" record, one key each
+  [['rlpit1:', 'pbStatus'], ['rlradar1:', 'rtStatus'], ['rltime1:', 'ttStatus'], ['rlpole1:', 'ppStatus'], ['rlchess1:', 'chStatus'], ['rlsudoku1:', 'suStatus']].forEach(function (m) {
     try {
       var x = JSON.parse(localStorage.getItem(m[0] + 'today') || 'null');
       var d = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels' }).format(new Date());
-      if (x && x.date === d && x.done) document.getElementById(m[1]).textContent = '✓ Played today: ' + x.score;
+      if (x && x.date === d && x.done) document.getElementById(m[1]).textContent = (m[1] === 'chStatus' || m[1] === 'suStatus' ? '✓ Solved: ' : '✓ Played today: ') + x.score;
     } catch (e) { /* storage unavailable */ }
   });
 })();

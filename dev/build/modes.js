@@ -159,7 +159,7 @@ addNum('games', load('consoles').filter(e => one(e.v) && !/still selling/.test(e
 const fmt = {
   mil: v => nf(v, v < 10 ? 1 : 0) + ' million', km2: v => nf(v) + ' km²', m: v => nf(v) + ' m', km: v => nf(v) + ' km', cnt: u => v => nf(v) + ' ' + (v === 1 ? u.replace(/s$/, '') : u),
   bn: v => '$' + nf(v, 2) + ' billion', musd: v => '$' + nf(v, v < 100 ? 1 : 0) + ' million', usdbn: v => '$' + nf(v) + ' billion', pct: v => nf(v, 1) + '%',
-  ppl: v => nf(v) + ' people', kmh: v => nf(v) + ' km/h', cm: v => nf(v) + ' cm', yrs: v => nf(v, 1) + ' years', c: v => nf(v, 1) + ' °C', mm: v => nf(v) + ' mm', gcm: v => nf(v, v < 1 ? 4 : 2) + ' g/cm³', tn: v => '$' + nf(v / 1e6, 2) + ' trillion'
+  ppl: v => nf(v) + ' people', kmh: v => nf(v) + ' km/h', cm: v => nf(v) + ' cm', yrs: v => nf(v, 1) + ' years', c: v => nf(v, 1) + ' °C', mm: v => nf(v) + ' mm', gcm: v => Number(v).toLocaleString('en-US', { maximumFractionDigits: v < 1 ? 3 : 2 }) + ' g/cm³', tn: v => '$' + nf(v / 1e6, 2) + ' trillion'
 };
 const P = [];
 const pspec = (id, th, w, k, rows, f, o = {}) => P.push(Object.assign({ id, th, w, k, rows: rows.filter(x => x.v != null && !Array.isArray(x.v) && x.v > (o.min0 != null ? o.min0 : 0)), f, gap: 1.1 }, o));
@@ -437,6 +437,8 @@ function buildRadar(r) {
 }
 
 // ---------- write ----------
+module.exports = { P, NUM, YEAR, TH, COUNTRIES, load, norm };
+if (require.main === module) {
 const pitUsed = new Set();
 const pole = buildPole(rng(101)), pit = buildPit(rng(202), pitUsed), time = buildTime(rng(303), pitUsed), radar = buildRadar(rng(404));
 const write = (f, o) => { fs.writeFileSync(path.join(ROOT, 'data', f), JSON.stringify(o)); console.log(f, (fs.statSync(path.join(ROOT, 'data', f)).size / 1024).toFixed(0) + ' KB'); };
@@ -446,3 +448,4 @@ write('timetrial.json', { start: START, days: time });
 write('radar.json', { start: START, days: radar });
 console.log('pools: year facts', YEAR.length, '· number facts', NUM.length, '· pole specs', P.length, '· radar targets', RADAR.length, '(' + ['country', 'capital', 'city', 'place'].map(k => k + ' ' + RADAR.filter(x => x.kind === k).length).join(', ') + ')');
 console.log('days', DAYS, 'from', START, 'to', dateOf(DAYS - 1));
+}
