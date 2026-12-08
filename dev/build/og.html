@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!-- Source of og.png (the picture shown when the site is shared or in search results).
+     Render: google-chrome --headless --hide-scrollbars --window-size=1200,630 --screenshot=og.png dev/build/og.html -->
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="../../fonts/fonts.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;width:1200px;height:630px;overflow:hidden;font-family:Rubik,sans-serif;color:#fff;
+ background:radial-gradient(ellipse at 75% 20%,#35205c 0,#1d1438 45%,#120d22 100%);position:relative}
+.chk{position:absolute;left:0;right:0;height:18px;background:repeating-linear-gradient(90deg,#ff3b3b 0 60px,#fff 60px 120px)}
+.chk.t{top:0}.chk.b{bottom:0}
+.wrap{position:absolute;inset:18px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+h1{margin:0;font:400 150px/0.9 "Lilita One",sans-serif;letter-spacing:2px;text-shadow:0 8px 0 #0b0818}
+h1 span{color:#ff3b3b}
+.tr{font:700 34px/1 Rubik,sans-serif;letter-spacing:.55em;padding-left:.55em;color:#c9c2ea;margin:14px 0 26px}
+.tag{font:500 34px/1.2 Rubik,sans-serif;color:#e7e2ff;margin:0 0 30px}
+.tag b{color:#ffd23f;font-weight:700}
+.modes{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:1040px}
+.m{font:700 24px/1 Rubik,sans-serif;padding:11px 18px 11px 14px;border-radius:14px;background:#0d0a1c;border:2px solid var(--c);box-shadow:0 4px 0 #07050f;display:flex;align-items:center;gap:10px}
+.m i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+</style></head><body>
+<div class="chk t"></div><div class="chk b"></div>
+<div class="wrap">
+  <h1>RED<span>LINE</span></h1>
+  <div class="tr">TRIVIA</div>
+  <p class="tag"><b>9 free daily games</b> · new puzzles every midnight</p>
+  <div class="modes">
+    <span class="m" style="--c:#ff3b3b"><i></i>Brake Point</span>
+    <span class="m" style="--c:#3ee08b"><i></i>Staircase</span>
+    <span class="m" style="--c:#b77bff"><i></i>Red Flag</span>
+    <span class="m" style="--c:#ff8a1f"><i></i>Pit Board</span>
+    <span class="m" style="--c:#2de2c2"><i></i>Radar Trap</span>
+    <span class="m" style="--c:#4aa8ff"><i></i>Time Trial</span>
+    <span class="m" style="--c:#a6e22e"><i></i>Pole Position</span>
+    <span class="m" style="--c:#c9a227"><i></i>Chess</span>
+    <span class="m" style="--c:#ff6fb5"><i></i>Sudoku</span>
+  </div>
+</div>
+</body></html>
