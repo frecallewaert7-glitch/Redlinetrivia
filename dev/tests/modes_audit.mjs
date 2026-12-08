@@ -15,7 +15,7 @@ dup('Pole grids (identical five)', po.days.flatMap((x, d) => x.map(g => [g.k + '
 const pitYears = new Set(pit.days.flat().filter(q => q.yr).map(q => norm(q.s)));
 out.push('Pit Board year facts that also appear in Time Trial: ' + tt.days.flatMap(x => x.e).filter(e => pitYears.has(norm(e.l))).length);
 // 2. geography: is each target inside the country it names?
-const w = JSON.parse(fs.readFileSync('node_modules/world-atlas/countries-50m.json'));
+const w = JSON.parse(fs.readFileSync('node_modules/world-atlas/countries-10m.json'));
 const feats = topo.feature(w, w.objects.countries).features;
 const ALIAS = { 'United States': 'United States of America', 'DR Congo': 'Dem. Rep. Congo', 'Central African Republic': 'Central African Rep.', 'South Sudan': 'S. Sudan', 'Bosnia and Herzegovina': 'Bosnia and Herz.', 'Dominican Republic': 'Dominican Rep.', 'Equatorial Guinea': 'Eq. Guinea', 'Eswatini': 'eSwatini', 'North Macedonia': 'Macedonia', 'United States (Hawaii)': 'United States of America', 'China (Tibet)': 'China', 'Czech Republic': 'Czechia', 'Republic of the Congo': 'Congo', 'Faroe Islands': 'Faeroe Is.', 'French Polynesia': 'Fr. Polynesia', 'Vatican City': 'Vatican', 'Palestine': 'Palestine' };
 const byName = n => feats.find(f => f.properties.name === (ALIAS[n] || n));
