@@ -1,11 +1,11 @@
-/* Radar Trap: five places a day. Tap the map to set a radar circle (Wide 1,400 km / Medium 700 km / Tight 300 km).
+/* Radar Trap: five places a day. Tap the map to set a radar circle (Wide 800 km / Medium 300 km / Tight 100 km).
    Caught = the place is within the circle (plus the place's own size for countries, lakes, islands). Near miss = within twice the radius.
-   Data: data/radar.json, map: data/worldmap.json (Natural Earth, equirectangular, lat 84 to -58). Storage prefix rlradar1:. */
+   Data: data/radar.json, map: data/worldmap.json (Natural Earth 1:10m, equirectangular, lat 84 to -58; dev/build/mkmap3.mjs). Storage prefix rlradar1:. */
 (function () {
   'use strict';
   const CFG = window.RT_CONFIG || {};
-  const ROUNDS = 5, NEAR = 100;
-  const SIZES = [{ id: 'w', name: 'Wide', r: 1400, pts: 300 }, { id: 'm', name: 'Medium', r: 700, pts: 600 }, { id: 't', name: 'Tight', r: 300, pts: 1000 }];
+  const ROUNDS = 5, NEAR = 100, ZMAX = 40; // ZMAX: deepest zoom, as a multiple of the whole-world view
+  const SIZES = [{ id: 'w', name: 'Wide', r: 800, pts: 300 }, { id: 'm', name: 'Medium', r: 300, pts: 600 }, { id: 't', name: 'Tight', r: 100, pts: 1000 }];
   const MAX = ROUNDS * 1000;
   const K = RLKit({ key: 'rlradar1:', data: 'data/radar.json', site: CFG.SITE_URL, max: MAX, unit: 'targets', perfect: 'Tight sweeps', replay: CFG.REPLAY });
   const { $, esc, fmt, calm } = K;
@@ -53,8 +53,8 @@
     vb0 = { w, h };
     return { x: Math.max(0, Math.min(M.W - w, 470 - w / 2)), y: Math.max(0, (M.H - h) / 2), w, h };
   }
-  function clampView(v) { v.w = Math.min(vb0.w, Math.max(vb0.w / 10, v.w)); v.h = v.w * (vb0.h / vb0.w); v.x = Math.max(0, Math.min(M.W - v.w, v.x)); v.y = Math.max(0, Math.min(M.H - v.h, v.y)); return v; }
-  const apply = () => { svg.setAttribute('viewBox', `${view.x.toFixed(2)} ${view.y.toFixed(2)} ${view.w.toFixed(2)} ${view.h.toFixed(2)}`); placeLabel(); };
+  function clampView(v) { v.w = Math.min(vb0.w, Math.max(vb0.w / ZMAX, v.w)); v.h = v.w * (vb0.h / vb0.w); v.x = Math.max(0, Math.min(M.W - v.w, v.x)); v.y = Math.max(0, Math.min(M.H - v.h, v.y)); return v; }
+  const apply = () => { svg.setAttribute('viewBox', `${view.x.toFixed(2)} ${view.y.toFixed(2)} ${view.w.toFixed(2)} ${view.h.toFixed(2)}`); svg.querySelectorAll('[data-k]').forEach(c => c.setAttribute('r', (view.w / c.dataset.k).toFixed(3))); placeLabel(); };
   function zoomAt(f, cx, cy) { const nw = view.w / f; const v = clampView({ x: cx - (cx - view.x) * (nw / view.w), y: cy - (cy - view.y) * (nw / view.w), w: nw, h: 0 }); view = v; apply(); }
   function tween(to, ms = 700) {
     if (calm) { view = clampView(to); apply(); return; }
@@ -93,7 +93,7 @@
     const g = $('#trapG'); if (!g) return;
     if (!st.cur) { g.innerHTML = ''; return; }
     const [x, y] = xy(st.cur.lat, st.cur.lon);
-    g.innerHTML = `<path class="trap" d="${circlePath(st.cur.lat, st.cur.lon, sizeOf().r)}"/><circle class="ctr" cx="${x}" cy="${y}" r="${(view.w / 260).toFixed(2)}"/>`;
+    g.innerHTML = `<path class="trap" d="${circlePath(st.cur.lat, st.cur.lon, sizeOf().r)}"/><circle class="ctr" cx="${x}" cy="${y}" data-k="260" r="${(view.w / 260).toFixed(3)}"/>`;
     $('#lock').disabled = false;
   }
   function ask() {
@@ -103,7 +103,7 @@
       <div class="chips"><span class="chip">Place ${k + 1} of ${ROUNDS}</span><span class="chip k">${esc(t.c)}</span></div>
       <p class="find">${findHTML(t)}</p>
       <div class="scope-wrap"><div class="scope"><svg id="map" viewBox="0 0 ${M.W} ${M.H}" role="img" aria-label="World map: tap to set your radar trap">
-        <rect x="-10" y="-10" width="${M.W + 20}" height="${M.H + 20}" fill="#071820"/><path class="grat" d="${grat()}"/><path class="land" d="${M.land}"/><path class="borders" d="${M.borders}"/><g id="trapG"></g><g id="tgtG"></g></svg>
+        <rect x="-10" y="-10" width="${M.W + 20}" height="${M.H + 20}" fill="#071820"/><path class="grat" d="${grat()}"/><g class="land">${[].concat(M.land).map(d => `<path d="${d}"/>`).join('')}</g><path class="borders" d="${M.borders}"/><g id="trapG"></g><g id="tgtG"></g></svg>
         <div class="rings"></div><div class="sweep" id="sweep"></div>
         <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zall" aria-label="Whole world" style="font-size:15px">⟲</button></div>
         <span class="tag">${st.cur ? 'TRAP SET' : 'TAP TO SET THE TRAP'}</span><span class="hud" id="hud">SCANNING<i></i></span><span class="brk a"></span><span class="brk b"></span><span class="brk c"></span><span class="brk d"></span></div></div>
@@ -141,16 +141,16 @@
     const t = T[k], r = st.r[k], size = SIZES.find(s => s.id === r.size);
     paint(-1, k);
     const [cx, cy] = xy(r.lat, r.lon), [tx, ty] = xy(t.lat, t.lon);
-    $('#trapG').innerHTML = `<path class="trap ${r.res}" d="${circlePath(r.lat, r.lon, size.r)}"/><circle class="ctr" cx="${cx}" cy="${cy}" r="${(view.w / 260).toFixed(2)}"/>`;
+    $('#trapG').innerHTML = `<path class="trap ${r.res}" d="${circlePath(r.lat, r.lon, size.r)}"/><circle class="ctr" cx="${cx}" cy="${cy}" data-k="260" r="${(view.w / 260).toFixed(3)}"/>`;
     const shape = r.sh && SH[t.a];
-    $('#tgtG').innerHTML = shape ? `<path class="shape ${r.res}" d="${shapePath(SH[t.a])}"/>${r.d ? `<line class="leg" x1="${cx}" y1="${cy}" x2="${tx}" y2="${ty}"/>` : ''}<circle class="ping" cx="${tx}" cy="${ty}" r="6"/>`
-      : `${t.pad ? `<path class="padc" d="${circlePath(t.lat, t.lon, t.pad)}"/>` : ''}<line class="leg" x1="${cx}" y1="${cy}" x2="${tx}" y2="${ty}"/><circle class="ping" cx="${tx}" cy="${ty}" r="6"/><circle class="tgt" cx="${tx}" cy="${ty}" r="4"/>`;
+    $('#tgtG').innerHTML = shape ? `<path class="shape ${r.res}" d="${shapePath(SH[t.a])}"/>${r.d ? `<line class="leg" x1="${cx}" y1="${cy}" x2="${tx}" y2="${ty}"/>` : ''}<circle class="ping" cx="${tx}" cy="${ty}" data-k="166" r="${(view.w / 166).toFixed(3)}"/>`
+      : `${t.pad ? `<path class="padc" d="${circlePath(t.lat, t.lon, t.pad)}"/>` : ''}<line class="leg" x1="${cx}" y1="${cy}" x2="${tx}" y2="${ty}"/><circle class="ping" cx="${tx}" cy="${ty}" data-k="166" r="${(view.w / 166).toFixed(3)}"/><circle class="tgt" cx="${tx}" cy="${ty}" data-k="250" r="${(view.w / 250).toFixed(3)}"/>`;
     if (fresh && r.res === 'ok') camera();
     // zoom so both the trap and the place are in view
     const R = (size.r + (shape ? 0 : t.pad)) / 111 * k2;
-    let x0 = Math.min(cx - R, tx - 20), x1 = Math.max(cx + R, tx + 20), y0 = Math.min(cy - R, ty - 20), y1 = Math.max(cy + R, ty + 20);
+    let x0 = Math.min(cx - R, tx - 4), x1 = Math.max(cx + R, tx + 4), y0 = Math.min(cy - R, ty - 4), y1 = Math.max(cy + R, ty + 4);
     if (shape) SH[t.a].forEach(rg => rg.forEach(([lo, la]) => { const [x, y] = xy(la, lo); if (Math.abs(x - tx) < M.W / 3) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }));
-    const w = Math.max((x1 - x0) * 1.25, (y1 - y0) * 1.25 * vb0.w / vb0.h, vb0.w / 8);
+    const w = Math.max((x1 - x0) * 1.25, (y1 - y0) * 1.25 * vb0.w / vb0.h, vb0.w / 25);
     tween({ x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - w * vb0.h / vb0.w / 2, w, h: w * vb0.h / vb0.w });
     const scope = $('.scope'); scope.insertAdjacentHTML('beforeend', `<span class="label" id="lbl">${esc(t.a)}</span>`); labelAt = [tx, ty]; placeLabel();
     $('.tag').textContent = r.res === 'ok' ? 'CAUGHT' : r.res === 'mid' ? 'NEAR MISS' : 'ESCAPED';

@@ -1,5 +1,5 @@
 // Country and US-state outlines for Radar Trap scoring (data/radarshapes.json): { name: [[[lon,lat],...] ring, ...] }
-// Same simplification as the drawn map, so what you see is what scores. Run from a folder with world-atlas, us-atlas,
+// Same 1:10m data and simplification as the drawn map (mkmap3.mjs), so what you see is what scores. Run from a folder with world-atlas, us-atlas,
 // topojson-client and topojson-simplify installed: node shapes.mjs /path/to/repo
 import fs from 'fs'; import * as topo from 'topojson-client'; import * as simp from 'topojson-simplify';
 const REPO = process.argv[2] || '/home/claude/redlinetrivia';
@@ -14,7 +14,7 @@ const add = (name, g) => {
   for (const p of polys) for (const r of p) { if (r.length < 4) continue; rings.push(r.map(([x, y]) => [+x.toFixed(2), +y.toFixed(2)])); }
   if (rings.length) out[name] = rings;
 };
-for (const f of prep('node_modules/world-atlas/countries-50m.json', 'countries', 0.04)) { const n = ALIAS[f.properties.name] || f.properties.name; if (want.has(n) && f.geometry) add(n, f.geometry); }
+for (const f of prep('node_modules/world-atlas/countries-10m.json', 'countries', 0.003)) { const n = ALIAS[f.properties.name] || f.properties.name; if (want.has(n) && f.geometry) add(n, f.geometry); }
 for (const f of prep('node_modules/us-atlas/states-10m.json', 'states', 0.03)) { const n = f.properties.name; if (want.has(n) && f.geometry) add(n, f.geometry); }
 const missing = [...want].filter(n => !out[n]);
 fs.writeFileSync(REPO + '/data/radarshapes.json', JSON.stringify(out));
