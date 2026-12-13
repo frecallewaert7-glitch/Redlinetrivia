@@ -18,7 +18,7 @@
       songs: [
         { t: 'Seven Nation Army', a: 'The White Stripes', v: 'D_QLxj8jCF0', s: 51 },
         { t: 'Eye of the Tiger', a: 'Survivor', v: 'btPJPFnesV4', s: 82 },
-        { t: 'We Will Rock You', a: 'Queen', v: 'I7HR7Nd2FqU', s: 22 } ] },
+        { t: 'We Will Rock You', a: 'Queen', v: '6eCIQSHY8UI', s: 22 } ] },
     { mood: '#2b3340', text: 'They left you on read. It\'s raining. Of course it is.',
       art: '<path d="M30 40a22 22 0 0 1 42-8 18 18 0 0 1 30 14H30z" fill="#9aa6bd"/>' + [0, 1, 2, 3, 4, 5].map(i => `<path d="M${36 + i * 12} 56l-6 16" stroke="#7fb4ff" stroke-width="3" stroke-linecap="round"/>`).join(''),
       songs: [
