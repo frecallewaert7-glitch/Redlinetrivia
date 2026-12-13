@@ -66,3 +66,8 @@
   from = "/sudoku"
   to = "/sudoku.html"
   status = 200
+
+[[redirects]]
+  from = "/odometer"
+  to = "/odometer.html"
+  status = 200

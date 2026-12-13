@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odometer · Redline Trivia</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#160f24">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Odometer · How many times will you say it?">
+<meta property="og:description" content="How many times does the average person say “helicopter” in their whole life? Guess the number. Endless rounds, 4,000+ words.">
+<meta property="og:image" content="https://redlinetrivia.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Odometer is an endless word game from Redline Trivia: guess how many times the average person says a word in their whole life. Play with your Twitch chat.">
+<link rel="canonical" href="https://redlinetrivia.com/odometer">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/kit.css">
+<style>
+/* VOICE  a car's odometer, but for words: the lifetime mileage of one word
+   PICTURE a rev gauge on a log scale (10 to 1 million) and a rolling-digit counter for the reveal
+   LAYOUT  one column: tabs, status strip, word, gauge, slider, lock button */
+:root{--acc:#ff5e7e;--accd:#a3203d;--acct:#2b0610;--tw:#a970ff}
+.tabs{display:flex;gap:6px;background:#0d0a1c;border:2px solid #0d0a1c;border-radius:16px;padding:5px;margin:0 0 14px}
+.tabs button{flex:1;border:0;border-radius:12px;background:none;color:var(--mute);font:400 18px/1 var(--head);letter-spacing:.4px;padding:11px 8px;display:flex;align-items:center;justify-content:center;gap:8px}
+.tabs button[aria-selected="true"]{background:var(--card2);color:#fff;box-shadow:inset 0 2px 0 rgba(255,255,255,.08),0 3px 0 #08061a}
+.tabs button[aria-selected="true"] i{background:var(--acc)}
+.tabs i{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.lives{display:flex;gap:6px}
+.life{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#0d0a1c;border:2px solid #2e2654;transition:.3s}
+.life svg{width:22px;height:22px}
+.life.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,#0d0a1c)}
+.life.dead{opacity:.35;filter:grayscale(1)}
+.life.boom{animation:boom .6s ease-out}
+@keyframes boom{0%{transform:scale(1)}30%{transform:scale(1.5) rotate(-12deg);background:var(--red)}100%{transform:scale(1)}}
+.combo{font:400 18px/1 var(--head);color:var(--yel);padding:6px 9px;border-radius:9px;background:rgba(255,210,63,.12);border:1px solid rgba(255,210,63,.4);white-space:nowrap}
+.combo.pop{animation:ppop .5s ease-out}
+.word{margin:2px 0 2px;text-align:center;font:400 clamp(40px,10vw,72px)/1.02 var(--head);letter-spacing:1px;text-transform:uppercase;overflow-wrap:anywhere;
+  text-shadow:0 5px 0 #0b0818;animation:wordin .45s cubic-bezier(.2,.9,.3,1.25) backwards}
+.word q{quotes:"“" "”"}
+.word q::before,.word q::after{color:var(--acc)}
+@keyframes wordin{from{opacity:0;transform:translateY(16px) scale(.92)}}
+.ask{text-align:center;color:var(--soft);margin:6px 0 4px;font-size:16px}
+.gaugewrap{position:relative;max-width:440px;margin:0 auto}
+.gauge{display:block;width:100%;height:auto;overflow:visible}
+.gauge .tl{font:400 14px/1 var(--head);fill:#c9c2ea}
+.needle{transition:transform .18s cubic-bezier(.3,1.4,.5,1);transform-origin:200px 200px}
+.needle.ans{transition:transform 1.3s cubic-bezier(.25,1.25,.4,1)}
+.readout{position:absolute;left:0;right:0;bottom:12%;text-align:center;pointer-events:none}
+.readout b{display:block;font:400 clamp(34px,8vw,48px)/1 var(--head);font-variant-numeric:tabular-nums;letter-spacing:.5px;text-shadow:0 4px 0 #0b0818}
+.readout small{font:800 11px/1 var(--body);letter-spacing:2px;color:var(--mute);text-transform:uppercase}
+.slide{display:flex;gap:10px;align-items:center;margin:10px 0 14px}
+.slide .nud{width:48px;height:48px;flex:none;border-radius:14px;border:0;background:var(--card2);font:400 26px/1 var(--head);color:#fff;box-shadow:0 4px 0 #0d0a1c}
+.slide .nud:active{transform:translateY(3px);box-shadow:0 1px 0 #0d0a1c}
+input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:46px;background:none;cursor:pointer;touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:8px;border:2px solid #0d0a1c;background:linear-gradient(90deg,#4aa8ff,#3ee08b 35%,#ffd23f 62%,#ff8a1f 80%,#ff3b3b)}
+input[type=range]::-moz-range-track{height:14px;border-radius:8px;border:2px solid #0d0a1c;background:linear-gradient(90deg,#4aa8ff,#3ee08b 35%,#ffd23f 62%,#ff8a1f 80%,#ff3b3b)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-12px;border-radius:50%;background:#fff;border:4px solid #0d0a1c;box-shadow:0 3px 0 #0d0a1c}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:4px solid #0d0a1c}
+input[type=range]:focus-visible{outline:none}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px var(--yel)}
+/* rolling digits */
+.odo{display:flex;justify-content:center;gap:4px;margin:4px auto 8px;padding:8px 10px;border-radius:14px;width:max-content;max-width:100%;
+  background:linear-gradient(180deg,#05040a,#14111f 50%,#05040a);border:3px solid #3a3358;box-shadow:0 6px 0 #0d0a1c,inset 0 0 18px #000}
+.odo .c{width:clamp(26px,7vw,40px);height:clamp(40px,10vw,58px);overflow:hidden;border-radius:6px;background:linear-gradient(180deg,#1d1a2a,#f2f0fa 18%,#fff 50%,#f2f0fa 82%,#1d1a2a);position:relative}
+.odo .c.sep{width:12px;background:none;color:#fff;font:400 clamp(26px,7vw,40px)/1 var(--head);display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px}
+.odo .c.hi{background:linear-gradient(180deg,#3a0610,#ff5e7e 18%,#ff7d96 50%,#ff5e7e 82%,#3a0610)}
+.odo .s{position:absolute;left:0;right:0;top:0;display:flex;flex-direction:column;transition:transform 1.6s cubic-bezier(.15,.85,.25,1)}
+.odo .s span{height:clamp(40px,10vw,58px);display:grid;place-items:center;font:400 clamp(28px,7.5vw,44px)/1 var(--head);color:#0b0818;font-variant-numeric:tabular-nums}
+.odo .c.hi .s span{color:#fff}
+.verdict{text-align:center;margin:8px 0 2px}
+.verdict .v{display:inline-block;font:400 clamp(28px,6vw,38px)/1 var(--head);letter-spacing:.6px;padding:6px 14px;border-radius:12px;transform:rotate(-2deg);animation:stamp .4s cubic-bezier(.3,1.6,.5,1) backwards}
+@keyframes stamp{from{opacity:0;transform:rotate(-12deg) scale(2)}}
+.v.t0{background:var(--green);color:#06331c}.v.t1{background:#9be36b;color:#163300}.v.t2{background:var(--yel);color:#2a1d00}.v.t3{background:#ff8a1f;color:#2b1300}.v.t4{background:#ff6262;color:#fff}.v.t5{background:var(--red);color:#fff}
+.verdict .s{display:block;color:var(--soft);font-size:15.5px;margin-top:10px}
+.facts{display:grid;gap:6px;margin:12px 0 14px;padding:0;list-style:none}
+.facts li{background:#1a1533;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:14.5px;color:var(--soft);display:flex;gap:10px;align-items:center}
+.facts li b{color:#fff}
+.facts .em{font-size:18px;flex:none}
+/* higher or lower */
+.duel{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin:4px 0 12px}
+.side{background:#1a1533;border:2px solid var(--line);border-radius:18px;padding:16px 10px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:190px;animation:wordin .45s cubic-bezier(.2,.9,.3,1.25) backwards}
+.side .w{font:400 clamp(24px,5.6vw,38px)/1.02 var(--head);text-transform:uppercase;overflow-wrap:anywhere}
+.side .n{font:400 clamp(22px,5vw,32px)/1 var(--head);color:var(--yel);font-variant-numeric:tabular-nums}
+.side .n.q{color:var(--dim)}
+.side small{color:var(--mute);font-size:12.5px;letter-spacing:1px;text-transform:uppercase;font-weight:800}
+.side.ok{border-color:var(--green);background:#10261b}.side.no{border-color:var(--red);background:#2a1016}
+.vs{align-self:center;font:400 22px/1 var(--head);color:var(--acc);background:#0d0a1c;border:2px solid var(--line2);border-radius:50%;width:48px;height:48px;display:grid;place-items:center}
+.hl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn.more{--c:linear-gradient(180deg,#6af0a8,#3ee08b);--d:#0f7a42;color:#06331c;text-shadow:none}
+.btn.less{--c:linear-gradient(180deg,#7cc0ff,#4aa8ff);--d:#1559a8;color:#03182f;text-shadow:none}
+.btn .ic{width:20px;height:20px}
+/* chat */
+.chat{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-4px 0 14px;padding:9px 12px;border-radius:14px;background:color-mix(in srgb,var(--tw) 14%,#141029);border:2px solid color-mix(in srgb,var(--tw) 55%,transparent)}
+.chat .dot{width:10px;height:10px;border-radius:50%;background:#6f689a;flex:none}
+.chat.live .dot{background:#ff3b3b;animation:pcur 1.2s infinite}
+.chat b{font:400 16px/1 var(--head);letter-spacing:.4px}
+.chat span{color:var(--soft);font-size:14px}
+.chat .vsc{margin-left:auto;font:400 16px/1 var(--head);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chat .bar{flex:1 1 100%;display:flex;height:22px;border-radius:7px;overflow:hidden;background:#0d0a1c;font:800 11.5px/22px var(--body);letter-spacing:1px}
+.chat .bar i{font-style:normal;text-align:center;color:#06331c;background:var(--green);transition:width .3s;white-space:nowrap;overflow:hidden}
+.chat .bar i+i{background:#4aa8ff;color:#03182f}
+.field2{display:flex;gap:8px;margin:8px 0}
+.field2 input{flex:1;min-height:48px;border-radius:14px;border:2px solid var(--line2);background:#0d0a1c;color:#fff;font:600 17px/1 var(--body);padding:0 14px}
+.field2 input:focus{border-color:var(--acc);outline:none}
+.set h3{margin:16px 0 4px;font:400 20px/1 var(--head)}
+.set p{margin:4px 0;color:var(--soft);font-size:14.5px}
+.kbd{display:inline-block;padding:1px 6px;border-radius:5px;border:1px solid var(--line2);font-size:12.5px;color:var(--soft)}
+.fin .best{color:var(--yel);font:400 18px/1 var(--head)}
+.newbest{display:inline-block;margin-left:6px;font:400 16px/1 var(--head);background:var(--yel);color:#2a1d00;border-radius:8px;padding:5px 8px;transform:rotate(-3deg)}
+@media (max-width:520px){.duel{grid-template-columns:1fr;}.vs{justify-self:center;width:40px;height:40px;font-size:18px;margin:-16px 0;z-index:1}.side{min-height:120px}.life{width:30px;height:30px}}
+</style>
+<!-- visitor counts without cookies: see privacy.html -->
+<script data-goatcounter="https://redline.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 2-2.7 2.4-2.7 4.3"/><circle cx="12" cy="17.6" r=".6" fill="currentColor"/></symbol>
+  <symbol id="i-stats" viewBox="0 0 24 24"><path d="M5 20V12M12 20V5M19 20v-9"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-dn" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-engine" viewBox="0 0 24 24"><path d="M4 10h3l2-3h6l2 3h2v3h1v-2h2v6h-2v-2h-1v3h-3l-2 2H9l-2-2H4z" fill="currentColor"/></symbol>
+</svg>
+<div class="kerb"></div>
+<header class="top">
+  <a class="logo" href="/" aria-label="Redline Trivia: all game modes"><span class="wm"><span>RED<b>LINE</b></span><i>TRIVIA</i></span></a>
+  <nav>
+    <button class="iconbtn" id="setBtn" aria-label="Settings and Twitch chat"><svg class="ic"><use href="#i-gear"/></svg></button>
+    <button class="iconbtn" id="statsBtn" aria-label="Your records"><svg class="ic"><use href="#i-stats"/></svg></button>
+    <button class="iconbtn" id="helpBtn" aria-label="How to play"><svg class="ic"><use href="#i-help"/></svg></button>
+  </nav>
+</header>
+<main>
+  <div class="title">
+    <svg class="badge-ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 33a17 17 0 1 1 34 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M33 22a17 17 0 0 1 8 11" fill="none" stroke="#ff3b3b" stroke-width="4" stroke-linecap="round"/><path d="M24 33l9-12" stroke="#ff5e7e" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="33" r="4" fill="#fff"/><rect x="13" y="38" width="22" height="7" rx="2" fill="#0b0a12" stroke="#c9c2ea" stroke-width="2"/></svg>
+    <h1>ODO<span>METER</span></h1><span class="no">Endless</span><span class="lvlchip" title="Difficulty" style="display:inline-flex;align-items:center;gap:6px;font:800 11.5px/1 Rubik,system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;padding:6px 9px;border-radius:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#fff;vertical-align:middle"><span style="display:inline-flex;gap:2px;align-items:flex-end" aria-hidden="true"><i style="display:block;width:4px;height:5px;border-radius:1px;background:#ffd23f"></i><i style="display:block;width:4px;height:8px;border-radius:1px;background:#ffd23f"></i><i style="display:block;width:4px;height:11px;border-radius:1px;background:rgba(255,255,255,.22)"></i></span>Medium</span>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Game type">
+    <button role="tab" id="tabO" aria-selected="true"><i></i>Guess the count</button>
+    <button role="tab" id="tabH" aria-selected="false"><i></i>More or less</button>
+  </div>
+  <div class="strip"><div class="pipwrap"><small id="livesL">Engines</small><div class="lives" id="lives"></div></div><span class="combo" id="combo" hidden></span><div class="score" id="score">0<small>points</small></div></div>
+  <div class="chat" id="chat" hidden></div>
+  <section class="card" id="card" aria-live="polite"><div class="loading">Warming up the engine…</div></section>
+</main>
+<footer>
+  <span>Odometer by Redline Trivia · endless · <a href="/">All game modes</a></span>
+  <span><a href="terms.html">Terms of use &amp; legal notice</a> · <a href="privacy.html">Privacy &amp; cookies</a></span>
+</footer>
+<div class="kerb b"></div>
+<div id="fx" aria-hidden="true"></div>
+<dialog id="help" aria-labelledby="hT">
+  <button class="iconbtn x" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  <h2 id="hT">How to play</h2>
+  <ul>
+    <li>You get a word. Guess how many times the <b>average person says it in their whole life</b>.</li>
+    <li>Drag the needle (or use <span class="kbd">←</span> <span class="kbd">→</span>) and press <b>Lock it in</b>.</li>
+    <li>Within <b>1.25×</b> of the answer is a bullseye: 1,000 points. Within 2.5× keeps your <b>combo</b> going, up to ×3.</li>
+    <li>More than <b>10× too high</b> blows an engine. More than 10× too low stalls one. Lose all <b>3 engines</b> and the run is over.</li>
+    <li><b>More or less:</b> is the second word said more or less often than the first? One wrong answer ends the run.</li>
+    <li>Streaming? Open <b>Settings</b> and connect your Twitch chat: chat guesses along and plays against you.</li>
+  </ul>
+  <details><summary style="cursor:pointer;color:var(--yel);font-weight:600">How we count</summary>
+    <p style="color:var(--soft);font-size:14.5px">People say about <b>16,000 words a day</b> (Mehl and others, <i>Science</i>, 2007). Over 75 years of talking that's about <b>440 million words</b>. For every word we take how often it appears per million words in two big lists: film and TV subtitles (SUBTLEX-US, the closest thing to everyday speech) and <i>wordfreq</i> (subtitles, social media, books and the web). We combine the two and multiply. A word counts with its plural, so “dog” includes “dogs”. Words where the two lists disagree by more than 3× are left out, because we can't give a fair number for them. Films and news talk far more about police, war, kings and swords than real people do, so we left those themes out too. These are estimates for English speakers, rounded to two digits: the real number for you depends on your life!</p>
+    <p style="color:var(--dim);font-size:12.5px">Word data built from wordfreq by Robyn Speer (CC BY-SA 4.0) and SUBTLEX-US by Marc Brysbaert and Boris New. The word list is shared under CC BY-SA 4.0.</p>
+  </details>
+  <button class="btn acc" data-close style="width:100%;margin-top:14px">Start the engine</button>
+</dialog>
+<dialog id="statsD" aria-labelledby="sT">
+  <button class="iconbtn x" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  <h2 id="sT">Your records</h2>
+  <div id="statsBody"></div>
+</dialog>
+<dialog id="setD" class="set" aria-labelledby="setT">
+  <button class="iconbtn x" data-close aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button>
+  <h2 id="setT">Settings</h2>
+  <h3>Your age</h3>
+  <p>Optional. We'll tell you how often you've already said each word. Stays on this device.</p>
+  <div class="field2"><input id="age" type="number" min="3" max="110" inputmode="numeric" placeholder="e.g. 24" aria-label="Your age"><button class="btn ghost" id="ageSave">Save</button></div>
+  <h3>Play with your Twitch chat</h3>
+  <p>Type your channel name. Your chat types a number (like <b>5000</b> or <b>5k</b>) or <b>more</b> / <b>less</b>, and plays against you. We only read your public chat, nothing is posted and no login is needed.</p>
+  <div class="field2"><input id="chan" type="text" autocomplete="off" spellcheck="false" placeholder="your channel" aria-label="Twitch channel name"><button class="btn acc" id="chanGo">Connect</button></div>
+  <p id="chanSt" style="min-height:22px"></p>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>window.OD_CONFIG = { SITE_URL: 'redlinetrivia.com/odometer' };</script>
+<script src="js/kit.js"></script>
+<script src="js/odometer.js"></script>
+</body>
+</html>
