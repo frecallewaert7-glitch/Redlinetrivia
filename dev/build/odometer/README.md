@@ -4,7 +4,7 @@ Builds `data/odometer.json` (lifetime counts for ~4,250 English words).
 
 Method: per-million frequency of word + plural in SUBTLEX-US (npm `subtlex-word-frequencies`) and wordfreq (pip `wordfreq`),
 geometric mean, times ~438M lifetime words (16,000/day, Mehl et al. 2007, x 365.25 x 75). Words where the two sources differ
-by more than 3x are dropped. Rounded to 2 significant figures.
+by more than 3.5x are dropped (v2: all word forms, build2.py + export2.py). Rounded to 2 significant figures.
 
 Steps (scratch folder with `npm i subtlex-word-frequencies human-names`, `pip install wordfreq nltk inflect`, WordNet in ~/nltk_data,
 and the LDNOOBW `en` list saved as `badwords_en.txt`; `names.json` = human-names allEn):

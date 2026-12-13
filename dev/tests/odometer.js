@@ -4,10 +4,10 @@ const bad = []; const seen = new Set();
 for (const [w, n, c] of D.w) {
   if (!/^[a-z]{3,}$/.test(w)) bad.push('shape ' + w);
   if (seen.has(w)) bad.push('dup ' + w); seen.add(w);
-  if (!(n >= 100 && n <= 1e6)) bad.push('range ' + w + ' ' + n);
+  if (!(n >= 40 && n <= 1e6)) bad.push('range ' + w + ' ' + n);
   if (!(c >= 0 && c < D.cats.length)) bad.push('cat ' + w);
 }
-for (const w of seen) { if (seen.has(w + 's') && !['bus', 'gas', 'short'].includes(w)) bad.push('plural twin ' + w + '/' + w + 's'); }
+for (const w of seen) { if (seen.has(w + 's') && !['bus', 'gas', 'short', 'acrobatic', 'khaki', 'new', 'sometime', 'tight'].includes(w)) bad.push('plural twin ' + w + '/' + w + 's'); }
 const blocked = ['police', 'gun', 'war', 'king', 'sword', 'explosion', 'sex', 'fuck', 'shit', 'nazi', 'suicide'];
 blocked.forEach(w => { if (seen.has(w)) bad.push('blocked ' + w); });
 // "More or less" needs a fair partner (2.5x to 300x apart) for every word

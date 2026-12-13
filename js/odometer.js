@@ -22,18 +22,20 @@
   let G = null;                              // current run
   const recent = S.get('recent', []);
   const recentSet = new Set(recent);
-  const remember = w => { recent.push(w); recentSet.add(w); while (recent.length > 1500) recentSet.delete(recent.shift()); S.set('recent', recent); };
+  const remember = w => { recent.push(w); recentSet.add(w); while (recent.length > 4000) recentSet.delete(recent.shift()); S.set('recent', recent); };
   const stats = Object.assign({ runs: 0, best: 0, words: 0, bulls: 0, hlRuns: 0, hlBest: 0 }, S.get('stats', {}));
   const saveStats = () => S.set('stats', stats);
 
+  // every player gets their own random order (crypto-strength random, nothing shared between players)
+  const rnd = n => { try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; } catch (e) { return Math.floor(Math.random() * n); } };
   function pick(filter) {
     for (let t = 0; t < 400; t++) {
-      const x = W[Math.floor(Math.random() * W.length)];
+      const x = W[rnd(W.length)];
       if (recentSet.has(x.w) && t < 300) continue;
       if (filter && !filter(x)) continue;
       return x;
     }
-    return W[Math.floor(Math.random() * W.length)];
+    return W[rnd(W.length)];
   }
   // a different word with about the same count, for "as often as" facts
   function twin(x) {
@@ -89,10 +91,7 @@
 
   // ---------- facts ----------
   function facts(x) {
-    const out = [], perDay = x.n / (LIFE_YEARS * 365.25);
-    if (perDay >= 1.5) out.push(['🗓️', `That's about <b>${fmt(Math.round(perDay))} times a day</b>.`]);
-    else if (perDay >= 1 / 45) { const d = Math.round(1 / perDay); out.push(['🗓️', d <= 1 ? 'That\'s about <b>once a day</b>.' : `That's about <b>once every ${d} days</b>.`]); }
-    else { const y = Math.round(x.n / LIFE_YEARS); out.push(['🗓️', y <= 1 ? 'That\'s about <b>once a year</b>.' : `That's about <b>${y} times a year</b>.`]); }
+    const out = [];
     const age = S.get('age', 0);
     if (age) {
       const f = (age - 1.5) / LIFE_YEARS;
@@ -132,7 +131,7 @@
       <div class="gaugewrap">${gaugeSVG()}<div class="readout"><b id="ro"></b><small>times</small></div></div>
       <div class="slide"><button class="nud" id="dn" aria-label="Lower">−</button><input type="range" id="sl" min="0" max="1000" step="1" aria-label="Your guess"><button class="nud" id="up" aria-label="Higher">+</button></div>
       <div class="row"><button class="btn acc grow" id="lock">Lock it in</button></div>
-      <p class="hint">Tip: “dog” counts “dogs” too.</p>`;
+      <p class="hint">Every form counts: “eat” includes eats, ate and eating.</p>`;
     const sl = $('#sl');
     sl.value = Math.round((G.v - LO) / (HI - LO) * 1000);
     const upd = () => { G.v = LO + sl.value / 1000 * (HI - LO); G.guess = r2(Math.pow(10, G.v)); $('#ro').textContent = fmt(G.guess); rot($('#nG'), G.v); sl.setAttribute('aria-valuetext', fmt(G.guess) + ' times'); };
