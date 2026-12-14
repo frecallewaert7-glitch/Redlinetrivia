@@ -1,58 +1,59 @@
-/* Keep Six (demo): every year has 12 songs, one per month. You may keep 6.
-   Each month's song plays (its best part) and you decide right away: keep or pass. You never know
-   what the next month brings, so play it smart. Once per year you can Rewind and grab back a song you passed.
-   Music: YouTube's official embedded player (visible, never audio-only), started by the player's own click.
-   Month facts come from the Billboard Hot 100 number-one lists, Wikipedia and Wikidata release dates.
+/* Keep Six (demo): every year is 12 songs, one per month, shown as one board (Jan–Jun on top, Jul–Dec below).
+   The songs play left to right. Each month you keep it or pass, without knowing what's next. You can keep 6.
+   Once your 6 spots are full the year still plays on, so you hear what you missed. One Rewind per year.
+   Music: YouTube's official embedded player (visible, never audio-only), each song started by the player's own click.
+   Month facts: Billboard Hot 100 number-one lists and release dates (Wikipedia / Wikidata).
    Photos: Unsplash (free licence). Streamer-safe mode loads no audio. Optional Twitch chat votes keep/pass. */
 (function () {
   'use strict';
   const CLIP = 18, KEEP = 6;
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const TAG = {
-    n1: '#1 in the US', still: 'Still #1 in the US', back: 'Back at #1 in the US', climb: 'On its way to #1',
-    out: 'Out this month', alb: 'The album drops this month', uk: 'Christmas #1 in the UK'
+    n1: '#1 in the US', still: 'Still #1 in the US', back: 'Back at #1 in the US',
+    out: 'Out this month', alb: 'The album drops this month'
   };
   // per month: t title, a artist, v YouTube id, s start second (best part), k tag, g 1 = hidden gem
   const YEARS = [
-    { y: 2000, p: '1514607243887-af0ec1d11c4d', m: [
-      { t: 'Smooth', a: 'Santana ft. Rob Thomas', v: '6Whgn_iE5uc', s: 61, k: 'n1' },
-      { t: 'I Knew I Loved You', a: 'Savage Garden', v: 'jjnmICxvoVY', s: 52, k: 'back' },
-      { t: 'Say My Name', a: "Destiny's Child", v: 'sQgd6MccwZc', s: 58, k: 'n1' },
-      { t: 'Maria Maria', a: 'Santana ft. The Product G&B', v: 'nPLV7lGbmT4', s: 48, k: 'n1' },
-      { t: 'The Real Slim Shady', a: 'Eminem', v: 'eJO5HU_7_1w', s: 84, k: 'out' },
-      { t: "It's Gonna Be Me", a: '*NSYNC', v: 'GQMlWwIXg3M', s: 43, k: 'out' },
-      { t: 'Yellow', a: 'Coldplay', v: 'yKNxeF4KMsY', s: 33, k: 'alb' },
-      { t: 'Frontier Psychiatrist', a: 'The Avalanches', v: 'eS3AZ12xf6s', s: 48, k: 'out', g: 1 },
-      { t: 'Music', a: 'Madonna', v: 'Sdz2oW0NMFk', s: 63, k: 'n1' },
-      { t: 'In the End', a: 'Linkin Park', v: 'eVTXPUF4Oz4', s: 54, k: 'alb' },
-      { t: 'Stan', a: 'Eminem ft. Dido', v: 'gOMhN-hfMtY', s: 96, k: 'out' },
-      { t: 'Independent Women Part I', a: "Destiny's Child", v: '0lPQZni7I18', s: 58, k: 'still' }] },
-    { y: 2001, p: '1645730826845-cd2ddec9984f', m: [
-      { t: 'Butterfly', a: 'Crazy Town', v: '6FEDrU85FLE', s: 45, k: 'climb' },
-      { t: 'Ms. Jackson', a: 'Outkast', v: 'MYxAiK6VnXw', s: 100, k: 'n1' },
-      { t: 'Clint Eastwood', a: 'Gorillaz', v: '1V_xRb0x9aw', s: 30, k: 'out', g: 1 },
-      { t: "Fallin'", a: 'Alicia Keys', v: 'Urdlvw0SSEc', s: 58, k: 'out' },
-      { t: 'Hash Pipe', a: 'Weezer', v: '_9BGLtqqkVI', s: 23, k: 'alb', g: 1 },
-      { t: 'Lady Marmalade', a: "Christina Aguilera, Lil' Kim, Mýa & P!nk", v: 'RQa7SvVCdZk', s: 80, k: 'n1' },
-      { t: 'Last Nite', a: 'The Strokes', v: 'TOypSnKFHrE', s: 25, k: 'alb', g: 1 },
-      { t: 'Bootylicious', a: "Destiny's Child", v: 'IyYnnUcgeMc', s: 55, k: 'n1' },
-      { t: 'Chop Suey!', a: 'System of a Down', v: 'CSvFpBOe8eY', s: 46, k: 'alb', g: 1 },
-      { t: "Can't Get You Out of My Head", a: 'Kylie Minogue', v: 'c18441Eh_WE', s: 15, k: 'alb' },
-      { t: 'Family Affair', a: 'Mary J. Blige', v: 'znlFu_lemsU', s: 20, k: 'n1' },
-      { t: 'How You Remind Me', a: 'Nickelback', v: '1cQh1ccqu8M', s: 74, k: 'n1' }] },
-    { y: 2002, p: '1708618480035-0b2e07c7add2', m: [
-      { t: 'U Got It Bad', a: 'Usher', v: 'o3IWTfcks4k', s: 90, k: 'n1' },
-      { t: 'A Thousand Miles', a: 'Vanessa Carlton', v: 'Cwkej79U3ek', s: 26, k: 'out' },
-      { t: "Ain't It Funny (Murder Remix)", a: 'Jennifer Lopez ft. Ja Rule', v: 'tr-H8dR0HLo', s: 55, k: 'n1' },
-      { t: 'Underneath Your Clothes', a: 'Shakira', v: 'uwBwKcQ1k84', s: 37, k: 'out' },
-      { t: 'Without Me', a: 'Eminem', v: 'YVkUvmDQ3HY', s: 30, k: 'alb' },
-      { t: 'Complicated', a: 'Avril Lavigne', v: '5NPBIwQyPWE', s: 52, k: 'alb' },
-      { t: 'Hot in Herre', a: 'Nelly', v: 'GeZZr_p6vB8', s: 81, k: 'still' },
-      { t: 'No One Knows', a: 'Queens of the Stone Age', v: 's88r_q7oufE', s: 63, k: 'alb', g: 1 },
-      { t: 'Dilemma', a: 'Nelly ft. Kelly Rowland', v: '8WYHDfJDPDc', s: 42, k: 'still' },
-      { t: 'A Moment Like This', a: 'Kelly Clarkson', v: 'S7b8ADhadJU', s: 46, k: 'n1' },
-      { t: 'Cry Me a River', a: 'Justin Timberlake', v: 'DksSPZTZES0', s: 60, k: 'alb' },
-      { t: 'Sound of the Underground', a: 'Girls Aloud', v: 'V9Wv4SCBiTE', s: 47, k: 'uk', g: 1 }] }
+    { y: 1973, p: '1497942304796-b8bc2cc898f3', m: [
+      { t: 'Superstition', a: 'Stevie Wonder', v: 'ftdZ363R9kQ', s: 66, k: 'n1' },
+      { t: 'Killing Me Softly with His Song', a: 'Roberta Flack', v: 'l2n167F0eBc', s: 71, k: 'n1' },
+      { t: 'Money', a: 'Pink Floyd', v: '-0kcet4aPpQ', s: 20, k: 'alb' },
+      { t: 'The Jean Genie', a: 'David Bowie', v: 'kMYg_Ra4cr8', s: 40, k: 'alb', g: 1 },
+      { t: 'Frankenstein', a: 'The Edgar Winter Group', v: 'juVZ1dbn_t0', s: 0, k: 'n1', g: 1 },
+      { t: 'My Love', a: 'Paul McCartney & Wings', v: 'PA9XLa2ARfs', s: 58, k: 'n1' },
+      { t: 'Bad, Bad Leroy Brown', a: 'Jim Croce', v: '01pQgdIfhAM', s: 38, k: 'n1' },
+      { t: 'Free Bird', a: 'Lynyrd Skynyrd', v: '3mExcPmReUM', s: 297, k: 'alb' },
+      { t: "Let's Get It On", a: 'Marvin Gaye', v: '54LgyqSPfsQ', s: 40, k: 'n1' },
+      { t: 'Angie', a: 'The Rolling Stones', v: 'RcZn2-bGXqQ', s: 22, k: 'n1' },
+      { t: 'Midnight Train to Georgia', a: 'Gladys Knight & the Pips', v: 'A0F9lh8TiSM', s: 80, k: 'still' },
+      { t: 'Time in a Bottle', a: 'Jim Croce', v: 'gnrSpwb2Ax4', s: 53, k: 'n1' }] },
+    { y: 1974, p: '1747746475794-fd3d19455db2', m: [
+      { t: 'The Joker', a: 'Steve Miller Band', v: 'tYTgtsCm0DA', s: 50, k: 'n1' },
+      { t: 'Rebel Rebel', a: 'David Bowie', v: '8jxhpOYNcDY', s: 82, k: 'out', g: 1 },
+      { t: 'Waterloo', a: 'ABBA', v: 'Sj_9CiNkkn4', s: 31, k: 'out' },
+      { t: 'Hooked on a Feeling', a: 'Blue Swede', v: 'wlMBJ5-Fepc', s: 0, k: 'n1' },
+      { t: 'Rock Your Baby', a: 'George McCrae', v: '6Q15-kql1YE', s: 37, k: 'out', g: 1 },
+      { t: 'Band on the Run', a: 'Paul McCartney & Wings', v: 'RjlvdcBAKdg', s: 154, k: 'n1' },
+      { t: 'Rock the Boat', a: 'The Hues Corporation', v: '_SU__KLiPCc', s: 66, k: 'n1' },
+      { t: "Feel Like Makin' Love", a: 'Roberta Flack', v: 'S_JeuGdXl5o', s: 20, k: 'n1' },
+      { t: "Can't Get Enough of Your Love, Babe", a: 'Barry White', v: 'R67Prz3Ey1M', s: 42, k: 'n1' },
+      { t: 'Killer Queen', a: 'Queen', v: '2ZBtPf7FOoM', s: 32, k: 'out', g: 1 },
+      { t: "You Ain't Seen Nothing Yet", a: 'Bachman-Turner Overdrive', v: 'VJsMVSFzRSc', s: 43, k: 'n1' },
+      { t: 'Kung Fu Fighting', a: 'Carl Douglas', v: 'it3E6vtExSE', s: 0, k: 'n1' }] },
+    { y: 1975, p: '1636792555214-50774e9ee4cd', m: [
+      { t: 'Lucy in the Sky with Diamonds', a: 'Elton John', v: '5EOFnnBQjp8', s: 73, k: 'n1' },
+      { t: 'Kashmir', a: 'Led Zeppelin', v: 'gEYqSorzOZs', s: 4, k: 'alb', g: 1 },
+      { t: 'Lady Marmalade', a: 'LaBelle', v: 'Bief-0SlcdA', s: 30, k: 'n1' },
+      { t: "Lovin' You", a: 'Minnie Riperton', v: 'og-Gz2KeGyE', s: 43, k: 'n1' },
+      { t: 'Shining Star', a: 'Earth, Wind & Fire', v: '0CS5G7lhg8c', s: 46, k: 'n1' },
+      { t: 'Love Will Keep Us Together', a: 'Captain & Tennille', v: 'kqIXNxOeAgI', s: 33, k: 'n1' },
+      { t: 'The Hustle', a: 'Van McCoy', v: '4Dp48Acl62E', s: 20, k: 'n1', g: 1 },
+      { t: "Jive Talkin'", a: 'Bee Gees', v: 'SYVT-FMeFts', s: 24, k: 'n1' },
+      { t: 'Wish You Were Here', a: 'Pink Floyd', v: 'nFs6M4Ay8Co', s: 95, k: 'alb' },
+      { t: 'Fame', a: 'David Bowie', v: 'Ypgq0qdgVZA', s: 60, k: 'back' },
+      { t: "That's the Way (I Like It)", a: 'KC and the Sunshine Band', v: 'IdfZUZ_rWCI', s: 16, k: 'n1' },
+      { t: 'Fly, Robin, Fly', a: 'Silver Convention', v: '1HT9GG1jDQo', s: 20, k: 'still', g: 1 }] }
   ];
   const img = (id, w) => `https://images.unsplash.com/photo-${id}?w=${w}&q=72&auto=format&fit=crop`;
   const $ = s => document.querySelector(s);
@@ -62,25 +63,28 @@
     set(k, v) { try { localStorage.setItem('rlsix1:' + k, JSON.stringify(v)); } catch (e) { /* no storage */ } }
   };
   const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
-  function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2200); }
+  function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2400); }
 
   let safe = store.get('safe', false) === true;
-  // game state
-  let yi = 0, mi = 0, state = [], rewind = 1, all = [], player = null, ready = false, queued = null, tick = null;
+  // state per month: undefined = not reached yet, k = kept, p = passed, r = rewound (kept later), m = missed (spots were full)
+  let yi = 0, mi = 0, state = [], rewind = 1, done = false, all = [];
+  let player = null, ready = false, queued = null, tick = null;
   const Y = () => YEARS[yi];
   const isKept = x => x === 'k' || x === 'r';
   const kept = () => state.filter(isKept).length;
+  const full = () => kept() >= KEEP;
 
   // ---------- YouTube ----------
   function loadAPI() {
-    if (window.YT && window.YT.Player) { window.onYouTubeIframeAPIReady(); return; }
+    if (window.YT && window.YT.Player) { makePlayer(); return; }
+    window.onYouTubeIframeAPIReady = makePlayer;
     if (loadAPI.busy) return; loadAPI.busy = true;
     const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.async = true;
     s.onerror = () => { loadAPI.busy = false; const i = $('.idle'); if (i) i.innerHTML = '<b>YouTube didn\'t load</b>Check your connection or turn on Streamer-safe.'; };
     document.head.appendChild(s);
   }
-  window.onYouTubeIframeAPIReady = function () {
-    if (!$('#yt')) return;
+  function makePlayer() {
+    if (!$('#yt') || player) return;
     player = new YT.Player('yt', {
       host: 'https://www.youtube-nocookie.com',
       playerVars: { playsinline: 1, rel: 0, controls: 1, fs: 0 },
@@ -91,137 +95,158 @@
           if (e.data === YT.PlayerState.PLAYING) { now && now.classList.add('on'); startTick(); }
           else { now && now.classList.remove('on'); if (e.data === YT.PlayerState.ENDED) stopTick(true); }
         },
-        onError: e => { const s = $('.song'); if (s && !s.querySelector('.err')) s.insertAdjacentHTML('beforeend', `<p class="err">${e.data === 101 || e.data === 150 ? 'The label doesn\'t allow this video on other sites.' : 'This video can\'t play here.'}</p>`); }
+        onError: e => toast(e.data === 101 || e.data === 150 ? 'The label doesn\'t allow this song on other sites.' : 'This song can\'t play here.')
       }
     });
-  };
+  }
   function play(song) {
-    if (safe) return;
+    if (safe || !song) return;
     const idle = $('.idle'); if (idle) idle.remove();
+    const nt = $('.now .nt'); if (nt) nt.innerHTML = `<b>${esc(song.t)}</b> · ${esc(song.a)}`;
     if (!ready) { queued = song; return; }
     player.loadVideoById({ videoId: song.v, startSeconds: song.s, endSeconds: song.s + CLIP });
   }
   function startTick() {
     clearInterval(tick);
     tick = setInterval(() => {
-      const b = $('.song .bar i'), s = Y().m[mi]; if (!b || !player || !s) return;
+      const s = Y() && Y().m[mi], b = $('.tile.cur .bar i'); if (!b || !player || !s) return;
       b.style.width = Math.max(0, Math.min(1, (player.getCurrentTime() - s.s) / CLIP)) * 100 + '%';
     }, 250);
   }
-  function stopTick(done) { clearInterval(tick); if (done) { const b = $('.song .bar i'); if (b) b.style.width = '100%'; } }
+  function stopTick(fin) { clearInterval(tick); if (fin) { const b = $('.tile.cur .bar i'); if (b) b.style.width = '100%'; } }
   function stopVideo() { stopTick(); if (player && ready) try { player.stopVideo(); } catch (e) { /* ignore */ } }
+  function dropPlayer() { stopVideo(); if (player) try { player.destroy(); } catch (e) { /* ignore */ } player = null; ready = false; queued = null; }
 
   // ---------- screens ----------
   function intro() {
-    stopVideo();
+    dropPlayer();
     $('#app').innerHTML = `
-      <section class="scene hero" style="--img:url('${img(YEARS[rnd(3)].p, 1200)}')"><div class="cap"><small>2000 · 2001 · 2002</small><h2>12 songs a year.<br>You can keep 6.</h2></div></section>
+      <section class="scene hero" style="--img:url('${img(YEARS[rnd(3)].p, 1200)}')"><div class="cap"><small>1973 · 1974 · 1975</small><h2>12 songs a year.<br>You can keep 6.</h2></div></section>
       <section class="card intro">
         <ul class="rules">
-          <li><b>Every month, one song plays.</b> Keep it or pass. Decide now: it won't come back.</li>
-          <li><b>Only 6 spots per year.</b> Fill them too early and you'll miss what's coming. Wait too long and you're stuck with whatever's left.</li>
-          <li><b>One Rewind per year.</b> Grab back one song you passed, if you still have a spot.</li>
+          <li><b>The year plays left to right, one month at a time.</b> Keep the song or pass. You never know what the next month brings.</li>
+          <li><b>Only 6 spots per year.</b> Fill them early and the year still plays on, so you hear exactly what you missed.</li>
+          <li><b>One Rewind per year.</b> Tap ⟲ on a song you passed to take it back, if you still have a spot.</li>
         </ul>
-        <div class="row"><button class="btn acc grow" id="go">Start in January 2000 ▶</button></div>
+        <div class="row"><button class="btn acc grow" id="go">Start in January 1973 ▶</button></div>
       </section>`;
-    $('#go').addEventListener('click', () => { yi = 0; all = []; startYear(true); });
+    $('#go').addEventListener('click', () => { yi = 0; all = []; game(); startYear(); });
   }
-  function startYear(playNow) {
-    mi = 0; state = []; rewind = 1;
-    month(playNow);
-  }
-  function slotsHTML() {
-    const ks = Y().m.filter((_, i) => isKept(state[i]));
-    let h = ''; for (let i = 0; i < KEEP; i++) h += ks[i] ? `<li class="on" title="${esc(ks[i].t)}"><b>${esc(ks[i].t)}</b></li>` : '<li></li>';
-    return `<ol class="slots" aria-label="Your 6 spots">${h}</ol>`;
-  }
-  function dotsHTML() {
-    return `<ol class="dots" aria-hidden="true">${MONTHS.map((m, i) => `<li class="${state[i] === 'k' ? 'k' : state[i] === 'p' ? 'p' : state[i] === 'r' ? 'k r' : i === mi ? 'cur' : ''}">${m[0]}</li>`).join('')}</ol>`;
-  }
-  function month(playNow) {
-    const s = Y().m[mi], left = 12 - mi, spots = KEEP - kept();
-    const mustKeep = spots >= left;            // every month from here on has to be kept
-    const passed = Y().m.map((x, i) => state[i] === 'p' ? i : -1).filter(i => i >= 0);
-    stopTick();
+  function game() {
     $('#app').innerHTML = `
-      <div class="yearbar" style="--img:url('${img(Y().p, 1000)}')"><div><small>${MONTHS[mi]}</small><b>${Y().y}</b></div>${dotsHTML()}</div>
+      <div class="yearbar" id="yb"></div>
       <div class="stage">
-        <div class="screen">${safe ? '<div class="idle"><b>Streamer-safe is on</b>No audio. Chat, sing it!</div>' : '<div id="yt"></div><div class="idle"><b>Loading the song…</b></div>'}</div>
+        <div class="screen">${safe ? '<div class="idle"><b>Streamer-safe is on</b>No audio. Chat, sing it!</div>' : '<div id="yt"></div><div class="idle"><b>Loading…</b></div>'}</div>
         <div class="now"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="nt">${safe ? 'Read it out loud. Chat does the rest.' : 'Best part, 18 seconds'}</span></div>
       </div>
-      <div class="song"><span class="tag ${s.g ? 'gem' : ''}">${s.g ? 'Hidden gem · ' : ''}${esc(TAG[s.k])}</span><b>${esc(s.t)}</b><span>${esc(s.a)}</span>${safe ? '' : '<div class="bar"><i></i></div>'}</div>
-      <div class="decide">
-        <button class="btn ghost" id="pass" ${mustKeep ? 'disabled' : ''}>${mustKeep ? 'Must keep' : 'Pass'}</button>
-        <button class="btn acc" id="keep">Keep it</button>
-      </div>
-      <p class="hint">${mustKeep ? `<b>${spots} ${spots === 1 ? 'spot' : 'spots'}, ${left} ${left === 1 ? 'month' : 'months'} left.</b> You have to keep the rest.` : `<b>${spots} of 6 spots left</b> · ${left - 1} ${left - 1 === 1 ? 'month' : 'months'} after this one`}${!safe ? ' · <button class="link" id="replay">Play again</button>' : ''}</p>
-      ${slotsHTML()}
-      <div class="row rw"><button class="btn ghost" id="rw" ${rewind && passed.length && spots > 0 && !mustKeep ? '' : 'disabled'}>⟲ Rewind (${rewind} left)</button></div>`;
-    $('#keep').addEventListener('click', () => decide('k'));
-    if (!mustKeep) $('#pass').addEventListener('click', () => decide('p'));
-    const rp = $('#replay'); if (rp) rp.addEventListener('click', () => play(s));
-    $('#rw').addEventListener('click', openRewind);
-    if (!safe) {
-      player = null; ready = false; loadAPI();
-      if (playNow) play(s);
-    }
+      <div class="board" id="board" aria-live="polite"></div>
+      <div id="panel"></div>`;
+    if (!safe) { player = null; ready = false; loadAPI(); }
+  }
+  function startYear() {
+    mi = 0; state = []; rewind = 1; done = false;
+    render();
+    play(Y().m[0]);
     if (Chat.on) Chat.startRound();
+  }
+  function tileHTML(s, i) {
+    const st = state[i], cur = !done && i === mi;
+    const show = st !== undefined || cur;
+    let cls = 'tile', body = '', foot = '';
+    if (!show) { cls += ' lock'; body = '<span class="q">?</span>'; }
+    else {
+      body = `<b class="tt">${esc(s.t)}</b><span class="ta">${esc(s.a)}</span>`;
+      if (cur && st === undefined) {
+        cls += ' cur';
+        if (full()) { cls += ' miss'; foot = '<span class="stamp">Too late</span>'; }
+        else {
+          const must = KEEP - kept() >= 12 - mi;
+          foot = `<div class="kp"><button class="btn acc sm keep">Keep</button><button class="btn ghost sm pass" ${must ? 'disabled title="You have to keep the rest"' : ''}>Pass</button></div>`;
+        }
+        foot += safe ? '' : '<div class="bar"><i></i></div>';
+      } else if (isKept(st)) { cls += ' kept'; foot = `<span class="stamp">${st === 'r' ? 'Rewound' : 'Kept'}</span>`; }
+      else if (st === 'p') {
+        cls += ' passed';
+        const canRw = !done && rewind && !full();
+        foot = `<span class="stamp">Passed</span>${canRw ? `<button class="rwb" data-i="${i}" aria-label="Rewind: take back ${esc(s.t)}">⟲</button>` : ''}`;
+      } else if (st === 'm') { cls += ' miss'; foot = '<span class="stamp">Missed</span>'; }
+      if (s.g) cls += ' gem';
+    }
+    return `<div class="${cls}" data-i="${i}"><small>${MON[i]}</small>${body}${foot}</div>`;
+  }
+  function render() {
+    const left = 12 - mi, spots = KEEP - kept(), s = Y().m[mi];
+    const yb = $('#yb'); yb.style.setProperty('--img', `url('${img(Y().p, 1000)}')`);
+    yb.innerHTML = `<div><small>${done ? 'Your year' : MONTHS[mi]}</small><b>${Y().y}</b></div>
+      <div class="spots" aria-label="${kept()} of 6 kept">${Array.from({ length: KEEP }, (_, i) => `<i class="${i < kept() ? 'on' : ''}"></i>`).join('')}<span>${kept()}/6 kept</span></div>
+      <div class="rwi">⟲ ${rewind ? '1 Rewind left' : 'Rewind used'}</div>`;
+    $('#board').innerHTML = Y().m.map(tileHTML).join('');
+    let p = '';
+    if (done) p = yearSummary();
+    else if (full()) p = `<p class="hint"><b>Your 6 spots are full.</b> The year plays on, so you hear what you missed.</p>
+        <div class="row"><button class="btn acc grow" id="nextM">${mi < 11 ? `Next: ${MONTHS[mi + 1]} ▶` : 'Finish the year'}</button><button class="btn ghost" id="skip">Skip to the end</button></div>`;
+    else p = `<p class="hint">${spots >= left ? `<b>${spots} ${spots === 1 ? 'spot' : 'spots'} and ${left} ${left === 1 ? 'month' : 'months'} left:</b> you have to keep the rest.` : `<b>${MONTHS[mi]} ${Y().y}</b> · ${esc(TAG[s.k])}${s.g ? ' · hidden gem' : ''}`}${safe ? '' : ' · <button class="link" id="replay">Play again</button>'}</p>`;
+    $('#panel').innerHTML = p;
+    document.querySelectorAll('.keep').forEach(b => b.addEventListener('click', () => decide('k')));
+    document.querySelectorAll('.pass').forEach(b => b.addEventListener('click', () => decide('p')));
+    document.querySelectorAll('.rwb').forEach(b => b.addEventListener('click', () => doRewind(+b.dataset.i)));
+    const rp = $('#replay'); if (rp) rp.addEventListener('click', () => play(Y().m[mi]));
+    const nx = $('#nextM'); if (nx) nx.addEventListener('click', nextMissed);
+    const sk = $('#skip'); if (sk) sk.addEventListener('click', skipRest);
+    const ny = $('#nextY'); if (ny) ny.addEventListener('click', () => { if (yi === YEARS.length - 1) end(); else { yi++; startYear(); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
   }
   function decide(d) {
     const s = Y().m[mi];
-    const chat = Chat.on ? Chat.endRound(d) : '';
-    if (chat) toast(chat);
+    if (Chat.on) { const c = Chat.endRound(d); if (c) toast(c); }
     state[mi] = d;
     all.push({ y: Y().y, m: mi, s, d });
-    if (kept() >= KEEP) return endYear();          // all 6 spots used: the rest of the year is gone
+    if (mi === 11) return finishYear();
     mi++;
-    if (mi >= 12) return endYear();
-    month(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    render();
+    play(Y().m[mi]);                       // started by the player's own click
+    if (Chat.on && !full()) Chat.startRound();
   }
-  function openRewind() {
-    const passed = Y().m.map((x, i) => state[i] === 'p' ? i : -1).filter(i => i >= 0);
-    if (!rewind || !passed.length) return;
-    const d = $('#rwD');
-    d.querySelector('.list').innerHTML = passed.map(i => `<button class="pick" data-i="${i}"><small>${MONTHS[i]}</small><b>${esc(Y().m[i].t)}</b><span>${esc(Y().m[i].a)}</span></button>`).join('');
-    d.querySelectorAll('.pick').forEach(b => b.addEventListener('click', () => {
-      const i = +b.dataset.i; rewind = 0; state[i] = 'r';
-      const a = all.find(x => x.y === Y().y && x.m === i); if (a) a.d = 'r';
-      d.close(); toast(`Rewound: ${Y().m[i].t} is back`);
-      if (kept() >= KEEP) return endYear();
-      month(false);
-    }));
-    d.showModal ? d.showModal() : d.setAttribute('open', '');
+  function nextMissed() {
+    state[mi] = 'm'; all.push({ y: Y().y, m: mi, s: Y().m[mi], d: 'm' });
+    if (mi === 11) return finishYear();
+    mi++; render(); play(Y().m[mi]);
   }
-  function endYear() {
-    stopVideo();
-    const Yr = Y(), keeps = Yr.m.filter((_, i) => isKept(state[i])), passed = Yr.m.filter((_, i) => state[i] === 'p');
-    const unheard = Yr.m.filter((_, i) => state[i] === undefined);
+  function skipRest() {
+    for (let i = mi; i < 12; i++) if (state[i] === undefined) { state[i] = 'm'; all.push({ y: Y().y, m: i, s: Y().m[i], d: 'm' }); }
+    finishYear();
+  }
+  function doRewind(i) {
+    if (!rewind || full() || done || state[i] !== 'p') return;
+    rewind = 0; state[i] = 'r';
+    const a = all.find(x => x.y === Y().y && x.m === i); if (a) a.d = 'r';
+    toast(`⟲ ${Y().m[i].t} is back in`);
+    render();          // the current song keeps playing; if your spots are now full, it becomes "too late"
+  }
+  function finishYear() {
+    done = true; stopVideo(); render();
+    const b = $('#board'); if (b) window.scrollTo({ top: Math.max(0, b.offsetTop - 90), behavior: 'smooth' });
+  }
+  function yearSummary() {
+    const missed = Y().m.filter((_, i) => state[i] === 'm');
     const last = yi === YEARS.length - 1;
-    $('#app').innerHTML = `
-      <section class="scene" style="--img:url('${img(Yr.p, 1200)}')"><div class="cap"><small>Your ${Yr.y}</small><h2>${keeps.length} songs kept.</h2></div></section>
-      <section class="card">
-        <ol class="keeps">${keeps.map(s => `<li><b>${esc(s.t)}</b> <span>${esc(s.a)}</span>${s.g ? ' <i class="gemi">gem</i>' : ''}</li>`).join('')}</ol>
-        ${unheard.length ? `<h3>You never heard these</h3><p class="sub">Your spots were full before ${MONTHS[12 - unheard.length]}.</p><ul class="gone">${unheard.map(s => `<li><b>${esc(s.t)}</b> · ${esc(s.a)}</li>`).join('')}</ul>` : ''}
-        ${passed.length ? `<h3>You passed on</h3><ul class="gone">${passed.map(s => `<li><b>${esc(s.t)}</b> · ${esc(s.a)}</li>`).join('')}</ul>` : ''}
-        <div class="row"><button class="btn acc grow" id="next">${last ? 'See your soundtrack' : `Start ${YEARS[yi + 1].y} ▶`}</button></div>
-      </section>`;
-    $('#next').addEventListener('click', () => { if (last) end(); else { yi++; startYear(true); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
+    return `<section class="card sum">
+      <h3>Your ${Y().y}: ${kept()} songs kept</h3>
+      ${missed.length ? `<p class="sub">You missed <b>${missed.length}</b> because your spots were full: ${missed.map(s => esc(s.t)).join(', ')}.</p>` : '<p class="sub">You made it to December with spots to spare. No regrets… right?</p>'}
+      <div class="row"><button class="btn acc grow" id="nextY">${last ? 'See your soundtrack' : `Start ${YEARS[yi + 1].y} ▶`}</button></div></section>`;
   }
   function end() {
-    stopVideo();
-    const keeps = all.filter(x => isKept(x.d)), gems = keeps.filter(x => x.s.g).length;
+    dropPlayer();
+    const keeps = all.filter(x => isKept(x.d)).sort((a, b) => a.y - b.y || a.m - b.m), gems = keeps.filter(x => x.s.g).length;
     const main = keeps.length ? Math.round((keeps.length - gems) / keeps.length * 100) : 0;
-    const best = store.get('runs', 0) + 1; store.set('runs', best);
     $('#app').innerHTML = `<section class="card">
-      <h2 style="margin:0;font:400 30px/1.1 var(--head)">Your 2000–2002</h2>
+      <h2 style="margin:0;font:400 30px/1.1 var(--head)">Your 1973–1975</h2>
       <p class="sub">You're <b>${main}% mainstream</b>, ${100 - main}% hidden gems.</p>
       ${Chat.on ? Chat.summary() : ''}
-      ${YEARS.map(Yr => `<h3>${Yr.y}</h3><ol class="keeps">${keeps.filter(x => x.y === Yr.y).map(x => `<li><small>${MONTHS[x.m].slice(0, 3)}</small> <b>${esc(x.s.t)}</b> <span>${esc(x.s.a)}</span></li>`).join('')}</ol>`).join('')}
+      ${YEARS.map(Yr => `<h3>${Yr.y}</h3><ol class="keeps">${keeps.filter(x => x.y === Yr.y).map(x => `<li><small>${MON[x.m]}</small> <b>${esc(x.s.t)}</b> <span>${esc(x.s.a)}</span></li>`).join('')}</ol>`).join('')}
       <div class="row"><button class="btn acc grow" id="again">Play again</button><button class="btn yel grow" id="share">Copy result</button></div></section>`;
     $('#again').addEventListener('click', () => { intro(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     $('#share').addEventListener('click', () => {
-      const txt = `🎧 KEEP SIX · my 2000–2002 (${main}% mainstream)\n` + YEARS.map(Yr => Yr.y + ': ' + keeps.filter(x => x.y === Yr.y).map(x => x.s.t).join(', ')).join('\n') + '\nredlinetrivia.com';
+      const txt = `🎧 KEEP SIX · my 1973–1975 (${main}% mainstream)\n` + YEARS.map(Yr => Yr.y + ': ' + keeps.filter(x => x.y === Yr.y).map(x => x.s.t).join(', ')).join('\n') + '\nredlinetrivia.com';
       (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Copied!'), () => toast('Copy failed, sorry'));
     });
   }
@@ -245,7 +270,7 @@
       ws.onopen = () => { ws.send('PASS SCHMOOPIIE'); ws.send('NICK justinfan' + (10000 + rnd(80000))); ws.send('JOIN #' + ch); };
       ws.onmessage = e => String(e.data).split('\r\n').forEach(l => this.line(l));
       ws.onclose = () => { if (this.ws !== ws) return; this.live = false; this.status('Chat disconnected. Reconnecting…'); this.render(); setTimeout(() => { if (this.ws === ws) this.connect(this.ch); }, Math.min(30000, 2000 * ++this.retry)); };
-      if ($('#keep')) this.startRound();
+      if ($('.keep')) this.startRound();
       this.render();
     },
     close() { if (this.ws) { const w = this.ws; this.ws = null; try { w.close(); } catch (e) { /* ignore */ } } this.on = false; this.live = false; this.render(); },
@@ -289,7 +314,7 @@
   tog.setAttribute('aria-checked', safe);
   tog.addEventListener('click', () => {
     safe = !safe; tog.setAttribute('aria-checked', safe); store.set('safe', safe);
-    if ($('#keep')) month(true);
+    if ($('#board')) { dropPlayer(); game(); render(); if (!done) play(Y().m[mi]); }
     toast(safe ? 'Streamer-safe on: no audio' : 'Audio on');
   });
   document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close ? d.close() : d.removeAttribute('open'); }));
@@ -301,7 +326,7 @@
   });
   $('#chan').addEventListener('keydown', e => { if (e.key === 'Enter') $('#chanGo').click(); });
 
-  window.__K6 = { YEARS, Chat, get state() { return state; }, get yi() { return yi; }, get mi() { return mi; }, get all() { return all; } };
+  window.__K6 = { YEARS, Chat, get state() { return state; }, get yi() { return yi; }, get mi() { return mi; }, get all() { return all; }, get done() { return done; } };
   intro();
   if (store.get('chan', '')) Chat.connect(store.get('chan', ''));
 })();

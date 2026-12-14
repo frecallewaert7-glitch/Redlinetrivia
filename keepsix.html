@@ -77,45 +77,51 @@
 .field2 input:focus{border-color:var(--acc);outline:none}
 dialog p{color:var(--soft);font-size:14.5px}
 .credit{color:var(--mute);font-size:12.5px;text-align:center;margin:18px 0 0}.credit a{color:var(--soft)}
-.yearbar{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 16px;border-radius:18px;margin:0 0 12px;
+.yearbar{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 16px;border-radius:18px;margin:0 0 12px;
   background:linear-gradient(90deg,rgba(8,6,18,.92),rgba(8,6,18,.55)),#0d0a1c var(--img) center/cover;border:2px solid rgba(255,255,255,.08)}
 .yearbar small{display:block;font:800 12px/1 var(--body);letter-spacing:2px;text-transform:uppercase;color:var(--acc)}
 .yearbar b{font:400 40px/1 var(--head)}
-.dots{list-style:none;display:flex;gap:4px;margin:0 0 0 auto;padding:0;flex-wrap:wrap}
-.dots li{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font:800 11px/1 var(--body);background:rgba(255,255,255,.08);color:var(--mute)}
-.dots li.cur{background:var(--acc);color:var(--acct)}
-.dots li.k{background:var(--yel);color:#2a1d00}
-.dots li.r{outline:2px solid #fff}
-.dots li.p{background:rgba(255,255,255,.04);color:#4b4570;text-decoration:line-through}
-.song{padding:14px 16px;border-radius:16px;background:var(--card);border:2px solid var(--line);margin:0 0 12px}
-.song .tag{display:inline-block;font:800 11px/1 var(--body);letter-spacing:1.4px;text-transform:uppercase;padding:6px 8px;border-radius:7px;background:#0d0a1c;color:var(--acc);margin-bottom:8px}
-.song .tag.gem{color:#ffb3f0}
-.song b{display:block;font:400 26px/1.1 var(--head)}
-.song>span{color:var(--soft)}
-.song .bar{height:6px;border-radius:4px;background:#0d0a1c;overflow:hidden;margin-top:10px}
-.song .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s linear}
-.song .err{font-size:13.5px;color:#ffb3b3;margin:8px 0 0}
-.decide{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin:0 0 8px}
-.decide .btn{min-height:60px;font-size:19px}
-.decide .btn:disabled{opacity:.45;cursor:not-allowed}
-.hint{text-align:center;color:var(--soft);font-size:14.5px;margin:0 0 12px}
+.spots{display:flex;align-items:center;gap:5px;margin-left:auto}
+.spots i{width:16px;height:16px;border-radius:5px;border:2px solid var(--yel);opacity:.5}
+.spots i.on{background:var(--yel);opacity:1}
+.spots span{font:800 13px/1 var(--body);margin-left:6px;color:var(--soft)}
+.rwi{font:800 12.5px/1 var(--body);color:var(--soft);padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.07)}
+.board{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:0 0 10px}
+.tile{position:relative;display:flex;flex-direction:column;gap:3px;min-height:132px;padding:9px 9px 10px;border-radius:14px;background:var(--card);border:2px solid var(--line);transition:transform .25s,border-color .25s,background .25s}
+.tile small{font:800 11px/1 var(--body);letter-spacing:1.4px;text-transform:uppercase;color:var(--mute)}
+.tile .tt{font:600 14px/1.2 var(--body);overflow-wrap:anywhere}
+.tile .ta{font-size:12.5px;line-height:1.25;color:var(--mute)}
+.tile .q{margin:auto;font:400 34px/1 var(--head);color:#3d3566}
+.tile.lock{background:#17122e;border-style:dashed}
+.tile.cur{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card));transform:translateY(-3px);box-shadow:0 8px 22px -10px var(--acc)}
+.tile.cur small{color:var(--acc)}
+.tile .kp{display:grid;gap:5px;margin-top:auto}
+.btn.sm{min-height:34px;padding:0 6px;font-size:14px;border-radius:10px}
+.btn.sm:disabled{opacity:.35;cursor:not-allowed}
+.tile .bar{height:4px;border-radius:3px;background:#0d0a1c;overflow:hidden;margin-top:6px}
+.tile .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s linear}
+.tile .stamp{margin-top:auto;align-self:flex-start;font:800 10.5px/1 var(--body);letter-spacing:1.2px;text-transform:uppercase;padding:5px 6px;border-radius:6px}
+.tile.kept{border-color:var(--yel);background:color-mix(in srgb,var(--yel) 13%,var(--card))}
+.tile.kept .stamp{background:var(--yel);color:#2a1d00}
+.tile.passed{opacity:.6}.tile.passed .tt{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.4)}
+.tile.passed .stamp{background:#2d2650;color:var(--mute)}
+.tile.miss{border-color:#7a2d48;background:color-mix(in srgb,#ff4d7d 10%,var(--card))}
+.tile.miss .stamp{background:#5a1830;color:#ffb3c7}
+.tile.gem::after{content:"gem";position:absolute;top:7px;right:7px;font:800 9px/1 var(--body);letter-spacing:1px;text-transform:uppercase;background:#3a1640;color:#ffb3f0;padding:3px 4px;border-radius:4px}
+.rwb{position:absolute;right:7px;bottom:7px;width:30px;height:30px;border-radius:9px;border:2px solid var(--acc);background:#0d0a1c;color:var(--acc);font-size:16px;line-height:1}
+.rwb:hover{background:var(--acc);color:var(--acct)}
+.hint{text-align:center;color:var(--soft);font-size:14.5px;margin:4px 0 12px}
 .hint b{color:#fff}
 .link{background:none;border:0;padding:0;color:var(--acc);text-decoration:underline;font-size:14.5px}
-.slots{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0;margin:0 0 12px}
-.slots li{min-height:46px;border-radius:12px;border:2px dashed var(--line2);display:flex;align-items:center;padding:6px 10px}
-.slots li.on{border:2px solid var(--yel);background:color-mix(in srgb,var(--yel) 12%,var(--card))}
-.slots li b{font:600 13.5px/1.2 var(--body);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.rw{justify-content:center}.rw .btn{min-height:44px;font-size:15px}.rw .btn:disabled{opacity:.4;cursor:not-allowed}
 .rules{margin:0 0 14px;padding-left:20px;color:var(--soft)}.rules li{margin:6px 0}.rules b{color:#fff}
 .keeps{margin:10px 0 6px;padding-left:24px}.keeps li{margin:5px 0}.keeps span{color:var(--mute)}.keeps small{color:var(--acc);font-weight:800}
-.gemi{font-style:normal;font:800 10px/1 var(--body);letter-spacing:1px;text-transform:uppercase;background:#3a1640;color:#ffb3f0;padding:3px 5px;border-radius:5px}
 .card h3{margin:16px 0 4px;font:400 20px/1 var(--head)}
+.sum h3{margin-top:0}
 .sub{color:var(--soft);margin:6px 0 0}.sub b{color:#fff}
-.gone{list-style:none;padding:0;margin:6px 0 10px;color:var(--mute);font-size:14.5px}.gone li{margin:3px 0}.gone b{color:var(--soft)}
-#rwD .list{display:grid;gap:8px;margin:10px 0 4px}
-.pick{text-align:left;padding:10px 12px;border-radius:12px;background:#1a1533;border:2px solid var(--line)}
-.pick:hover{border-color:var(--acc)}.pick small{display:block;color:var(--acc);font-weight:800;font-size:12px}.pick b{display:block}.pick span{color:var(--mute);font-size:14px}
-@media (max-width:520px){.dots{margin:0;width:100%}.dots li{flex:1;width:auto}.slots{grid-template-columns:repeat(2,1fr)}}
+.now .nt b{color:#fff}
+main{max-width:900px}
+.stage{max-width:560px;margin-left:auto;margin-right:auto}
+@media (max-width:640px){.board{grid-template-columns:repeat(3,1fr)}.spots{margin-left:0}.yearbar b{font-size:32px}}
 .demo{display:inline-block;font:800 11px/1 var(--body);letter-spacing:1.6px;padding:6px 8px;border-radius:7px;background:var(--acc);color:#1a0633}
 </style>
 </head>
@@ -146,12 +152,6 @@ dialog p{color:var(--soft);font-size:14.5px}
   <p>Type your Twitch channel. Chat types <b>keep</b> or <b>pass</b> every month, and you see if they agree with you. We only read your public chat: nothing is posted and no login is needed.</p>
   <div class="field2"><input id="chan" type="text" autocomplete="off" spellcheck="false" placeholder="your channel" aria-label="Twitch channel name"><button class="btn acc" id="chanGo">Connect</button></div>
   <p id="chanSt" style="min-height:22px"></p>
-</dialog>
-<dialog id="rwD" aria-labelledby="rwT">
-  <button class="iconbtn x" data-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
-  <h2 id="rwT">Rewind</h2>
-  <p>Bring back one song you passed this year. You only get one Rewind per year.</p>
-  <div class="list"></div>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
 <script src="js/keepsix.js"></script>
