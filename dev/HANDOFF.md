@@ -214,3 +214,10 @@ Read this first. It sums up the earlier chats, so a new chat can pick up the wor
 - Twitch chat votes A/B/C (1/2/3), same anonymous read-only IRC as Odometer. Streamer-safe mode loads no audio.
 - Before monetizing: talk to a lawyer about the music; YouTube embeds are allowed, but the player must stay visible.
 - UI test: node dev/tests/ui/cdp.js "file://$PWD/onetrack.html" 420 900 0 dev/tests/ui/ot.js
+
+## Keep Six (branch music-demo, keepsix.html, deploy preview only)
+- Owner's idea: every year = 12 songs (one per month), keep 6. Song plays, keep or pass right away, you never know what's next. Forced keeps when spots left = months left; once 6 are kept the rest of the year is "never heard". One Rewind per year (take back a passed song). Taste score = % hits vs hidden gems. Twitch chat votes keep/pass.
+- Demo years 2000–2002 in js/keepsix.js (YEARS). Month facts: Billboard Hot 100 number-one lists (Wikipedia) and release dates from Wikipedia/Wikidata; tags say which (#1 in the US, still #1, out this month, album drops this month).
+- YouTube ids: official channels, found via Wikidata P1651 (wbsearchentities + wbgetentities from the browser) and checked in the IFrame player (title, channel, duration, error 150). Start times from lrclib synced timestamps of the version whose length matches the video. Uncertain (video longer than any lrclib version, offset guessed): Smooth, Music, Ms. Jackson, U Got It Bad, A Thousand Miles, Hot in Herre, Family Affair.
+- Playback always starts from the player's own click (Start / Keep / Pass), per YouTube's policy against autoplay without user action. Ads later: OK on the side of the page (the game is the page's own value), never on or over the player.
+- UI test: node dev/tests/ui/cdp.js "file://$PWD/keepsix.html" 420 900 0 dev/tests/ui/k6.js

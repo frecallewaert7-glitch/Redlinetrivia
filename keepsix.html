@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keep Six (demo) · Redline Trivia</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#160f24">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/kit.css">
+<style>
+/* VOICE  a year is 12 months and you only get 6 spots: keep or pass, you never know what's next
+   PICTURE a film photo of the year, a car-stereo screen (the YouTube player), the song, two big buttons
+   LAYOUT  year bar with month dots, stage (player), song, keep/pass, your 6 spots, rewind */
+:root{--acc:#35d6ff;--accd:#0a6f8f;--acct:#022633;--tw:#a970ff}
+.scene{position:relative;overflow:hidden;border-radius:22px;margin:0 0 14px;min-height:clamp(220px,52vw,340px);display:flex;align-items:flex-end;
+  background:#0d0a1c var(--img) center/cover no-repeat;border:2px solid rgba(255,255,255,.08);box-shadow:0 6px 0 #0d0a1c;animation:scin .6s ease backwards}
+.scene::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,6,18,0) 30%,rgba(8,6,18,.55) 62%,rgba(8,6,18,.92));pointer-events:none}
+.scene .cap{position:relative;padding:20px 20px 18px}
+@keyframes scin{from{opacity:0;transform:scale(1.02)}}
+.scene small{font:800 11px/1 var(--body);letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.8)}
+.scene h2{margin:8px 0 0;font:600 clamp(21px,4.6vw,28px)/1.25 var(--body);letter-spacing:-.2px;text-shadow:0 2px 12px rgba(0,0,0,.7);max-width:26ch}
+.scene.hero h2{font:400 clamp(26px,6vw,38px)/1.1 var(--head)}
+.ask{margin:0 0 8px;font:800 12px/1 var(--body);letter-spacing:2px;text-transform:uppercase;color:var(--soft);text-align:center}
+.scene.hero{min-height:clamp(240px,60vw,380px)}
+.stage{border-radius:18px;padding:10px;background:linear-gradient(180deg,#07060d,#151126);border:3px solid #3a3358;box-shadow:0 6px 0 #0d0a1c;margin:0 0 12px}
+.screen{position:relative;aspect-ratio:16/9;min-height:200px;border-radius:10px;overflow:hidden;background:#000}
+.screen iframe,.screen #yt{position:absolute;inset:0;width:100%;height:100%;border:0}
+.screen .idle{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--soft);font-size:15px;padding:16px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 2px,transparent 2px 4px)}
+.screen .idle b{display:block;font:400 22px/1.1 var(--head);color:#fff;margin-bottom:6px}
+.now{display:flex;align-items:center;gap:10px;margin:10px 4px 2px;font-size:14px;color:var(--soft);min-height:22px}
+.now .eq{display:flex;gap:2px;align-items:flex-end;height:16px}
+.now .eq i{width:3px;background:var(--acc);border-radius:2px;height:4px}
+.now.on .eq i{animation:eq .7s ease-in-out infinite alternate}.now.on .eq i:nth-child(2){animation-delay:.2s}.now.on .eq i:nth-child(3){animation-delay:.4s}
+@keyframes eq{to{height:16px}}
+.tracks{display:grid;gap:10px;margin:0 0 14px}
+.trk{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--card);border:2px solid var(--line);transition:.3s}
+.trk .n{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#0d0a1c;font:400 18px/1 var(--head);color:var(--acc)}
+.trk .t{min-width:0}
+.trk .t b{display:block;font:600 16.5px/1.25 var(--body);overflow-wrap:anywhere}
+.trk .t span{color:var(--mute);font-size:14px}
+.trk .bar{grid-column:1/-1;height:6px;border-radius:4px;background:#0d0a1c;overflow:hidden;margin-top:-2px}
+.trk .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s linear}
+.trk .act{display:flex;gap:8px}
+.trk .act .btn{min-height:44px;padding:0 14px;font-size:15px}
+.trk.playing{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.trk.saved{border-color:var(--yel);background:color-mix(in srgb,var(--yel) 12%,var(--card))}
+.trk.gone{opacity:.32;filter:grayscale(1);transform:scale(.98)}
+.trk .err{grid-column:1/-1;font-size:13.5px;color:#ffb3b3}
+.trk .err a{color:#fff}
+.switch{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0 0 14px;padding:10px 14px;border-radius:14px;background:#141029;border:1px solid var(--line)}
+.switch span{font-size:14.5px;color:var(--soft)}.switch b{color:#fff}
+.tog{position:relative;width:54px;height:32px;border-radius:20px;border:0;background:#3a3358;flex:none;cursor:pointer}
+.tog::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.tog[aria-checked="true"]{background:var(--green)}.tog[aria-checked="true"]::after{left:26px}
+.tog:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.intro p{color:var(--soft)}
+.sound{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
+.sound li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:#1a1533;border:1px solid var(--line)}
+.sound li::before{content:"";flex:none;width:64px;height:44px;border-radius:9px;background:#0d0a1c var(--img) center/cover}
+.sound small{display:block;color:var(--mute);font-size:13px}
+.sound b{font:400 20px/1.2 var(--head)}
+.chat{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:9px 12px;border-radius:14px;background:color-mix(in srgb,var(--tw) 14%,#141029);border:2px solid color-mix(in srgb,var(--tw) 55%,transparent)}
+.chat .dot{width:10px;height:10px;border-radius:50%;background:#6f689a;flex:none}
+.chat.live .dot{background:#ff3b3b;animation:blink 1.2s infinite}@keyframes blink{50%{opacity:.35}}
+.chat b{font:400 16px/1 var(--head);letter-spacing:.4px}
+.chat span{color:var(--soft);font-size:14px}.chat span b{font:inherit;color:#fff}
+.chat .bar{flex:1 1 100%;display:flex;height:22px;border-radius:7px;overflow:hidden;background:#0d0a1c;font:800 11.5px/22px var(--body);letter-spacing:1px}
+.chat .bar i{font-style:normal;text-align:center;color:#1a0633;background:var(--acc);transition:width .3s;white-space:nowrap;overflow:hidden}
+.chat .bar i:nth-child(2){background:var(--yel);color:#2a1d00}.chat .bar i:nth-child(3){background:#4aa8ff;color:#03182f}
+.tops{display:flex;gap:8px;margin:0 0 14px}.tops .switch{flex:1;margin:0}
+.twb{min-height:52px;padding:0 14px;font-size:14.5px;border-radius:14px}
+.field2{display:flex;gap:8px;margin:8px 0}
+.field2 input{flex:1;min-height:48px;border-radius:14px;border:2px solid var(--line2);background:#0d0a1c;color:#fff;font:600 17px/1 var(--body);padding:0 14px}
+.field2 input:focus{border-color:var(--acc);outline:none}
+dialog p{color:var(--soft);font-size:14.5px}
+.credit{color:var(--mute);font-size:12.5px;text-align:center;margin:18px 0 0}.credit a{color:var(--soft)}
+.yearbar{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 16px;border-radius:18px;margin:0 0 12px;
+  background:linear-gradient(90deg,rgba(8,6,18,.92),rgba(8,6,18,.55)),#0d0a1c var(--img) center/cover;border:2px solid rgba(255,255,255,.08)}
+.yearbar small{display:block;font:800 12px/1 var(--body);letter-spacing:2px;text-transform:uppercase;color:var(--acc)}
+.yearbar b{font:400 40px/1 var(--head)}
+.dots{list-style:none;display:flex;gap:4px;margin:0 0 0 auto;padding:0;flex-wrap:wrap}
+.dots li{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font:800 11px/1 var(--body);background:rgba(255,255,255,.08);color:var(--mute)}
+.dots li.cur{background:var(--acc);color:var(--acct)}
+.dots li.k{background:var(--yel);color:#2a1d00}
+.dots li.r{outline:2px solid #fff}
+.dots li.p{background:rgba(255,255,255,.04);color:#4b4570;text-decoration:line-through}
+.song{padding:14px 16px;border-radius:16px;background:var(--card);border:2px solid var(--line);margin:0 0 12px}
+.song .tag{display:inline-block;font:800 11px/1 var(--body);letter-spacing:1.4px;text-transform:uppercase;padding:6px 8px;border-radius:7px;background:#0d0a1c;color:var(--acc);margin-bottom:8px}
+.song .tag.gem{color:#ffb3f0}
+.song b{display:block;font:400 26px/1.1 var(--head)}
+.song>span{color:var(--soft)}
+.song .bar{height:6px;border-radius:4px;background:#0d0a1c;overflow:hidden;margin-top:10px}
+.song .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s linear}
+.song .err{font-size:13.5px;color:#ffb3b3;margin:8px 0 0}
+.decide{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin:0 0 8px}
+.decide .btn{min-height:60px;font-size:19px}
+.decide .btn:disabled{opacity:.45;cursor:not-allowed}
+.hint{text-align:center;color:var(--soft);font-size:14.5px;margin:0 0 12px}
+.hint b{color:#fff}
+.link{background:none;border:0;padding:0;color:var(--acc);text-decoration:underline;font-size:14.5px}
+.slots{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0;margin:0 0 12px}
+.slots li{min-height:46px;border-radius:12px;border:2px dashed var(--line2);display:flex;align-items:center;padding:6px 10px}
+.slots li.on{border:2px solid var(--yel);background:color-mix(in srgb,var(--yel) 12%,var(--card))}
+.slots li b{font:600 13.5px/1.2 var(--body);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.rw{justify-content:center}.rw .btn{min-height:44px;font-size:15px}.rw .btn:disabled{opacity:.4;cursor:not-allowed}
+.rules{margin:0 0 14px;padding-left:20px;color:var(--soft)}.rules li{margin:6px 0}.rules b{color:#fff}
+.keeps{margin:10px 0 6px;padding-left:24px}.keeps li{margin:5px 0}.keeps span{color:var(--mute)}.keeps small{color:var(--acc);font-weight:800}
+.gemi{font-style:normal;font:800 10px/1 var(--body);letter-spacing:1px;text-transform:uppercase;background:#3a1640;color:#ffb3f0;padding:3px 5px;border-radius:5px}
+.card h3{margin:16px 0 4px;font:400 20px/1 var(--head)}
+.sub{color:var(--soft);margin:6px 0 0}.sub b{color:#fff}
+.gone{list-style:none;padding:0;margin:6px 0 10px;color:var(--mute);font-size:14.5px}.gone li{margin:3px 0}.gone b{color:var(--soft)}
+#rwD .list{display:grid;gap:8px;margin:10px 0 4px}
+.pick{text-align:left;padding:10px 12px;border-radius:12px;background:#1a1533;border:2px solid var(--line)}
+.pick:hover{border-color:var(--acc)}.pick small{display:block;color:var(--acc);font-weight:800;font-size:12px}.pick b{display:block}.pick span{color:var(--mute);font-size:14px}
+@media (max-width:520px){.dots{margin:0;width:100%}.dots li{flex:1;width:auto}.slots{grid-template-columns:repeat(2,1fr)}}
+.demo{display:inline-block;font:800 11px/1 var(--body);letter-spacing:1.6px;padding:6px 8px;border-radius:7px;background:var(--acc);color:#1a0633}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></symbol>
+</svg>
+<div class="kerb"></div>
+<header class="top">
+  <a class="logo" href="/" aria-label="Redline Trivia: all game modes"><span class="wm"><span>RED<b>LINE</b></span><i>TRIVIA</i></span></a>
+</header>
+<main>
+  <div class="title"><h1>KEEP <span style="color:var(--acc)">SIX</span></h1><span class="demo">DEMO</span></div>
+  <div class="tops">
+    <div class="switch"><span><b>Streamer-safe</b> · no audio</span><button class="tog" id="safe" role="switch" aria-checked="false" aria-label="Streamer-safe mode, no audio"></button></div>
+    <button class="btn ghost twb" id="chatBtn">💬 Twitch chat</button>
+  </div>
+  <div class="chat" id="chat" hidden></div>
+  <section id="app" aria-live="polite"></section>
+  <p class="credit">Photos from <a href="https://unsplash.com/?utm_source=redlinetrivia&amp;utm_medium=referral" target="_blank" rel="noopener">Unsplash</a> · music plays from YouTube, the songs belong to their artists and labels · chart facts from Billboard via Wikipedia</p>
+</main>
+<footer><span>Keep Six demo · Redline Trivia · music plays from YouTube</span><span><a href="/">All game modes</a></span></footer>
+<div class="kerb b"></div>
+<div id="fx" aria-hidden="true"></div>
+<dialog id="setD" aria-labelledby="setT">
+  <button class="iconbtn x" data-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+  <h2 id="setT">Play with your chat</h2>
+  <p>Type your Twitch channel. Chat types <b>keep</b> or <b>pass</b> every month, and you see if they agree with you. We only read your public chat: nothing is posted and no login is needed.</p>
+  <div class="field2"><input id="chan" type="text" autocomplete="off" spellcheck="false" placeholder="your channel" aria-label="Twitch channel name"><button class="btn acc" id="chanGo">Connect</button></div>
+  <p id="chanSt" style="min-height:22px"></p>
+</dialog>
+<dialog id="rwD" aria-labelledby="rwT">
+  <button class="iconbtn x" data-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
+  <h2 id="rwT">Rewind</h2>
+  <p>Bring back one song you passed this year. You only get one Rewind per year.</p>
+  <div class="list"></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+<script src="js/keepsix.js"></script>
+</body>
+</html>
