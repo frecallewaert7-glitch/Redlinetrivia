@@ -1,12 +1,12 @@
-/* Keep Six (demo): pick a decade and a run (1 year, 3 years or the whole decade). Every year is 12 songs, one per month, shown as one board (Jan–Jun on top, Jul–Dec below).
-   The songs play left to right. Each month you keep it or pass, without knowing what's next. You can keep 6.
-   Once your 6 spots are full the year still plays on, so you hear what you missed. One Rewind per year.
+/* Keep Three (demo): pick a decade and a run (1 year, 3 years or the whole decade). Every year is 12 songs, one per month, shown as one board (Jan–Jun on top, Jul–Dec below).
+   The songs play left to right. Each month you keep it or pass, without knowing what's next. You can keep 3.
+   Once your 3 spots are full the year still plays on, so you hear what you missed. One Rewind per year.
    Music: YouTube's official embedded player (visible, never audio-only), each song started by the player's own click.
    Month facts: Billboard Hot 100 number-one lists and release dates (Wikipedia / Wikidata).
    Photos: Unsplash (free licence). Streamer-safe mode loads no audio. Optional Twitch chat votes keep/pass. */
 (function () {
   'use strict';
-  const CLIP = 18, KEEP = 6;
+  const CLIP = 18, KEEP = 3;
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const TAG = {
@@ -14,7 +14,10 @@
     out: 'Out this month', alb: 'The album drops this month', climb: 'On its way to #1',
     uk: '#1 in the UK', xmas: 'Christmas #1 in the UK'
   };
-  // years come from data/keepsix.json: {y, p (photo, optional), m: 12 × {t title, a artist, v YouTube id, s start second, k tag, g 1 = hidden gem}}
+  // years come from data/keepsix.json: {y, p (photo, optional), m: 12 × {t title, a artist, v YouTube id, s start second, k, c, pk}}
+  // k 'peak' = peaked this month at #pk on chart c (US or UK), k 'in' = in the c top 10 this month; older keys use TAG
+  const tagOf = s => s.c ? (s.k === 'in' ? `In the ${s.c} top 10` : s.pk === 1 ? `#1 in the ${s.c}` : `Peaked at #${s.pk} in the ${s.c}`) : (TAG[s.k] || '');
+  const isNo1 = s => s.c ? s.k === 'peak' && s.pk === 1 : /^(n1|still|back|uk|xmas)$/.test(s.k);
   let ALL = [], YEARS = [];
   // film photos (Unsplash) per decade, used when a year has no photo of its own
   const DEC_P = {
@@ -105,7 +108,7 @@
     if (!ys.some(Yr => Yr.y === pick.y)) pick.y = ys[rnd(Math.max(1, ys.length - Math.min(pick.n, ys.length) + 1))].y;
     const run = runOf(pick), hero = run[rnd(run.length)];
     $('#app').innerHTML = `
-      <section class="scene hero" style="--img:url('${img(photo(hero), 1200)}')"><div class="cap"><small>${span(run)}</small><h2>12 songs a year.<br>You can keep 6.</h2></div></section>
+      <section class="scene hero" style="--img:url('${img(photo(hero), 1200)}')"><div class="cap"><small>${span(run)}</small><h2>12 songs a year.<br>You can keep ${KEEP}.</h2></div></section>
       <section class="card intro">
         <p class="ask">Pick your decade</p>
         <div class="chips" id="decs">${DECADES.map(d => `<button class="chip${d === pick.d ? ' on' : ''}" data-d="${d}" ${have(d).length ? '' : 'disabled'}>${String(d).slice(2)}s${have(d).length ? '' : '<small>soon</small>'}</button>`).join('')}</div>
@@ -114,7 +117,7 @@
         ${pick.n < 10 ? `<p class="ask">Start in</p><div class="chips yrs" id="yrs">${ys.map(Yr => `<button class="chip${run[0].y === Yr.y ? ' on' : ''}" data-y="${Yr.y}">${Yr.y}</button>`).join('')}</div>` : ''}
         <ul class="rules">
           <li><b>The year plays left to right, one month at a time.</b> Keep the song or pass. You never know what the next month brings.</li>
-          <li><b>Only 6 spots per year.</b> Fill them early and the year still plays on, so you hear exactly what you missed.</li>
+          <li><b>Only ${KEEP} spots per year.</b> Fill them early and the year still plays on, so you hear exactly what you missed.</li>
           <li><b>One Rewind per year.</b> Tap ⟲ on a song you passed to take it back, if you still have a spot.</li>
         </ul>
         <div class="row"><button class="btn acc grow" id="go">Start in January ${run[0].y} ▶</button></div>
@@ -171,14 +174,14 @@
     const left = 12 - mi, spots = KEEP - kept(), s = Y().m[mi];
     const yb = $('#yb'); yb.style.setProperty('--img', `url('${img(photo(Y()), 1000)}')`);
     yb.innerHTML = `<div><small>${done ? 'Your year' : MONTHS[mi]}</small><b>${Y().y}</b></div>
-      <div class="spots" aria-label="${kept()} of 6 kept">${Array.from({ length: KEEP }, (_, i) => `<i class="${i < kept() ? 'on' : ''}"></i>`).join('')}<span>${kept()}/6 kept</span></div>
+      <div class="spots" aria-label="${kept()} of ${KEEP} kept">${Array.from({ length: KEEP }, (_, i) => `<i class="${i < kept() ? 'on' : ''}"></i>`).join('')}<span>${kept()}/${KEEP} kept</span></div>
       <div class="rwi">⟲ ${rewind ? '1 Rewind left' : 'Rewind used'}</div>`;
     $('#board').innerHTML = Y().m.map(tileHTML).join('');
     let p = '';
     if (done) p = yearSummary();
-    else if (full()) p = `<p class="hint"><b>Your 6 spots are full.</b> The year plays on, so you hear what you missed.</p>
+    else if (full()) p = `<p class="hint"><b>Your ${KEEP} spots are full.</b> The year plays on, so you hear what you missed.</p>
         <div class="row"><button class="btn acc grow" id="nextM">${mi < 11 ? `Next: ${MONTHS[mi + 1]} ▶` : 'Finish the year'}</button><button class="btn ghost" id="skip">Skip to the end</button></div>`;
-    else p = `<p class="hint">${spots >= left ? `<b>${spots} ${spots === 1 ? 'spot' : 'spots'} and ${left} ${left === 1 ? 'month' : 'months'} left:</b> you have to keep the rest.` : `<b>${MONTHS[mi]} ${Y().y}</b> · ${esc(TAG[s.k])}${s.g ? ' · hidden gem' : ''}`}${safe ? '' : ' · <button class="link" id="replay">Play again</button>'}</p>`;
+    else p = `<p class="hint">${spots >= left ? `<b>${spots} ${spots === 1 ? 'spot' : 'spots'} and ${left} ${left === 1 ? 'month' : 'months'} left:</b> you have to keep the rest.` : `<b>${MONTHS[mi]} ${Y().y}</b> · ${esc(tagOf(s))}`}${safe ? '' : ' · <button class="link" id="replay">Play again</button>'}</p>`;
     $('#panel').innerHTML = p;
     document.querySelectorAll('.keep').forEach(b => b.addEventListener('click', () => decide('k')));
     document.querySelectorAll('.pass').forEach(b => b.addEventListener('click', () => decide('p')));
@@ -231,10 +234,9 @@
     dropPlayer();
     const keeps = all.filter(x => isKept(x.d)).sort((a, b) => a.y - b.y || a.m - b.m), gems = keeps.filter(x => x.s.g).length;
     const main = keeps.length ? Math.round((keeps.length - gems) / keeps.length * 100) : 0;
-    const us = keeps.filter(x => /^(n1|still|back)$/.test(x.s.k)).length, uk = keeps.filter(x => /^(uk|xmas)$/.test(x.s.k)).length;
-    const anyGem = YEARS.some(Yr => Yr.m.some(s => s.g)), sp = span(YEARS);
-    const line = anyGem ? `You're <b>${main}% mainstream</b>, ${100 - main}% hidden gems.` : `<b>${us}</b> US number ones, <b>${uk}</b> UK number ones${keeps.length - us - uk ? `, <b>${keeps.length - us - uk}</b> other picks` : ''}.`;
-    const tagline = anyGem ? `${main}% mainstream` : `${us} US #1s · ${uk} UK #1s`;
+    const n1 = keeps.filter(x => isNo1(x.s)).length, sp = span(YEARS);
+    const line = `<b>${n1}</b> of your ${keeps.length} keeps were number one hits.`;
+    const tagline = `${n1}/${keeps.length} number ones`;
     $('#app').innerHTML = `<section class="card">
       <h2 style="margin:0;font:400 30px/1.1 var(--head)">Your ${sp}</h2>
       <p class="sub">${line}</p>
@@ -243,7 +245,7 @@
       <div class="row"><button class="btn acc grow" id="again">Play again</button><button class="btn yel grow" id="share">Copy result</button></div></section>`;
     $('#again').addEventListener('click', () => { intro(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     $('#share').addEventListener('click', () => {
-      const txt = `🎧 KEEP SIX · my ${sp} (${tagline})\n` + YEARS.map(Yr => Yr.y + ': ' + keeps.filter(x => x.y === Yr.y).map(x => x.s.t).join(', ')).join('\n') + '\nredlinetrivia.com';
+      const txt = `🎧 KEEP THREE · my ${sp} (${tagline})\n` + YEARS.map(Yr => Yr.y + ': ' + keeps.filter(x => x.y === Yr.y).map(x => x.s.t).join(', ')).join('\n') + '\nredlinetrivia.com';
       (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Copied!'), () => toast('Copy failed, sorry'));
     });
   }

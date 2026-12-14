@@ -11,14 +11,12 @@ await full('/tmp/shots/k0b_pick70s.png');
 await ev("document.querySelector('#go').click()"); await sleep(300);
 console.log('run', await ev("__K6.YEARS.map(y=>y.y).join(',')"));
 await ev("(()=>{const C=__K6.Chat;C.on=true;C.ch='xqc';C.live=true;C.startRound();['keep','KEEP!','pass','k','p','keep it'].forEach((t,i)=>C.msg('u'+i,t));})()"); await sleep(200);
-// 1973: pass, keep, keep, pass -> screenshot mid-year
+// 1973: keep, pass, pass, keep -> screenshot mid-year
 const click = s => ev(`document.querySelector('${s}').click()`);
-await click('.keep'); await sleep(100); await click('.pass'); await sleep(100); await click('.keep'); await sleep(100); await click('.pass'); await sleep(100);
+await click('.keep'); await sleep(100); await click('.pass'); await sleep(100); await click('.pass'); await sleep(100); await click('.keep'); await sleep(100);
 await full('/tmp/shots/k1_mid.png');
-// rewind the passed February
+// rewind a passed month: that fills the third spot
 await click('.rwb'); await sleep(150);
-// keep until full (3 more)
-for (let i = 0; i < 3; i++) { await click('.keep'); await sleep(100); }
 await full('/tmp/shots/k2_full.png');
 // hear two missed months, then skip
 await click('#nextM'); await sleep(100); await click('#nextM'); await sleep(100); await click('#skip'); await sleep(200);
@@ -30,7 +28,7 @@ for (let i = 0; i < 12; i++) { if (!await ev("!!document.querySelector('.keep')"
 console.log('1974', await ev("JSON.stringify(__K6.state)"));
 await full('/tmp/shots/k4_forced.png');
 await click('#nextY'); await sleep(200);
-for (let i = 0; i < 6; i++) { await click('.keep'); await sleep(100); }
+for (let i = 0; i < 3; i++) { await click('.keep'); await sleep(100); }
 await click('#skip'); await sleep(200);
 console.log('1975', await ev("JSON.stringify(__K6.state)"));
 await click('#nextY'); await sleep(300);
@@ -41,6 +39,6 @@ await ev("document.querySelector('#lens .chip[data-n=\"10\"]').click()"); await 
 await full('/tmp/shots/k6_decade.png');
 await click('#go'); await sleep(300);
 console.log('decade run', await ev("__K6.YEARS.map(y=>y.y).join(',')"));
-for (let y = 0; y < 10; y++) { for (let i = 0; i < 6; i++) { await click('.keep'); await sleep(60); } await click('#skip'); await sleep(120); await click('#nextY'); await sleep(150); }
+for (let y = 0; y < 10; y++) { for (let i = 0; i < 3; i++) { await click('.keep'); await sleep(60); } await click('#skip'); await sleep(120); await click('#nextY'); await sleep(150); }
 await full('/tmp/shots/k7_decade_end.png');
 console.log('end title', await ev("document.querySelector('#app h2').textContent"), '|', await ev("document.querySelector('#app .sub').textContent"));
