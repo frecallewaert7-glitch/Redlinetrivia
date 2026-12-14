@@ -1,4 +1,4 @@
-/* Keep Six (demo): every year is 12 songs, one per month, shown as one board (Jan–Jun on top, Jul–Dec below).
+/* Keep Six (demo): pick a decade and a run (1 year, 3 years or the whole decade). Every year is 12 songs, one per month, shown as one board (Jan–Jun on top, Jul–Dec below).
    The songs play left to right. Each month you keep it or pass, without knowing what's next. You can keep 6.
    Once your 6 spots are full the year still plays on, so you hear what you missed. One Rewind per year.
    Music: YouTube's official embedded player (visible, never audio-only), each song started by the player's own click.
@@ -11,50 +11,19 @@
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const TAG = {
     n1: '#1 in the US', still: 'Still #1 in the US', back: 'Back at #1 in the US',
-    out: 'Out this month', alb: 'The album drops this month'
+    out: 'Out this month', alb: 'The album drops this month', climb: 'On its way to #1',
+    uk: '#1 in the UK', xmas: 'Christmas #1 in the UK'
   };
-  // per month: t title, a artist, v YouTube id, s start second (best part), k tag, g 1 = hidden gem
-  const YEARS = [
-    { y: 1973, p: '1497942304796-b8bc2cc898f3', m: [
-      { t: 'Superstition', a: 'Stevie Wonder', v: 'ftdZ363R9kQ', s: 66, k: 'n1' },
-      { t: 'Killing Me Softly with His Song', a: 'Roberta Flack', v: 'l2n167F0eBc', s: 71, k: 'n1' },
-      { t: 'Money', a: 'Pink Floyd', v: '-0kcet4aPpQ', s: 20, k: 'alb' },
-      { t: 'The Jean Genie', a: 'David Bowie', v: 'kMYg_Ra4cr8', s: 40, k: 'alb', g: 1 },
-      { t: 'Frankenstein', a: 'The Edgar Winter Group', v: 'juVZ1dbn_t0', s: 0, k: 'n1', g: 1 },
-      { t: 'My Love', a: 'Paul McCartney & Wings', v: 'PA9XLa2ARfs', s: 58, k: 'n1' },
-      { t: 'Bad, Bad Leroy Brown', a: 'Jim Croce', v: '01pQgdIfhAM', s: 38, k: 'n1' },
-      { t: 'Free Bird', a: 'Lynyrd Skynyrd', v: '3mExcPmReUM', s: 297, k: 'alb' },
-      { t: "Let's Get It On", a: 'Marvin Gaye', v: '54LgyqSPfsQ', s: 40, k: 'n1' },
-      { t: 'Angie', a: 'The Rolling Stones', v: 'RcZn2-bGXqQ', s: 22, k: 'n1' },
-      { t: 'Midnight Train to Georgia', a: 'Gladys Knight & the Pips', v: 'A0F9lh8TiSM', s: 80, k: 'still' },
-      { t: 'Time in a Bottle', a: 'Jim Croce', v: 'gnrSpwb2Ax4', s: 53, k: 'n1' }] },
-    { y: 1974, p: '1747746475794-fd3d19455db2', m: [
-      { t: 'The Joker', a: 'Steve Miller Band', v: 'tYTgtsCm0DA', s: 50, k: 'n1' },
-      { t: 'Rebel Rebel', a: 'David Bowie', v: '8jxhpOYNcDY', s: 82, k: 'out', g: 1 },
-      { t: 'Waterloo', a: 'ABBA', v: 'Sj_9CiNkkn4', s: 31, k: 'out' },
-      { t: 'Hooked on a Feeling', a: 'Blue Swede', v: 'wlMBJ5-Fepc', s: 0, k: 'n1' },
-      { t: 'Rock Your Baby', a: 'George McCrae', v: '6Q15-kql1YE', s: 37, k: 'out', g: 1 },
-      { t: 'Band on the Run', a: 'Paul McCartney & Wings', v: 'RjlvdcBAKdg', s: 154, k: 'n1' },
-      { t: 'Rock the Boat', a: 'The Hues Corporation', v: '_SU__KLiPCc', s: 66, k: 'n1' },
-      { t: "Feel Like Makin' Love", a: 'Roberta Flack', v: 'S_JeuGdXl5o', s: 20, k: 'n1' },
-      { t: "Can't Get Enough of Your Love, Babe", a: 'Barry White', v: 'R67Prz3Ey1M', s: 42, k: 'n1' },
-      { t: 'Killer Queen', a: 'Queen', v: '2ZBtPf7FOoM', s: 32, k: 'out', g: 1 },
-      { t: "You Ain't Seen Nothing Yet", a: 'Bachman-Turner Overdrive', v: 'VJsMVSFzRSc', s: 43, k: 'n1' },
-      { t: 'Kung Fu Fighting', a: 'Carl Douglas', v: 'it3E6vtExSE', s: 0, k: 'n1' }] },
-    { y: 1975, p: '1636792555214-50774e9ee4cd', m: [
-      { t: 'Lucy in the Sky with Diamonds', a: 'Elton John', v: '5EOFnnBQjp8', s: 73, k: 'n1' },
-      { t: 'Kashmir', a: 'Led Zeppelin', v: 'gEYqSorzOZs', s: 4, k: 'alb', g: 1 },
-      { t: 'Lady Marmalade', a: 'LaBelle', v: 'Bief-0SlcdA', s: 30, k: 'n1' },
-      { t: "Lovin' You", a: 'Minnie Riperton', v: 'og-Gz2KeGyE', s: 43, k: 'n1' },
-      { t: 'Shining Star', a: 'Earth, Wind & Fire', v: '0CS5G7lhg8c', s: 46, k: 'n1' },
-      { t: 'Love Will Keep Us Together', a: 'Captain & Tennille', v: 'kqIXNxOeAgI', s: 33, k: 'n1' },
-      { t: 'The Hustle', a: 'Van McCoy', v: '4Dp48Acl62E', s: 20, k: 'n1', g: 1 },
-      { t: "Jive Talkin'", a: 'Bee Gees', v: 'SYVT-FMeFts', s: 24, k: 'n1' },
-      { t: 'Wish You Were Here', a: 'Pink Floyd', v: 'nFs6M4Ay8Co', s: 95, k: 'alb' },
-      { t: 'Fame', a: 'David Bowie', v: 'Ypgq0qdgVZA', s: 60, k: 'back' },
-      { t: "That's the Way (I Like It)", a: 'KC and the Sunshine Band', v: 'IdfZUZ_rWCI', s: 16, k: 'n1' },
-      { t: 'Fly, Robin, Fly', a: 'Silver Convention', v: '1HT9GG1jDQo', s: 20, k: 'still', g: 1 }] }
-  ];
+  // years come from data/keepsix.json: {y, p (photo, optional), m: 12 × {t title, a artist, v YouTube id, s start second, k tag, g 1 = hidden gem}}
+  let ALL = [], YEARS = [];
+  // film photos (Unsplash) per decade, used when a year has no photo of its own
+  const DEC_P = {
+    1970: ['1497942304796-b8bc2cc898f3', '1747746475794-fd3d19455db2', '1636792555214-50774e9ee4cd'],
+    2000: ['1514607243887-af0ec1d11c4d', '1645730826845-cd2ddec9984f', '1708618480035-0b2e07c7add2']
+  };
+  const DECADES = [1970, 1980, 1990, 2000, 2010, 2020];
+  const decOf = y => Math.floor(y / 10) * 10;
+  const photo = Yr => Yr.p || (DEC_P[decOf(Yr.y)] || DEC_P[2000])[Yr.y % 3];
   const img = (id, w) => `https://images.unsplash.com/photo-${id}?w=${w}&q=72&auto=format&fit=crop`;
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -118,19 +87,43 @@
   function dropPlayer() { stopVideo(); if (player) try { player.destroy(); } catch (e) { /* ignore */ } player = null; ready = false; queued = null; }
 
   // ---------- screens ----------
+  let pick = store.get('pick', null);       // {d decade, n years: 1 | 3 | 10, y start}
+  const have = d => ALL.filter(Yr => decOf(Yr.y) === d);
+  function runOf(p) {
+    const ys = have(p.d);
+    if (p.n >= 10) return ys;
+    let i = ys.findIndex(Yr => Yr.y === p.y); if (i < 0) i = 0;
+    i = Math.min(i, Math.max(0, ys.length - p.n));
+    return ys.slice(i, i + p.n);
+  }
+  const span = ys => ys.length === 1 ? String(ys[0].y) : `${ys[0].y}–${ys[ys.length - 1].y}`;
   function intro() {
     dropPlayer();
+    const open = DECADES.filter(d => have(d).length);
+    if (!pick || !have(pick.d).length) pick = { d: open[open.length - 1], n: 3, y: 0 };
+    const ys = have(pick.d);
+    if (!ys.some(Yr => Yr.y === pick.y)) pick.y = ys[rnd(Math.max(1, ys.length - Math.min(pick.n, ys.length) + 1))].y;
+    const run = runOf(pick), hero = run[rnd(run.length)];
     $('#app').innerHTML = `
-      <section class="scene hero" style="--img:url('${img(YEARS[rnd(3)].p, 1200)}')"><div class="cap"><small>1973 · 1974 · 1975</small><h2>12 songs a year.<br>You can keep 6.</h2></div></section>
+      <section class="scene hero" style="--img:url('${img(photo(hero), 1200)}')"><div class="cap"><small>${span(run)}</small><h2>12 songs a year.<br>You can keep 6.</h2></div></section>
       <section class="card intro">
+        <p class="ask">Pick your decade</p>
+        <div class="chips" id="decs">${DECADES.map(d => `<button class="chip${d === pick.d ? ' on' : ''}" data-d="${d}" ${have(d).length ? '' : 'disabled'}>${String(d).slice(2)}s${have(d).length ? '' : '<small>soon</small>'}</button>`).join('')}</div>
+        <p class="ask">How long</p>
+        <div class="chips" id="lens">${[[1, '1 year'], [3, '3 years'], [10, 'The whole decade']].map(([n, l]) => `<button class="chip${n === pick.n ? ' on' : ''}" data-n="${n}" ${n > 1 && ys.length < 2 ? 'disabled' : ''}>${l}</button>`).join('')}</div>
+        ${pick.n < 10 ? `<p class="ask">Start in</p><div class="chips yrs" id="yrs">${ys.map(Yr => `<button class="chip${run[0].y === Yr.y ? ' on' : ''}" data-y="${Yr.y}">${Yr.y}</button>`).join('')}</div>` : ''}
         <ul class="rules">
           <li><b>The year plays left to right, one month at a time.</b> Keep the song or pass. You never know what the next month brings.</li>
           <li><b>Only 6 spots per year.</b> Fill them early and the year still plays on, so you hear exactly what you missed.</li>
           <li><b>One Rewind per year.</b> Tap ⟲ on a song you passed to take it back, if you still have a spot.</li>
         </ul>
-        <div class="row"><button class="btn acc grow" id="go">Start in January 1973 ▶</button></div>
+        <div class="row"><button class="btn acc grow" id="go">Start in January ${run[0].y} ▶</button></div>
       </section>`;
-    $('#go').addEventListener('click', () => { yi = 0; all = []; game(); startYear(); });
+    const set = ch => { Object.assign(pick, ch); store.set('pick', pick); intro(); };
+    document.querySelectorAll('#decs .chip').forEach(b => b.addEventListener('click', () => set({ d: +b.dataset.d, y: 0 })));
+    document.querySelectorAll('#lens .chip').forEach(b => b.addEventListener('click', () => set({ n: +b.dataset.n })));
+    document.querySelectorAll('#yrs .chip').forEach(b => b.addEventListener('click', () => set({ y: +b.dataset.y })));
+    $('#go').addEventListener('click', () => { YEARS = runOf(pick); yi = 0; all = []; game(); startYear(); });
   }
   function game() {
     $('#app').innerHTML = `
@@ -176,7 +169,7 @@
   }
   function render() {
     const left = 12 - mi, spots = KEEP - kept(), s = Y().m[mi];
-    const yb = $('#yb'); yb.style.setProperty('--img', `url('${img(Y().p, 1000)}')`);
+    const yb = $('#yb'); yb.style.setProperty('--img', `url('${img(photo(Y()), 1000)}')`);
     yb.innerHTML = `<div><small>${done ? 'Your year' : MONTHS[mi]}</small><b>${Y().y}</b></div>
       <div class="spots" aria-label="${kept()} of 6 kept">${Array.from({ length: KEEP }, (_, i) => `<i class="${i < kept() ? 'on' : ''}"></i>`).join('')}<span>${kept()}/6 kept</span></div>
       <div class="rwi">⟲ ${rewind ? '1 Rewind left' : 'Rewind used'}</div>`;
@@ -238,15 +231,19 @@
     dropPlayer();
     const keeps = all.filter(x => isKept(x.d)).sort((a, b) => a.y - b.y || a.m - b.m), gems = keeps.filter(x => x.s.g).length;
     const main = keeps.length ? Math.round((keeps.length - gems) / keeps.length * 100) : 0;
+    const us = keeps.filter(x => /^(n1|still|back)$/.test(x.s.k)).length, uk = keeps.filter(x => /^(uk|xmas)$/.test(x.s.k)).length;
+    const anyGem = YEARS.some(Yr => Yr.m.some(s => s.g)), sp = span(YEARS);
+    const line = anyGem ? `You're <b>${main}% mainstream</b>, ${100 - main}% hidden gems.` : `<b>${us}</b> US number ones, <b>${uk}</b> UK number ones${keeps.length - us - uk ? `, <b>${keeps.length - us - uk}</b> other picks` : ''}.`;
+    const tagline = anyGem ? `${main}% mainstream` : `${us} US #1s · ${uk} UK #1s`;
     $('#app').innerHTML = `<section class="card">
-      <h2 style="margin:0;font:400 30px/1.1 var(--head)">Your 1973–1975</h2>
-      <p class="sub">You're <b>${main}% mainstream</b>, ${100 - main}% hidden gems.</p>
+      <h2 style="margin:0;font:400 30px/1.1 var(--head)">Your ${sp}</h2>
+      <p class="sub">${line}</p>
       ${Chat.on ? Chat.summary() : ''}
       ${YEARS.map(Yr => `<h3>${Yr.y}</h3><ol class="keeps">${keeps.filter(x => x.y === Yr.y).map(x => `<li><small>${MON[x.m]}</small> <b>${esc(x.s.t)}</b> <span>${esc(x.s.a)}</span></li>`).join('')}</ol>`).join('')}
       <div class="row"><button class="btn acc grow" id="again">Play again</button><button class="btn yel grow" id="share">Copy result</button></div></section>`;
     $('#again').addEventListener('click', () => { intro(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     $('#share').addEventListener('click', () => {
-      const txt = `🎧 KEEP SIX · my 1973–1975 (${main}% mainstream)\n` + YEARS.map(Yr => Yr.y + ': ' + keeps.filter(x => x.y === Yr.y).map(x => x.s.t).join(', ')).join('\n') + '\nredlinetrivia.com';
+      const txt = `🎧 KEEP SIX · my ${sp} (${tagline})\n` + YEARS.map(Yr => Yr.y + ': ' + keeps.filter(x => x.y === Yr.y).map(x => x.s.t).join(', ')).join('\n') + '\nredlinetrivia.com';
       (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Copied!'), () => toast('Copy failed, sorry'));
     });
   }
@@ -326,7 +323,10 @@
   });
   $('#chan').addEventListener('keydown', e => { if (e.key === 'Enter') $('#chanGo').click(); });
 
-  window.__K6 = { YEARS, Chat, get state() { return state; }, get yi() { return yi; }, get mi() { return mi; }, get all() { return all; }, get done() { return done; } };
-  intro();
+  window.__K6 = { get YEARS() { return YEARS; }, get ALL() { return ALL; }, get pick() { return pick; }, Chat, get state() { return state; }, get yi() { return yi; }, get mi() { return mi; }, get all() { return all; }, get done() { return done; } };
+  $('#app').innerHTML = '<section class="card"><p class="sub">Loading the years…</p></section>';
+  fetch('data/keepsix.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d => { ALL = d.years.filter(Yr => Yr.m && Yr.m.length === 12).sort((a, b) => a.y - b.y); intro(); })
+    .catch(() => { $('#app').innerHTML = '<section class="card"><p class="sub">The songs didn\'t load. Refresh the page to try again.</p></section>'; });
   if (store.get('chan', '')) Chat.connect(store.get('chan', ''));
 })();

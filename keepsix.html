@@ -122,6 +122,13 @@ dialog p{color:var(--soft);font-size:14.5px}
 main{max-width:900px}
 .stage{max-width:560px;margin-left:auto;margin-right:auto}
 @media (max-width:640px){.board{grid-template-columns:repeat(3,1fr)}.spots{margin-left:0}.yearbar b{font-size:32px}}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px;justify-content:center}
+.chip{min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line2);background:#141029;color:#fff;font:800 15px/1 var(--body);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip small{font:800 9.5px/1 var(--body);letter-spacing:1px;text-transform:uppercase;color:var(--mute)}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--acct)}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.chip:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.yrs .chip{min-width:64px;justify-content:center;padding:0 8px}
 .demo{display:inline-block;font:800 11px/1 var(--body);letter-spacing:1.6px;padding:6px 8px;border-radius:7px;background:var(--acc);color:#1a0633}
 </style>
 </head>
@@ -141,7 +148,7 @@ main{max-width:900px}
   </div>
   <div class="chat" id="chat" hidden></div>
   <section id="app" aria-live="polite"></section>
-  <p class="credit">Photos from <a href="https://unsplash.com/?utm_source=redlinetrivia&amp;utm_medium=referral" target="_blank" rel="noopener">Unsplash</a> · music plays from YouTube, the songs belong to their artists and labels · chart facts from Billboard via Wikipedia</p>
+  <p class="credit">Photos from <a href="https://unsplash.com/?utm_source=redlinetrivia&amp;utm_medium=referral" target="_blank" rel="noopener">Unsplash</a> · music plays from YouTube, the songs belong to their artists and labels · chart facts from Billboard and the Official Charts via Wikipedia</p>
 </main>
 <footer><span>Keep Six demo · Redline Trivia · music plays from YouTube</span><span><a href="/">All game modes</a></span></footer>
 <div class="kerb b"></div>
