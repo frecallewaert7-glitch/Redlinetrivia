@@ -208,8 +208,8 @@ Read this first. It sums up the earlier chats, so a new chat can pick up the wor
 - No 'once every N days' fact (owner: made no sense for some words). Word order is crypto-random per player; recent 4,000 words are skipped.
 
 ## One Track (branch music-demo, deploy preview only)
-- 20 scenes x 3 songs in js/onetrack.js (SCENES). Each scene: Unsplash photo id `p` (free licence, not Unsplash+; hotlinked from images.unsplash.com), caption, songs {t,a,y,v=YouTube id,s=start second}. CLIP = 18 s.
-- Videos are album-timed uploads ("Provided to YouTube" / official audio) so start times match lrclib synced timestamps. All 60 checked for embedding; Bohemian Rhapsody is blocked by the label (error 150) everywhere.
+- 20 scenes x 3 songs in js/onetrack.js (SCENES), v2: bangers picked first (owner's taste: Bowie, No Doubt, Pet Shop Boys, New Order, Imbruglia, Springsteen, Chris Rea, Katy Perry, Tame Impala), 3 of equal strength per round, every genre 70s-20s. Photos: Unsplash film/analog shots, short film-still captions. Each scene: photo id `p`, caption, songs {t,a,y,v=YouTube id,s=start second}. CLIP = 18 s.
+- Start times: lrclib synced timestamps from the version whose length matches the YouTube video (official videos often have intros), never the lyrics text. Uncertain: No Scrubs (video 33 s longer than any lrclib version), Heart of Glass (7 s), Driving Home for Christmas (TopPop clip, 3 s).
 - Films: 10 scenes or all 20, crypto-random, recently seen scenes go to the back (rlone1:recent). Song order shuffled per scene.
 - Twitch chat votes A/B/C (1/2/3), same anonymous read-only IRC as Odometer. Streamer-safe mode loads no audio.
 - Before monetizing: talk to a lawyer about the music; YouTube embeds are allowed, but the player must stay visible.
